@@ -97,6 +97,17 @@ public class MainActivity extends Activity {
                 startActivityForResult(intent, REQ_SAVE);
             });
         }
+        @JavascriptInterface public void checkUpdates() {
+            runOnUiThread(() -> UpdateManager.check(MainActivity.this, true,
+                    MainActivity.this::loadApp));
+        }
+        @JavascriptInterface public String getUpdateInfo() {
+            return UpdateManager.infoJson(MainActivity.this);
+        }
+        @JavascriptInterface public void resetOta() {
+            runOnUiThread(() -> UpdateManager.resetOta(MainActivity.this,
+                    MainActivity.this::loadApp));
+        }
         @JavascriptInterface public void setReminder(boolean enabled, String time) {
             runOnUiThread(() -> {
                 getSharedPreferences("aaja-kati", MODE_PRIVATE).edit()
@@ -161,11 +172,23 @@ public class MainActivity extends Activity {
             }
         });
         if (savedInstanceState == null) {
-            webView.loadUrl("file:///android_asset/index.html");
+            loadApp();
         } else {
             webView.restoreState(savedInstanceState);
         }
         scheduleReminder(this);
+        // Basic updates arrive OTA; feature updates prompt APK download/install.
+        UpdateManager.check(this, false, this::loadApp);
+    }
+
+    private void loadApp() {
+        String ota = UpdateManager.otaHtml(this);
+        if (ota != null) {
+            webView.loadDataWithBaseURL("file:///android_asset/", ota,
+                    "text/html", "UTF-8", null);
+        } else {
+            webView.loadUrl("file:///android_asset/index.html");
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
