@@ -42,8 +42,8 @@ import java.util.concurrent.Executors;
  * to Android's installer. User data is never sent anywhere. */
 public final class UpdateManager {
     static final String MANIFEST_URL = "https://aaja-kati.pages.dev/update.json";
-    static final int BUNDLED_BASIC_CODE = 290;
-    static final String BUNDLED_BASIC_VERSION = "2.9.0";
+    static final int BUNDLED_BASIC_CODE = 295;
+    static final String BUNDLED_BASIC_VERSION = "2.9.5";
     private static final String PUBLIC_KEY_B64 = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoygc0Q7vI3jSmU4BcIUlPpUU3l0/0rrNK7lygsBrr63UihfID5UUZKAwgBIJ3M3QIISRxcIOyhjgmEhmcwSXkkpICP0fuRFpDBm002p39HSMXK1Ppk8yE+WistY10tc6tdVTdwzGPAh2tBtp9Dqqtix9HYAB89rWRSDIoG/cAhYjEvLkuIBhllPdqqoMrgySuJG7gCBqHIQ+lv6l8nK6SWC/wtkbWPaXKtE7vsNkdoc7QT04VaiYrp4xmPxnYhG2Sxc9A2qY61MWtZ/PwztP97PzOAx7S9BIc3gsHzT+hHX0QId1bhF4S0e5Ah7XGheVBu204dNXQs09mDtS3t4sbesqabVUU41CSL2jwGj/5L4hKhd0tItlHYOc4k2zC/LlwDJ0h6Tn4zPmlFnWd9xsAk8SrfErtJq+c57GF9XLS7rYwTD5IAI5jhhoQFmDWoWVvxNr9VsrnP3L/PVdnnJ8dGEBqeOKUsFgNGx/1KyG5yq2M1L9YyFrv+SKYR3MrAjNAgMBAAE=";
     private static final Set<String> BASIC_FILES = new HashSet<>();
     static {
@@ -136,13 +136,34 @@ public final class UpdateManager {
                     a.runOnUiThread(() -> showFeatureDialog(a, feature));
                 } else if (basicCode > currentBasicCode(a)
                         && basic.optInt("minNativeCode", 0) <= nativeCode(a)) {
-                    downloadBasic(a, basic);
                     a.runOnUiThread(() -> new AlertDialog.Builder(a)
-                            .setTitle("Basic update ready")
+                            .setTitle("Basic update available")
                             .setMessage("Aaja Kati basic update " + basic.optString("version")
-                                    + " downloaded over the air. Restart the app view now?"
-                                    + "\n\n" + basic.optString("notes"))
-                            .setPositiveButton("Restart now", (d, w) -> reload.run())
+                                    + " is ready over the air."
+                                    + "\n\n" + basic.optString("notes")
+                                    + "\n\nDownload a backup before updating?")
+                            .setPositiveButton("Update now", (d, w) ->
+                                    Executors.newSingleThreadExecutor().execute(() -> {
+                                        try {
+                                            downloadBasic(a, basic);
+                                            a.runOnUiThread(() -> new AlertDialog.Builder(a)
+                                                    .setTitle("Basic update ready")
+                                                    .setMessage("Restart the app view now?")
+                                                    .setPositiveButton("Restart now",
+                                                            (d2, w2) -> reload.run())
+                                                    .setNegativeButton("Later", null)
+                                                    .show());
+                                        } catch (Exception e) {
+                                            a.runOnUiThread(() -> Toast.makeText(a,
+                                                    "Update download failed. Try again.",
+                                                    Toast.LENGTH_LONG).show());
+                                        }
+                                    }))
+                            .setNeutralButton("Download backup", (d, w) -> {
+                                if (a instanceof MainActivity) {
+                                    ((MainActivity) a).downloadBackup();
+                                }
+                            })
                             .setNegativeButton("Later", null)
                             .show());
                 } else if (manual) {
@@ -164,8 +185,12 @@ public final class UpdateManager {
                         + " is a feature update, so it installs as an APK file."
                         + "\n\n" + feature.optString("notes")
                         + "\n\nYour hisab stays on this phone. Install over the old app; "
-                        + "do not uninstall first.")
+                        + "do not uninstall first."
+                        + "\n\nDownload a backup before updating?")
                 .setPositiveButton("Download & install", (d, w) -> downloadFeature(a, feature))
+                .setNeutralButton("Download backup", (d, w) -> {
+                    if (a instanceof MainActivity) ((MainActivity) a).downloadBackup();
+                })
                 .setNegativeButton("Later", null)
                 .show();
     }

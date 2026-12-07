@@ -165,6 +165,15 @@ public class MainActivity extends Activity {
         }
     }
 
+    void downloadBackup() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.__aajaDownloadBackup&&window.__aajaDownloadBackup()", null);
+            Toast.makeText(this, "Save the backup, then check for updates again",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(Color.parseColor("#FDF6EC"));
