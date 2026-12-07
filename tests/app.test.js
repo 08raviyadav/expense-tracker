@@ -262,3 +262,11 @@ test('Family mode: old state migrates with student default + family presets', ()
   assert.ok(st.presetsFamily.length>=5);
   assert.deepStrictEqual(MEMBERS,['Self','Spouse','Kids','Parents','Home']);
 });
+
+const {pieSegments,sortedCategoriesByFrequency}=require('../app.js');
+test('Pie segments + frequent category first',()=>{
+  const segs=pieSegments([{label:'Food',value:75},{label:'Bus',value:25}]);
+  assert.deepStrictEqual(segs.map(x=>x.pct),[75,25]);
+  const cycle={fixed:[{id:'a',name:'A'},{id:'b',name:'B'}],entries:[{kind:'daily',categoryId:'b'},{kind:'daily',categoryId:'b'},{kind:'daily',categoryId:'a'}]};
+  assert.strictEqual(sortedCategoriesByFrequency(cycle)[0].id,'b');
+});
