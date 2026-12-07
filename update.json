@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "2.8.0",
-    "code": 280,
+    "version": "2.8.1",
+    "code": 281,
     "minNativeCode": 5,
-    "notes": "Chat-style expense input: tell multiple expenses, items and categories separated automatically",
+    "notes": "Compact toast and chart clipping fix",
     "files": [
       {
         "path": "index.html",
@@ -14,7 +14,7 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "6cce16a5eff7bb541ca0bae42606a2a9e98763489e711924c243b79b6e594a44"
+        "sha256": "19880d8f108e1e825f5f6b629d09171a657506477324273d8d8554a44aa05302"
       },
       {
         "path": "app.js",
@@ -24,11 +24,11 @@
     ]
   },
   "feature": {
-    "version": "1.0.4",
-    "code": 5,
-    "notes": "OTA basic updates + APK feature updates",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.4/AajaKati-1.0.4.apk",
-    "sha256": "f27bc12ab9837a195c54d6a9fa75b172aa908175aa7d11c9c21ed1ff7273cac4"
+    "version": "1.0.5",
+    "code": 6,
+    "notes": "Readable status bar icons",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.5/AajaKati-1.0.5.apk",
+    "sha256": "ad295ba827e5f9f098e23373d30b2de29a4ba758edf06af039a83da6987fb313"
   },
-  "signature": "docq6fLaMAcekOyr/iRoEHwZFIkydSLXjPJWKSxL0/HNfMN1IxrxGqERAZ99/ZSEIAnwsxHtbQxSZQdVOJrbcspBBXtGKE9XpbUvgDRzKJKeEu13tnCF1Oqo/aFCAcqnobiIeEG6S8u0OLmCve9csshv2sqb+elz0zMw25tvav1voi93CdwkGkQcsk2HlJLaSjX77C9mqwQPth6Z1LUm+JBd7llzOwzWHJphG6kpiHGcfCK/eyWstt5KzOPWr0gknjI64wtdVlVdJJbv5bjCBiewJhWOIiTHpSp80nPq5oq3FTYF5jZrj+jmIreNVDX283ZarHjoo480LuVCD3Etf1QXOfTE16ie2wiNhqD5DeNWzAEQm0coStuP0difz1F6Fh3HHFxWZsdzG39tPwtqDVHKI/+kDeLLRFlFjyV9GFvhfKT1sz59stjOIHJCGGx5bXTiPHLd4hQwKcKr1F985/l51FfB9P4dT/ugLA/MINaEPJiqEtjjwSfQwvyMweEx"
+  "signature": "BZqaFJPid7qgWh8YHFQ4ZTjTSHw0c97sy/GZsjsaGzvQW/h12poy3jrjXZ+yL2dPJPb8bjZeEUbrD8Kc78Aftu1nLnns/bsc/o6ydyDmwWkbtXumIbBN6oUVHpHKcuaEPl+rsC2ioW8KiG97KS+crjSFBsYNQpqYaXeYHHj5RBqjVBcZBIikTWJ46jSPZTHZkDjVD1qJAfdIgV5CPqXevO++9E8DMdTi7yj5n1ZfpQOt0hWBbCY/a19qC+ZE0Kjym2eY1YOVqaiqkUZC2SjLZ8xk+UjaRTTtR8FsJADpzKBesSBbiDXfjlJsd6Jw4Sn9GckEs61APkHdBS0r4GoCnq5hwzU3l2jhKXw0+cZ3pESLo+KfOldvReR4cSNBpMu/HgLt1xxcFlicNVZ4SFHa73BeXU5EHAyptZ9rfEvs2M/g+61k1Sok2eGRY1TmlGBQGtdwasTs34cJwD1B+0pejf12bEUiqORPiUAVxt1nU5KZibUC5j7/djwgSUmeDxFJ"
 }
