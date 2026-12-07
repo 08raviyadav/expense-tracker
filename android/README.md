@@ -17,6 +17,18 @@ Requires an Android SDK (platform + build-tools) and JDK 17+:
 ./build-apk.sh
 ```
 
-This produces `AajaKati-1.0.0.apk`, signed with a locally generated debug
+This produces `AajaKati-<version>.apk`, signed with a locally generated debug
 key unless `AAJA_KATI_KEYSTORE` points to a release keystore. Use a proper
 release keystore before Play Store submission.
+
+## Updates keep your data
+
+Android keeps app data on update when the package name and signing
+certificate stay the same, and the new APK is installed over the old app
+(no uninstall, no clear-data). `build-apk.sh` therefore keeps the signing
+keystore outside the build folder at
+`~/workspace/.aaja-kati-signing/aaja-kati.keystore` (override with
+`AAJA_KATI_KEYSTORE`). Back that file up privately — losing it means future
+APKs cannot update the installed app, and users would have to uninstall
+(which erases local data) unless they first export a backup in Settings.
+Every release must also increase `android:versionCode`.
