@@ -380,6 +380,28 @@ function dailySeries(cycle){
   (cycle.entries||[]).filter(e=>e.kind==='daily').forEach(e=>{ by[e.date]=(by[e.date]||0)+e.amount; });
   return Object.keys(by).sort().map(date=>({date,total:by[date]}));
 }
+const PIE_COLORS=['#EA580C','#16A34A','#2563EB','#9333EA','#DC2626','#0891B2','#CA8A04','#DB2777','#65A30D','#475569'];
+function pieSegments(rows){
+  const total=rows.reduce((a,r)=>a+r.value,0); if(!total) return [];
+  let acc=0;
+  return rows.map((r,i)=>{ const pct=r.value/total*100; const seg={label:r.label,value:r.value,pct:Math.round(pct),start:acc,end:acc+pct,color:PIE_COLORS[i%PIE_COLORS.length]}; acc+=pct; return seg; });
+}
+function pieChart(rows){
+  const segs=pieSegments(rows); if(!segs.length) return '<div class="empty">No spending yet</div>';
+  const grad=segs.map(x=>`${x.color} ${x.start.toFixed(2)}% ${x.end.toFixed(2)}%`).join(',');
+  const total=rows.reduce((a,r)=>a+r.value,0);
+  return `<div class="pie-wrap"><div class="pie" style="background:conic-gradient(${grad})" role="img" aria-label="Spending pie chart"><div class="pie-hole"><small>Total</small><strong>Rs ${fmtRs(total)}</strong></div></div>
+  <div class="pie-legend">${segs.map(x=>`<div class="pie-leg"><span class="pie-dot" style="background:${x.color}"></span><span>${esc(x.label)}</span><b>${x.pct}% · Rs ${fmtRs(x.value)}</b></div>`).join('')}</div></div>`;
+}
+function categoryFrequency(cycle){
+  const freq={};
+  (cycle.entries||[]).forEach(e=>{ if(e.kind==='daily'&&e.categoryId) freq[e.categoryId]=(freq[e.categoryId]||0)+1; });
+  return freq;
+}
+function sortedCategoriesByFrequency(cycle){
+  const freq=categoryFrequency(cycle);
+  return (cycle.fixed||[]).slice().sort((a,b)=>(freq[b.id]||0)-(freq[a.id]||0));
+}
 function barChart(rows){
   const max=Math.max(1,...rows.map(r=>r.value));
   return rows.map(r=>`<div class="chart-row"><span class="chart-label">${esc(r.label)}</span>
@@ -848,7 +870,8 @@ function deleteDemo(){
 
 function categoryRows(cycle, editable){
   const s=t();
-  const cats=categoryStats(cycle);
+  const freq=categoryFrequency(cycle);
+  const cats=categoryStats(cycle).sort((a,b)=>((freq[b.id]||0)-(freq[a.id]||0))||(b.spent-a.spent));
   if(!cats.length) return `<div class="empty">—</div>`;
   return cats.map(c=>{
     const pct=c.budget>0?Math.min(100,Math.round(c.spent/c.budget*100)):100;
@@ -918,7 +941,7 @@ function renderHome(){
       <p class="muted" id="chatExpenseError" role="alert"></p>
     </section>
     <section class="card"><h2>${esc(s.quickAdd)}</h2>
-      <div class="chips">${activePresets().map(p=>`<button type="button" class="chip" data-preset="${p.id}">${esc(lang==='ne'?p.labelNe:p.labelEn)}${p.amount?` <small>Rs ${fmtRs(p.amount)}</small>`:''}</button>`).join('')}</div>
+      <div class="chips">${activePresets().slice().sort((a,b)=>cycle.entries.filter(e=>e.label===b.labelEn).length-cycle.entries.filter(e=>e.label===a.labelEn).length).map(p=>`<button type="button" class="chip" data-preset="${p.id}">${esc(lang==='ne'?p.labelNe:p.labelEn)}${p.amount?` <small>Rs ${fmtRs(p.amount)}</small>`:''}</button>`).join('')}</div>
       <div class="row" style="margin-top:14px">
         <button class="btn secondary" id="extraBtn" type="button">+ ${esc(s.extraIn)}</button>
         <button class="btn secondary" id="pasteMsgBtn" type="button">Paste bank / wallet message</button>
@@ -1009,6 +1032,7 @@ function renderHistory(){
       <div class="kv"><span>${esc(s.spent)}</span><b>Rs ${fmtRs(an.spent)}</b></div>
       ${an.topCategory?`<div class="kv"><span>${esc(s.topCategory)}</span><b>${esc(an.topCategory.name)} · Rs ${fmtRs(an.topCategory.amount)}</b></div>`:''}
       <h3>Where the money went — this cycle</h3>
+      ${pieChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
       ${barChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,note:an.spent?Math.round(v/an.spent*100)+'%':''})))}
       <h3>By account</h3>
       ${barChart(Object.entries(an.byAccount).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
@@ -1567,7 +1591,7 @@ function openEntryModal(opts){
       <input id="eLabel" type="text" value="${esc(opts.label||'')}" autocomplete="off">
       ${opts.kind==='daily'?`<label for="eCategory">${esc(s.category)}</label>
       <select id="eCategory"><option value="">${esc(s.dailyExpense)}</option>
-      ${activeCycle().fixed.map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>`:''}
+      ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>`:''}
       ${opts.kind==='daily'?`<label for="eMember">For whom?</label>
       <select id="eMember"><option value="">No tag</option>${MEMBERS.map(m=>`<option value="${m}" ${opts.member===m?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <label for="eAccount">${esc(s.account)}</label>
@@ -1765,5 +1789,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }

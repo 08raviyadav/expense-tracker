@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.0.0",
-    "code": 300,
+    "version": "3.0.1",
+    "code": 301,
     "minNativeCode": 8,
-    "notes": "Family mode: mode switcher, family categories, bills checklist, member tags",
+    "notes": "Pie chart and most frequent category first",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "754cedc259bbf01d814b3321b7c5fd3709694b711545a1f9563f42ecf23c65fd"
+        "sha256": "f7cca56fec0fc9cf9809b73cb527d0f24fbd7f99f565b0a95a679de527b88549"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "18f7eedc4a651c514482f25bd21246e9cc40d9709ab4c19a131696ac826346c0"
+        "sha256": "97ea03be025f58e30a3f9436bfdb8f89163e26bba433a37276502baebd36b3d2"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "QszVn+7fAnfZ8cOBuV/vEucuDp3xblKNXFUsc40hWoJGSL2PtDGg37elsb7yXHi54M6gGzZs0r1tj/wPP7TAtU7ngvPAfTLM1/2PfSMtMeMuKXPcs6ch65GFV2WJ/17OPAS4LcUNRNsrFkytSRbsvxTq4ZH/1pS4aP7qXU/kvCBFnURGdXhh7lG9Xjte1Ch7zs7TGWSo7uP0xQ9CWTUcWDnMbgIAAwj88j33wOaEmNVwjNHDk/aa9mQEYv/VxZREx2PG9DO3VzChPVjO3Ex85e8rYmT7xvhSb/4VWIPHytd9MiHlKruOUjDsntolph/Ibggd0rBvDce4mrorP3Bi6POaVkXliLm1JBtN8C2TsirhmuTGKRhzNNFaWQiXfMQdUfzPJ26DTHa6s2tA/VwXcnmJpA8zwA8OAicwKtQEzWsy1ikPiU6Rb7PSn7fHaNk1m6vv5UBxr/IgLyym/BSLS539u+Pe/AuL1L1V8spOUvkXN3dHUoBSrjDwzVsQPE/w"
+  "signature": "V6P7j8CwHHnWOuOGrq+GCCiz/OVOafD01zC/Dx1N0s5errbChyhXeMrGa5huawPno76sP0TZXGJ4VNa6heB9mQcOEetR07aKsUpK4hL8UkdBq5Zt34kNo2belpdcS5EPXh8LDdGKFVlLBX2FnrMnawxqXjTkn35Xee9AHuxP1LwSMAgX63X7lvQy/OnJ5ajW4pv1dM5jlUi0regpry6ouOSBTE+vz8S2robKFo/hbmeOcTz/ETauvsP8KGK/eO/S/9cGMuI7dRDZA6DMUXCPqCt9AM41nt8p0LmV9EMeI/RPlyePzz8GUNFc6eUqQwYNnkngfJrc9q4RSwE1R7iNHTdeVn1ikccSW6ATHeGqHzkzu76XqJMpJi7qefOiw5jKSVACJv6ekFlAZIXLEtl5sqmiAazRYhtidj1w6IBXcZtZh68C9wOql71uMt2NCTQlwJON1omSNOTwt6YTQcTFOIMZFVORaOP5SfXdVnu5qXYbQuk8MVl5fDH4IE/Boc2L"
 }

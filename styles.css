@@ -71,3 +71,12 @@ textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent
 .chat-item{border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:12px;background:var(--surface)}.chat-item input,.chat-item select{margin-top:8px}.chat-item>input{margin-top:0;font-weight:750}
 
 .toast[hidden]{display:none!important}
+
+.pie-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.pie{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex:none}
+.pie-hole{width:92px;height:92px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center;align-content:center}
+.pie-hole small{color:var(--muted)}
+.pie-legend{flex:1;min-width:180px}
+.pie-leg{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.pie-leg b{margin-left:auto}
+.pie-dot{width:12px;height:12px;border-radius:3px;flex:none}
