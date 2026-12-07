@@ -67,3 +67,4 @@ textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent
 .receipt-thumb{flex:none;padding:0!important;border-radius:10px;overflow:hidden}
 .receipt-thumb img{width:44px;height:44px;object-fit:cover;display:block;border-radius:10px;border:1px solid var(--border)}
 .receipt-full{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
+.receipt-pdf{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-weight:800;font-size:12px;color:var(--green2)}

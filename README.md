@@ -44,9 +44,10 @@ aafai ghatcha.
 - Backup export/import (JSON), passphrase-encrypted backup, CSV export
 - IndexedDB storage with localStorage migration backup
 - Paste a bank/eSewa/Khalti/FonePay message to pre-fill an entry (read on-device, reviewed before saving; no SMS permission)
-- Receipt photo attached to an entry (compressed, stored only on the phone)
+- Receipt reader: PDF or photo (JPEG/PNG) — amount, merchant, date and category are read on-device (PDF text layer / Tesseract OCR in `vendor/ocr`, never uploaded) and filled for review; receipt stays attached to the entry
 - Subscriptions & bills due list with mark-paid (internet, gym, recharge…)
 - Android app (offline WebView build in `android/`, same data model and features)
+- Updating keeps your data: install the new APK over the old app (same signing key); Settings has a backup-before-update button and an automatic yesterday snapshot
 
 ## Privacy
 
