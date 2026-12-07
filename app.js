@@ -218,6 +218,7 @@ function migrateState(p){
   if(p.version!==3) return null;
   p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[];
   p.settings=p.settings||defaultState().settings; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+  p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; });
   return p;
 }
 let state = defaultState();
@@ -344,12 +345,14 @@ function monthlySeries(st, today){
     if(e.kind==='daily') row.total+=e.amount;
     if(e.kind==='extra_in') row.income+=e.amount;
   }));
-  // Event advances are real cash out in their month too.
+  // Prepaid payments and event advances are real cash out in their month too.
   const seenPrepaid=new Set();
   (st.cycles||[]).forEach(c=>(c.fixed||[]).forEach(f=>{
-    if(f.prepaid && f.prepaid.accountId && !seenPrepaid.has(f.prepaid.id)){
+    if(f.prepaid && f.prepaid.id && !seenPrepaid.has(f.prepaid.id)){
       seenPrepaid.add(f.prepaid.id);
-      if(bal[f.prepaid.accountId]!==undefined) bal[f.prepaid.accountId]-=f.prepaid.total;
+      const bs=adToBs(f.prepaid.start); if(!bs) return;
+      const row=out.find(r=>r.year===bs.year&&r.month===bs.month);
+      if(row) row.total+=f.prepaid.total||0;
     }
   }));
   (st.events||[]).forEach(ev=>(ev.items||[]).forEach(it=>(it.payments||[]).forEach(pay=>{
@@ -762,7 +765,7 @@ function renderHome(){
 function entryRow(e){
   const cat = e.categoryId && activeCycle() ? activeCycle().fixed.find(f=>f.id===e.categoryId) : null;
   const acc = e.accountId ? state.accounts.find(a=>a.id===e.accountId) : null;
-  return `<div class="entry">${e.receipt?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${e.receipt.startsWith('data:application/pdf')?'<span class="receipt-pdf">PDF</span>':`<img src="${e.receipt}" alt="">`}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}</div>
+  return `<div class="entry">${e.receipt?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${String(e.receipt).startsWith('data:application/pdf')?'<span class="receipt-pdf">PDF</span>':`<img src="${e.receipt}" alt="">`}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}</div>
     <div class="amt ${e.kind==='extra_in'?'in':''}">${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}</div>
     <button type="button" data-edit-entry="${e.id}" aria-label="${esc(t().edit)}">✎</button>
     <button type="button" data-del-entry="${e.id}" aria-label="${esc(t().delete)}">✕</button></div>`;
@@ -770,7 +773,7 @@ function entryRow(e){
 function bindEntryButtons(){
   document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=()=>{
     const e=activeCycle().entries.find(x=>x.id===b.dataset.receipt);
-    if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${e.receipt.startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptClose" style="margin-top:14px">${esc(t().cancel)}</button>`);
+    if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${String(e.receipt).startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptClose" style="margin-top:14px">${esc(t().cancel)}</button>`);
     const c=$('#receiptClose'); if(c) c.onclick=closeModal;
   });
   document.querySelectorAll('[data-edit-entry]').forEach(b=>b.onclick=()=>{
@@ -789,7 +792,7 @@ function bindEntryButtons(){
 function renderHistory(){
   const s=t(), cycle=activeCycle(), lang=state.settings.lang, an=monthlyAnalytics(cycle);
   const byDay={};
-  cycle.entries.forEach(e=>{ (byDay[e.date]=byDay[e.date]||[]).push(e); });
+  (cycle.entries||[]).forEach(e=>{ if(e&&e.date) (byDay[e.date]=byDay[e.date]||[]).push(e); });
   const days=Object.keys(byDay).sort().reverse();
   $('#app').innerHTML = `<h1>${esc(s.history)}</h1>
     <section class="card"><h2>${esc(s.analytics)}</h2>
