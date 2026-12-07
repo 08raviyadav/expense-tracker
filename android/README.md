@@ -4,7 +4,7 @@ Offline Android build of Aaja Kati?. Created by Ravi Yadav
 (github.com/08raviyadav). MIT — see `../LICENSE` and `../NOTICE`.
 
 - Same features and local data model as the web app, bundled in the APK.
-- No internet permission, no account, no ads, no analytics.
+- No account, no ads, no analytics. Internet is used only for signed update checks/downloads; hisab data is never sent anywhere.
 - Backup/CSV export uses Android's save-file picker; restore and receipt
   photos use the system file/photo picker.
 - Evening reminder uses a local Android notification when enabled in Settings.
@@ -32,3 +32,18 @@ keystore outside the build folder at
 APKs cannot update the installed app, and users would have to uninstall
 (which erases local data) unless they first export a backup in Settings.
 Every release must also increase `android:versionCode`.
+
+## Updates: basic OTA + feature APK
+
+- **Basic updates** (small web-bundle fixes: `index.html`, `styles.css`,
+  `app.js`) download over the air from `https://aaja-kati.pages.dev/update.json`,
+  are SHA-256 + RSA-signature verified, and apply inside the app without
+  reinstalling. Settings shows Android/basic versions, a manual
+  **Check for updates** button, and an OTA reset when an OTA bundle is active.
+- **Feature updates** (new native capability) download the signed APK file,
+  verify its SHA-256, then open Android's installer. Android may ask once to
+  allow installs from Aaja Kati.
+- Generate the signed manifest with `../tools/make-update-manifest.py`.
+  The update private key lives outside the repo at
+  `~/.aaja-kati-signing/update-private.pem` — back it up privately with the
+  APK signing keystore; never commit either.
