@@ -231,3 +231,17 @@ test('History monthly series: prepaid category does not crash and counts once', 
   const series=monthlySeries(st,'2026-12-06');
   assert.strictEqual(series[11].total,2800);
 });
+
+const {parseChatExpenses} = require('../app.js');
+test('Chat expense: gas cylinder + sandwich/espresso separated and categorised', ()=>{
+  const accounts=[{id:'cash',name:'Cash'}];
+  const items=parseChatExpenses('Just bought gas cylinder costs rs 2060 and ate sandwich and espresso costs rs 375',accounts,[],'2026-12-07');
+  assert.strictEqual(items.length,2);
+  assert.deepStrictEqual(items.map(x=>[x.label,x.amount,x.categoryName]),[
+    ['Gas Cylinder',2060,'Household'],
+    ['Sandwich & Espresso',375,'Mess / food']
+  ]);
+  const inr=parseChatExpenses('paid ₹500 for books via eSewa',[{id:'esewa',name:'eSewa'}],[],'2026-12-07');
+  assert.strictEqual(inr[0].amount,800); assert.strictEqual(inr[0].categoryName,'Books / notes');
+  assert.strictEqual(inr[0].accountId,'esewa');
+});
