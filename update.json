@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "basic": {
+    "version": "2.7.0",
+    "code": 270,
+    "minNativeCode": 5,
+    "notes": "Basic OTA update channel",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://aaja-kati.pages.dev/index.html",
+        "sha256": "7e5462f12847f9fb98b1e91eb82a57e9d3d740aedcf11985690fb16340f612a5"
+      },
+      {
+        "path": "styles.css",
+        "url": "https://aaja-kati.pages.dev/styles.css",
+        "sha256": "55aa647ef69d55b6a07cb67b33dd9943199200a605f2648fe01cb11c47930e46"
+      },
+      {
+        "path": "app.js",
+        "url": "https://aaja-kati.pages.dev/app.js",
+        "sha256": "ff5d63d4610caf5172d0a93e0947d51c93a65a3dc5b29502a82dac0ea3d94435"
+      }
+    ]
+  },
+  "feature": {
+    "version": "1.0.4",
+    "code": 5,
+    "notes": "OTA basic updates + APK feature updates",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.4/AajaKati-1.0.4.apk",
+    "sha256": "f27bc12ab9837a195c54d6a9fa75b172aa908175aa7d11c9c21ed1ff7273cac4"
+  },
+  "signature": "K4GK/hD0fXAvtzgHepTHPAmLnVkGw9JTGQYCmAjmaSfk955p2XLfq9gUdsLrx4keeTEyGoMOqb54Yn3FI1oWH0THv0cWM4wee5EVJNPA/kSuPPG7mN3c51iQ+TNaZY27tBkN0lu8D1Zi2AZJwzADOBnmceGYQ2Z8CGfkG4fpKRQ8fMY/eEBPZqgSwpi1Zth9yrmMTlKh42zIggyA5H/7xssckCCnJNzSNEyuOAvaAWu1yVjU4PWePXrTzns6n3zN5r1iFPXyHZYojbGRKGvwgKr5RNO2ZBrUIGL0+OCSyzwRApFj3jxVkGmHmJegRuDNLG1lHGSKe+VQ7BeiXtAVkK5bEK9fx81Jh3fQrAv6d+IjA6Nn8w2mzMO+O/IHKN+i8fPt8MCUfsjDoLJfCPPjhOcpi23eQTZFpao/EnL1/md/lG67mKFqdRfLHci9NmIGPLI56RvfKGLEsfmeuAqe+kWmuN1cYkF9IBto477zG/bybEKXlNCKIEuXjDJfHPVA"
+}

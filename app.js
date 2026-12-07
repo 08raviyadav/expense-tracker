@@ -1113,8 +1113,11 @@ function renderSettings(){
       <div class="switch-row"><span>${esc(s.reminder)}</span><input type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminderTime)}</span><input type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
     </section>
-    <section class="card"><h2>Updating the app</h2>
-      <p class="muted">Install the new APK over the old app — do not uninstall first and do not clear app data. Same app + same signing key keeps your daily hisab. Before updating, download a backup below for safety. A copy of yesterday's hisab is also kept automatically on this phone.</p>
+    <section class="card"><h2>App updates</h2>
+      <p class="muted" id="updateInfo">Basic updates download over the air (OTA) inside the app. Feature updates download the APK file and open Android installer. Updates are signature-checked; your hisab is never sent anywhere.</p>
+      <button class="btn block" id="checkUpdates" type="button">Check for updates</button>
+      <button class="btn secondary block" id="resetOta" type="button" style="margin-top:10px" hidden>Reset basic OTA to bundled version</button>
+      <p class="muted">Install feature APK over the old app — do not uninstall first and do not clear app data. Same app + same signing key keeps your daily hisab. A copy of yesterday's hisab is also kept automatically on this phone.</p>
       <button class="btn secondary block" id="expJsonTop" type="button">Download backup before update</button>
       ${(()=>{try{return localStorage.getItem('aaja-kati-prev-state')?'<button class="btn secondary block" id="restorePrev" type="button" style="margin-top:10px">Restore automatic backup ('+esc(localStorage.getItem('aaja-kati-prev-day')||'')+')</button>':'';}catch(e){return '';}})()}
     </section>
@@ -1144,6 +1147,21 @@ function renderSettings(){
     render();
   };
   $('#remTime').onchange=e=>{ st.reminderTime=e.target.value||'20:00'; saveState(); };
+  try{
+    if(window.AndroidBridge && AndroidBridge.getUpdateInfo){
+      const info=JSON.parse(AndroidBridge.getUpdateInfo());
+      $('#updateInfo').textContent=`Android ${info.nativeVersion} · Basic ${info.basicVersion}${info.otaApplied?' (OTA)':''}. Basic updates download over the air inside the app. Feature updates download the APK and open Android installer.`;
+      if(info.otaApplied) $('#resetOta').hidden=false;
+    }
+  }catch(e){}
+  $('#checkUpdates').onclick=async ()=>{
+    if(window.AndroidBridge && AndroidBridge.checkUpdates){ AndroidBridge.checkUpdates(); return; }
+    try{
+      const m=await (await fetch('update.json?t='+Date.now(),{cache:'no-store'})).json();
+      toast(`Latest feature version ${m.feature.version}; web basic ${m.basic.version} updates automatically on refresh.`);
+    }catch(e){ toast('Update check failed'); }
+  };
+  $('#resetOta').onclick=()=>{ if(window.AndroidBridge && AndroidBridge.resetOta) AndroidBridge.resetOta(); };
   $('#expJson').onclick=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
   $('#expJsonTop').onclick=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
   const rp=$('#restorePrev'); if(rp) rp.onclick=()=>{ try{

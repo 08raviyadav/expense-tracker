@@ -47,7 +47,7 @@ aafai ghatcha.
 - Receipt reader: PDF or photo (JPEG/PNG) — amount, merchant, date and category are read on-device (PDF text layer / Tesseract OCR in `vendor/ocr`, never uploaded) and filled for review; receipt stays attached to the entry
 - Subscriptions & bills due list with mark-paid (internet, gym, recharge…)
 - Android app (offline WebView build in `android/`, same data model and features)
-- Updating keeps your data: install the new APK over the old app (same signing key); Settings has a backup-before-update button and an automatic yesterday snapshot
+- Updates: basic fixes arrive OTA inside the Android app (signed + hash-verified); feature updates download the APK and open Android installer. Updating keeps your data (same signing key, install over old app); Settings has Check for updates, backup-before-update, and an automatic yesterday snapshot
 
 ## Privacy
 
