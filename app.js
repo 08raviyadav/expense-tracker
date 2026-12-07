@@ -554,6 +554,146 @@ async function ocrReceiptImage(file){
   } finally { URL.revokeObjectURL(url); }
 }
 
+
+// Chat-style expense entry: "bought gas cylinder Rs 2060 and ate sandwich
+// and espresso Rs 375" -> separate items with suggested categories.
+// Parsed on-device; user reviews the preview before anything is added.
+const CHAT_CATEGORIES=[
+  ['household','Household',['gas cylinder','lpg','cylinder','household','kitchen','utensil','cleaning','detergent','soap','toothpaste']],
+  ['mess','Mess / food',['sandwich','espresso','coffee','chiya','tea','khaja','momo','pizza','burger','restaurant','cafe','food','lunch','dinner','breakfast','mess','hotel','bakery','juice','cold drink']],
+  ['groceries','Groceries',['kirana','grocery','groceries','rice','dal','vegetable','fruits','milk','egg','supermarket','mart']],
+  ['internet','Internet',['internet','worldlink','vianet','dishhome','subisu','fiber']],
+  ['electricity','Electricity',['electricity','bijuli','nea bill','electric bill']],
+  ['water','Water',['water jar','drinking water','water bill']],
+  ['recharge','Mobile recharge',['recharge','ntc','ncell','topup','top-up']],
+  ['gym','Gym',['gym','fitness']],
+  ['hostel','Hostel / room rent',['hostel','room rent','rent','landlord']],
+  ['transport','Transport / bus pass',['bus','taxi','pathao','indrive','transport','petrol','diesel','fuel']],
+  ['books','Books / notes',['book','notes','stationery','photocopy','printing']],
+  ['form','Exam form reserve',['exam form','form fee','lok sewa form','application fee']],
+  ['health','Health',['pharmacy','medicine','hospital','clinic','medical']],
+  ['clothing','Clothing',['clothes','clothing','shirt','pant','shoes','jacket','fashion']],
+  ['electronics','Electronics',['mobile phone','laptop','computer','charger','earphone','electronics']],
+  ['coaching','Coaching / tuition',['coaching','tuition','course fee']],
+];
+function chatCategoryFor(label){
+  const low=label.toLowerCase();
+  const found=CHAT_CATEGORIES.find(([, ,keys])=>keys.some(k=>low.includes(k)));
+  return found?{key:found[0],name:found[1]}:{key:'',name:''};
+}
+function cleanChatLabel(raw){
+  let label=String(raw||'').toLowerCase().replace(/\s+and\s+/g,' & ')
+    .replace(/\b(just|today|yesterday|tomorrow|please|i|we|my|the|a|an)\b/g,' ')
+    .replace(/\b(bought|buy|ate|eat|had|paid|pay|spent|spend|got|took|ordered|purchased|gave|costs?|costing|for|on|at|to|via|using|with|from|and|ani|ra)\b/g,' ')
+    .replace(/\b(esewa|khalti|fonepay|cash|bank)\b/g,' ')
+    .replace(/[^a-z0-9\u0900-\u097F /&-]/gi,' ')
+    .replace(/\s+/g,' ').trim();
+  if(!label) label='Expense';
+  return label.replace(/\b\w/g,c=>c.toUpperCase());
+}
+function parseChatExpenses(text, accounts, categories, today){
+  const raw=String(text||'').trim(); if(!raw) return [];
+  const amountRe=/(₹|rs\.?|npr|inr)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(k|rs\.?|npr|inr|₹)?/gi;
+  const matches=[...raw.matchAll(amountRe)].filter(m=>{
+    const before=raw.slice(Math.max(0,m.index-12),m.index).toLowerCase();
+    return !/(20\d{2}[-/]?)$/.test(before.trim());
+  });
+  if(!matches.length) return [];
+  const date=/yesterday|hijo/i.test(raw)?addDays(today||todayIso(),-1):(today||todayIso());
+  const out=[];
+  matches.forEach((m,i)=>{
+    const prevEnd=i?matches[i-1].index+matches[i-1][0].length:0;
+    let descriptor=raw.slice(prevEnd,m.index);
+    // Amount-first form: "Rs 375 sandwich and espresso"
+    if(cleanChatLabel(descriptor)==='Expense'){
+      const nextStart=i+1<matches.length?matches[i+1].index:raw.length;
+      descriptor=raw.slice(m.index+m[0].length,nextStart)
+        .replace(/\b(and|ani|ra)\b.*$/i,'');
+    }
+    const label=cleanChatLabel(descriptor);
+    let originalAmount=Math.round(parseFloat(m[2].replace(/,/g,''))*(m[3]&&m[3].toLowerCase()==='k'?1000:1));
+    const currency=/₹|inr/i.test((m[1]||'')+(m[3]||''))?'INR':'NPR';
+    const amount=toNpr(originalAmount,currency);
+    const cat=chatCategoryFor(label+' '+descriptor);
+    const existing=(categories||[]).find(f=>{
+      const n=f.name.toLowerCase();
+      return cat.key && (n.includes(cat.key)||n===cat.name.toLowerCase()
+        ||(cat.key==='mess'&&/mess|food|खाना/.test(n))
+        ||(cat.key==='hostel'&&/hostel|rent|भाडा/.test(n))
+        ||(cat.key==='form'&&/form/.test(n))
+        ||(cat.key==='recharge'&&/recharge/.test(n)));
+    });
+    const provider=/esewa/i.test(descriptor)?'eSewa':/khalti/i.test(descriptor)?'Khalti':
+      /bank/i.test(descriptor)?'Bank':'Cash';
+    const acc=(accounts||[]).find(a=>a.name.toLowerCase()===provider.toLowerCase())
+      ||(accounts||[]).find(a=>a.name.toLowerCase()==='cash')||null;
+    const income=/\b(received|salary|income|refund|cashback)\b/i.test(descriptor);
+    if(amount>0) out.push({kind:income?'extra_in':'daily',label,amount,originalAmount,
+      currency,date,categoryKey:cat.key,categoryName:cat.name,
+      categoryId:existing?existing.id:null,accountId:acc?acc.id:null});
+  });
+  return out;
+}
+function openChatPreview(items){
+  const cycle=activeCycle();
+  const rows=items.map((it,i)=>{
+    const createOpt=(!it.categoryId&&it.categoryName)
+      ?`<option value="create:${esc(it.categoryName)}" selected>Create category: ${esc(it.categoryName)}</option>`:'';
+    return `<div class="chat-item">
+      <input type="text" data-chat-label="${i}" value="${esc(it.label)}" aria-label="Item">
+      <div class="row">
+        <input type="number" inputmode="numeric" min="1" data-chat-amount="${i}" value="${it.originalAmount}" aria-label="Amount">
+        <select data-chat-currency="${i}" aria-label="Currency">
+          <option value="NPR" ${it.currency==='NPR'?'selected':''}>Rs</option>
+          <option value="INR" ${it.currency==='INR'?'selected':''}>₹ INR</option>
+        </select>
+      </div>
+      <select data-chat-category="${i}" aria-label="Category">
+        <option value="">Daily expense (no category)</option>${createOpt}
+        ${cycle.fixed.map(f=>`<option value="${f.id}" ${it.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}
+      </select>
+      <select data-chat-account="${i}" aria-label="Account">
+        <option value="">No account</option>
+        ${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${it.accountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
+      </select>
+    </div>`;
+  }).join('');
+  openModal(`<h2>Add these expenses?</h2>
+    <p class="muted">Check item, amount and category. New categories are created only for this cycle.</p>
+    ${rows}
+    <div class="row" style="margin-top:16px">
+      <button class="btn secondary" type="button" id="chatCancel">${esc(t().cancel)}</button>
+      <button class="btn" type="button" id="chatAddAll">Add ${items.length} item${items.length>1?'s':''}</button>
+    </div>`);
+  $('#chatCancel').onclick=closeModal;
+  $('#chatAddAll').onclick=()=>{
+    const added=[]; const createdCats=new Set();
+    items.forEach((it,i)=>{
+      const originalAmount=parseInt(document.querySelector(`[data-chat-amount="${i}"]`).value,10);
+      if(!originalAmount||originalAmount<=0) return;
+      const currency=document.querySelector(`[data-chat-currency="${i}"]`).value;
+      let categoryId=document.querySelector(`[data-chat-category="${i}"]`).value||null;
+      if(categoryId&&categoryId.startsWith('create:')){
+        const name=categoryId.slice(7);
+        let cat=cycle.fixed.find(f=>f.name.toLowerCase()===name.toLowerCase());
+        if(!cat){ cat={id:uid(),name,amount:toNpr(originalAmount,currency),recurring:false}; cycle.fixed.push(cat); createdCats.add(cat.id); }
+        else if(createdCats.has(cat.id)) cat.amount+=toNpr(originalAmount,currency);
+        categoryId=cat.id;
+      }
+      const entry={id:uid(),kind:it.kind,
+        label:document.querySelector(`[data-chat-label="${i}"]`).value.trim()||it.label,
+        amount:toNpr(originalAmount,currency),originalAmount,currency,date:it.date,
+        categoryId:it.kind==='daily'?categoryId:null,
+        accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
+      cycle.entries.push(entry); added.push(entry);
+    });
+    saveState(); closeModal(); render();
+    toast(`Added ${added.length} expense${added.length>1?'s':''}`,t().undo,()=>{
+      cycle.entries=cycle.entries.filter(e=>!added.includes(e)); saveState(); render();
+    });
+  };
+}
+
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
 function render(){
@@ -729,6 +869,12 @@ function renderHome(){
       ${c.pastEnd?`<div class="notice">${esc(s.pastEnd)}<div style="margin-top:10px"><button class="btn small" id="endStartBtn" type="button">${esc(s.endStart)}</button></div></div>`:''}
       ${showReminder?`<div class="notice">${esc(s.reminderBanner)}</div>`:''}
     </section>
+    <section class="card"><h2>Tell your expense</h2>
+      <p class="muted">Type like chat — items, amounts and categories are separated for you.</p>
+      <textarea id="chatExpense" rows="2" placeholder="Bought gas cylinder Rs 2060 and ate sandwich and espresso Rs 375"></textarea>
+      <button class="btn block" id="chatExpenseBtn" type="button" style="margin-top:10px">Add from chat</button>
+      <p class="muted" id="chatExpenseError" role="alert"></p>
+    </section>
     <section class="card"><h2>${esc(s.quickAdd)}</h2>
       <div class="chips">${state.presets.map(p=>`<button type="button" class="chip" data-preset="${p.id}">${esc(lang==='ne'?p.labelNe:p.labelEn)}${p.amount?` <small>Rs ${fmtRs(p.amount)}</small>`:''}</button>`).join('')}</div>
       <div class="row" style="margin-top:14px">
@@ -748,6 +894,14 @@ function renderHome(){
     <section class="card"><h2>${esc(s.todayEntries)}</h2>
       ${todayEntries.length ? todayEntries.map(e=>entryRow(e)).join('') : `<div class="empty">${esc(s.noToday)}</div>`}
     </section>`;
+  $('#chatExpenseBtn').onclick=()=>{
+    const items=parseChatExpenses($('#chatExpense').value,state.accounts,cycle.fixed,today);
+    if(!items.length){ $('#chatExpenseError').textContent='Write item + amount, e.g. “Sandwich and espresso Rs 375”.'; return; }
+    openChatPreview(items);
+  };
+  $('#chatExpense').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) $('#chatExpenseBtn').click();
+  });
   document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
     const p = state.presets.find(x=>x.id===b.dataset.preset);
     openEntryModal({kind:'daily', label: lang==='ne'?p.labelNe:p.labelEn, amount:p.amount||'', presetId:p.id});
@@ -1502,5 +1656,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }

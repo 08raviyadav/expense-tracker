@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "2.7.0",
-    "code": 270,
+    "version": "2.8.0",
+    "code": 280,
     "minNativeCode": 5,
-    "notes": "Basic OTA update channel",
+    "notes": "Chat-style expense input: tell multiple expenses, items and categories separated automatically",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "55aa647ef69d55b6a07cb67b33dd9943199200a605f2648fe01cb11c47930e46"
+        "sha256": "6cce16a5eff7bb541ca0bae42606a2a9e98763489e711924c243b79b6e594a44"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "ff5d63d4610caf5172d0a93e0947d51c93a65a3dc5b29502a82dac0ea3d94435"
+        "sha256": "02f353ce20f4623b65f6498e000438ea5d670c415248b5cc0b9421875bae0561"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.4/AajaKati-1.0.4.apk",
     "sha256": "f27bc12ab9837a195c54d6a9fa75b172aa908175aa7d11c9c21ed1ff7273cac4"
   },
-  "signature": "K4GK/hD0fXAvtzgHepTHPAmLnVkGw9JTGQYCmAjmaSfk955p2XLfq9gUdsLrx4keeTEyGoMOqb54Yn3FI1oWH0THv0cWM4wee5EVJNPA/kSuPPG7mN3c51iQ+TNaZY27tBkN0lu8D1Zi2AZJwzADOBnmceGYQ2Z8CGfkG4fpKRQ8fMY/eEBPZqgSwpi1Zth9yrmMTlKh42zIggyA5H/7xssckCCnJNzSNEyuOAvaAWu1yVjU4PWePXrTzns6n3zN5r1iFPXyHZYojbGRKGvwgKr5RNO2ZBrUIGL0+OCSyzwRApFj3jxVkGmHmJegRuDNLG1lHGSKe+VQ7BeiXtAVkK5bEK9fx81Jh3fQrAv6d+IjA6Nn8w2mzMO+O/IHKN+i8fPt8MCUfsjDoLJfCPPjhOcpi23eQTZFpao/EnL1/md/lG67mKFqdRfLHci9NmIGPLI56RvfKGLEsfmeuAqe+kWmuN1cYkF9IBto477zG/bybEKXlNCKIEuXjDJfHPVA"
+  "signature": "docq6fLaMAcekOyr/iRoEHwZFIkydSLXjPJWKSxL0/HNfMN1IxrxGqERAZ99/ZSEIAnwsxHtbQxSZQdVOJrbcspBBXtGKE9XpbUvgDRzKJKeEu13tnCF1Oqo/aFCAcqnobiIeEG6S8u0OLmCve9csshv2sqb+elz0zMw25tvav1voi93CdwkGkQcsk2HlJLaSjX77C9mqwQPth6Z1LUm+JBd7llzOwzWHJphG6kpiHGcfCK/eyWstt5KzOPWr0gknjI64wtdVlVdJJbv5bjCBiewJhWOIiTHpSp80nPq5oq3FTYF5jZrj+jmIreNVDX283ZarHjoo480LuVCD3Etf1QXOfTE16ie2wiNhqD5DeNWzAEQm0coStuP0difz1F6Fh3HHFxWZsdzG39tPwtqDVHKI/+kDeLLRFlFjyV9GFvhfKT1sz59stjOIHJCGGx5bXTiPHLd4hQwKcKr1F985/l51FfB9P4dT/ugLA/MINaEPJiqEtjjwSfQwvyMweEx"
 }
