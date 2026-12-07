@@ -188,3 +188,36 @@ test('Subscriptions: due status, monthly cost, advance by BS months', ()=>{
   assert.strictEqual(subscriptionStatus(sub,'2026-12-10').overdue,true);
   assert.strictEqual(advanceSubscription(sub).nextDue,'2027-03-04');
 });
+
+test('Update safety: older v3 data without new fields keeps entries', ()=>{
+  const old={version:3,settings:{lang:'en',theme:'light',reminder:false,reminderTime:'20:00'},presets:[],
+    activeCycleId:'c1',accounts:[{id:'cash',name:'Cash',openingBalance:0}],
+    cycles:[{id:'c1',start:TODAY,end:TODAY,initial:20000,fixed:[],entries:[
+      {id:'e1',kind:'daily',label:'Khaja',amount:150,date:TODAY,accountId:'cash'}]}],
+    transfers:[],udharo:[],events:[]};
+  const migrated=migrateState(JSON.parse(JSON.stringify(old)));
+  assert.strictEqual(migrated.cycles[0].entries[0].amount,150);
+  assert.deepStrictEqual(migrated.subscriptions,[]);
+});
+
+const {parseReceiptText, extractPdfText} = require('../app.js');
+test('Receipt reader: total, merchant, date, category, account', ()=>{
+  const accounts=[{id:'esewa',name:'eSewa',type:'wallet'}];
+  const r=parseReceiptText('WORLDLINK INTERNET\nDate: 2026-12-07\nInternet package Rs 800\nVAT included\nGrand Total Rs 800\nPaid via eSewa',accounts);
+  assert.strictEqual(r.amount,800); assert.strictEqual(r.label,'WORLDLINK INTERNET');
+  assert.strictEqual(r.date,'2026-12-07'); assert.strictEqual(r.categoryKey,'internet');
+  assert.strictEqual(r.accountId,'esewa');
+  const grocery=parseReceiptText('Bhatbhateni Supermarket\nRice 1200\nOil 450\nTotal Amount 1650',accounts);
+  assert.strictEqual(grocery.amount,1650); assert.strictEqual(grocery.categoryKey,'groceries');
+  assert.strictEqual(parseReceiptText('no amounts here',accounts),null);
+});
+test('Receipt reader: PDF text layer extraction', async ()=>{
+  const zlib=require('node:zlib');
+  const content='BT (WORLDLINK INTERNET) Tj (Grand Total Rs 800) Tj ET';
+  const stream=zlib.deflateSync(Buffer.from(content));
+  const pdf=Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj<</Length '+stream.length+'/Filter/FlateDecode>>stream\n'),
+    stream, Buffer.from('\nendstream endobj %%EOF')]);
+  const text=await extractPdfText(pdf.buffer.slice(pdf.byteOffset,pdf.byteOffset+pdf.byteLength));
+  assert.ok(text.includes('WORLDLINK INTERNET'));
+  assert.strictEqual(parseReceiptText(text,[]).amount,800);
+});
