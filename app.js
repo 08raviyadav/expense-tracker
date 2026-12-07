@@ -594,9 +594,15 @@ function cleanChatLabel(raw){
 function parseChatExpenses(text, accounts, categories, today){
   const raw=String(text||'').trim(); if(!raw) return [];
   const amountRe=/(₹|rs\.?|npr|inr)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(k|rs\.?|npr|inr|₹)?/gi;
+  const durations=[...raw.matchAll(/(\d+)\s*(months?|mahina|years?|barsa)\b/gi)]
+    .map(d=>({index:d.index,months:parseInt(d[1],10)*(/year|barsa/i.test(d[2])?12:1)}));
   const matches=[...raw.matchAll(amountRe)].filter(m=>{
     const before=raw.slice(Math.max(0,m.index-12),m.index).toLowerCase();
-    return !/(20\d{2}[-/]?)$/.test(before.trim());
+    const after=raw.slice(m.index+m[0].length,m.index+m[0].length+16).toLowerCase();
+    if(/(20\d{2}[-/]?)$/.test(before.trim())) return false;
+    // "3 months", "2 years", "5 days/kg/pieces" are durations/quantities, not money
+    if(/^\s*(months?|mahina|years?|barsa|days?|din|kg|litres?|liters?|pieces?|pcs)\b/.test(after)) return false;
+    return true;
   });
   if(!matches.length) return [];
   const date=/yesterday|hijo/i.test(raw)?addDays(today||todayIso(),-1):(today||todayIso());
@@ -628,8 +634,11 @@ function parseChatExpenses(text, accounts, categories, today){
     const acc=(accounts||[]).find(a=>a.name.toLowerCase()===provider.toLowerCase())
       ||(accounts||[]).find(a=>a.name.toLowerCase()==='cash')||null;
     const income=/\b(received|salary|income|refund|cashback)\b/i.test(descriptor);
+    const dur=durations.find(d=>d.index>m.index
+      && (i+1>=matches.length || d.index<matches[i+1].index));
     if(amount>0) out.push({kind:income?'extra_in':'daily',label,amount,originalAmount,
       currency,date,categoryKey:cat.key,categoryName:cat.name,
+      prepaidMonths:dur&&dur.months>1?dur.months:0,
       categoryId:existing?existing.id:null,accountId:acc?acc.id:null});
   });
   return out;
@@ -652,6 +661,7 @@ function openChatPreview(items){
         <option value="">Daily expense (no category)</option>${createOpt}
         ${cycle.fixed.map(f=>`<option value="${f.id}" ${it.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}
       </select>
+      ${it.prepaidMonths?`<div class="row"><label style="flex:1">Prepaid months<input type="number" min="2" max="24" data-chat-months="${i}" value="${it.prepaidMonths}"></label><p class="muted" style="flex:1">Rs ${fmtRs(Math.ceil(it.amount/it.prepaidMonths))}/month · starts ${esc(fmtBs(it.date,state.settings.lang))}</p></div>`:''}
       <select data-chat-account="${i}" aria-label="Account">
         <option value="">No account</option>
         ${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${it.accountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
@@ -680,6 +690,20 @@ function openChatPreview(items){
         else if(createdCats.has(cat.id)) cat.amount+=toNpr(originalAmount,currency);
         categoryId=cat.id;
       }
+      const monthsEl=document.querySelector(`[data-chat-months="${i}"]`);
+      const prepaidMonths=monthsEl?parseInt(monthsEl.value,10)||0:0;
+      if(prepaidMonths>1){
+        let cat=cycle.fixed.find(f=>f.id===categoryId);
+        if(!cat){
+          const name=it.categoryName||document.querySelector(`[data-chat-label="${i}"]`).value.trim()||'Prepaid';
+          cat={id:uid(),name,recurring:true}; cycle.fixed.push(cat);
+        }
+        const total=toNpr(originalAmount,currency);
+        cat.amount=Math.ceil(total/prepaidMonths); cat.currency=currency; cat.originalAmount=originalAmount;
+        cat.prepaid={id:(cat.prepaid&&cat.prepaid.id)||uid(),total,months:prepaidMonths,
+          start:it.date,accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
+        added.push({prepaidCat:cat}); return;
+      }
       const entry={id:uid(),kind:it.kind,
         label:document.querySelector(`[data-chat-label="${i}"]`).value.trim()||it.label,
         amount:toNpr(originalAmount,currency),originalAmount,currency,date:it.date,
@@ -689,7 +713,7 @@ function openChatPreview(items){
     });
     saveState(); closeModal(); render();
     toast(`Added ${added.length} expense${added.length>1?'s':''}`,t().undo,()=>{
-      cycle.entries=cycle.entries.filter(e=>!added.includes(e)); saveState(); render();
+      cycle.entries=cycle.entries.filter(e=>!added.includes(e)); added.forEach(a=>{ if(a.prepaidCat){ a.prepaidCat.prepaid=null; } }); saveState(); render();
     });
   };
 }
@@ -873,6 +897,8 @@ function renderHome(){
       <p class="muted">Type like chat — items, amounts and categories are separated for you.</p>
       <textarea id="chatExpense" rows="2" placeholder="Bought gas cylinder Rs 2060 and ate sandwich and espresso Rs 375"></textarea>
       <button class="btn block" id="chatExpenseBtn" type="button" style="margin-top:10px">Add from chat</button>
+      <button class="btn secondary block" id="scanReceiptBtn2" type="button" style="margin-top:10px">Upload / scan receipt (PDF / photo)</button>
+      <button class="btn secondary block" id="eventAdvanceBtn" type="button" style="margin-top:10px">Marriage / event advances (vehicle, tent, band baja…)</button>
       <p class="muted" id="chatExpenseError" role="alert"></p>
     </section>
     <section class="card"><h2>${esc(s.quickAdd)}</h2>
@@ -909,6 +935,8 @@ function renderHome(){
   $('#extraBtn').onclick = ()=>openEntryModal({kind:'extra_in',label:'',amount:''});
   $('#pasteMsgBtn').onclick = openPasteMessageModal;
   $('#scanReceiptBtn').onclick = ()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
+  $('#scanReceiptBtn2').onclick = ()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
+  $('#eventAdvanceBtn').onclick = ()=>{ if(state.events.length){ view='money'; render(); } else openEventModal(); };
   $('#addCatHomeBtn').onclick = ()=>openFixedModal(null);
   $('#transferHomeBtn').onclick = ()=>openTransferModal();
   $('#moneyHomeBtn').onclick = ()=>{ view='money'; render(); };
@@ -1144,7 +1172,7 @@ function openEventItemModal(ev,existing){
   const s=t(), today=todayIso();
   openModal(`<h2>${esc(s.addItem)} — ${esc(ev.name)}</h2><form id="eiForm">
     <label for="eiName">${esc(s.itemName)}</label><input id="eiName" required placeholder="e.g. Band baja" value="${esc(existing?existing.name:'')}">
-    <div class="chips">${['Videography','Car booking','Catering','Bride / bridal','Photography','Makeup','Clothes','Jewellery'].map(n=>`<button type="button" class="chip" data-item-chip="${n}">${n}</button>`).join('')}</div>
+    <div class="chips">${['Band baja','Tent + DJ','Vehicle / bus','Catering','Videography','Car booking','Bride / bridal','Photography','Makeup','Clothes','Jewellery'].map(n=>`<button type="button" class="chip" data-item-chip="${n}">${n}</button>`).join('')}</div>
     <label for="eiTotal">${esc(s.totalAmount)} (Rs) — leave 0 if not decided yet</label><input id="eiTotal" type="number" inputmode="numeric" min="0" value="${existing?existing.total:0}">
     <label for="eiAdvance">${esc(s.advancePaid)} (Rs)</label><input id="eiAdvance" type="number" inputmode="numeric" min="0" value="0">
     <label for="eiAccount">${esc(s.account)}</label><select id="eiAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions('cash')}</select>
@@ -1674,6 +1702,7 @@ function toast(msg, actionLabel, actionFn){
 // ---------- Init ----------
 if(typeof document!=='undefined'){
   loadState();
+  window.__aajaDownloadBackup=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
   // Evening reminder: notify once when opened after reminder time with nothing logged.

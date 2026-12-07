@@ -37,7 +37,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .modal-back{position:fixed;inset:0;background:rgba(20,25,20,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.modal-back{align-items:center}.modal{border-radius:24px}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;background:var(--text);color:var(--bg);padding:9px 14px;border-radius:999px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);width:max-content;max-width:calc(100vw - 32px);white-space:nowrap;font-size:14px;font-weight:650;pointer-events:none}.toast button{pointer-events:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;background:#201713;color:#FFF7EA;padding:9px 14px;border-radius:999px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);width:max-content;max-width:calc(100vw - 32px);white-space:nowrap;font-size:14px;font-weight:650;pointer-events:none}.toast button{pointer-events:auto}
 .toast button{background:none;border:0;color:var(--orange);font-weight:850}
 .footer{text-align:center;color:var(--muted);font-size:13px;padding:18px 16px 4px}
 .notice{border-left:4px solid var(--orange);background:var(--surface);border-radius:12px;padding:12px 14px;margin-top:16px}
@@ -69,3 +69,5 @@ textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent
 .receipt-pdf{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-weight:800;font-size:12px;color:var(--green2)}
 
 .chat-item{border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:12px;background:var(--surface)}.chat-item input,.chat-item select{margin-top:8px}.chat-item>input{margin-top:0;font-weight:750}
+
+.toast[hidden]{display:none!important}
