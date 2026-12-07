@@ -245,3 +245,12 @@ test('Chat expense: gas cylinder + sandwich/espresso separated and categorised',
   assert.strictEqual(inr[0].amount,800); assert.strictEqual(inr[0].categoryName,'Books / notes');
   assert.strictEqual(inr[0].accountId,'esewa');
 });
+
+test('Chat expense: Gym 2500 for 3 months is prepaid, not Rs 3 expense', ()=>{
+  const items=parseChatExpenses('Gym 2500 for 3 months starts from today',[{id:'cash',name:'Cash'}],[],'2026-12-07');
+  assert.strictEqual(items.length,1);
+  assert.strictEqual(items[0].label,'Gym');
+  assert.strictEqual(items[0].amount,2500);
+  assert.strictEqual(items[0].prepaidMonths,3);
+  assert.strictEqual(Math.ceil(items[0].amount/items[0].prepaidMonths),834);
+});
