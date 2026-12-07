@@ -3,3 +3,6 @@
 key.properties
 node_modules/
 .DS_Store
+android/build/
+android/*.apk
+*.keystore

@@ -61,3 +61,9 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .col-label{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap}
 
 .demo-banner[hidden]{display:none}
+
+textarea{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);font:inherit;resize:vertical}
+textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent);outline-offset:2px}
+.receipt-thumb{flex:none;padding:0!important;border-radius:10px;overflow:hidden}
+.receipt-thumb img{width:44px;height:44px;object-fit:cover;display:block;border-radius:10px;border:1px solid var(--border)}
+.receipt-full{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;border:1px solid var(--border);background:var(--surface)}

@@ -43,6 +43,10 @@ aafai ghatcha.
   12 BS months
 - Backup export/import (JSON), passphrase-encrypted backup, CSV export
 - IndexedDB storage with localStorage migration backup
+- Paste a bank/eSewa/Khalti/FonePay message to pre-fill an entry (read on-device, reviewed before saving; no SMS permission)
+- Receipt photo attached to an entry (compressed, stored only on the phone)
+- Subscriptions & bills due list with mark-paid (internet, gym, recharge…)
+- Android app (offline WebView build in `android/`, same data model and features)
 
 ## Privacy
 
