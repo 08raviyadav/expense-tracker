@@ -169,3 +169,22 @@ test('Prepaid gym Rs 2,500 for 3 months = Rs 834/month', ()=>{
   const bal=accountBalances({accounts:[{id:'cash',openingBalance:5000}],cycles:[cycle],transfers:[],udharo:[],events:[]});
   assert.strictEqual(bal.cash,2500);
 });
+
+const {parsePaymentMessage, subscriptionStatus, advanceSubscription} = require('../app.js');
+test('Paste message parser: eSewa payment, bank credit, balance ignored', ()=>{
+  const accounts=[{id:'esewa',name:'eSewa',type:'wallet'},{id:'bank',name:'Bank',type:'bank'}];
+  const paid=parsePaymentMessage('Rs 800 paid to WorldLink via eSewa on 2026-12-07. Your balance is Rs 1,200.',accounts);
+  assert.strictEqual(paid.kind,'daily'); assert.strictEqual(paid.amount,800);
+  assert.strictEqual(paid.label,'WorldLink'); assert.strictEqual(paid.accountId,'esewa');
+  assert.strictEqual(paid.date,'2026-12-07'); assert.strictEqual(paid.categoryKey,'internet');
+  const credit=parsePaymentMessage('NPR 20,000 credited to your account from Salary on 01/12/2026. Balance NPR 25,000.',accounts);
+  assert.strictEqual(credit.kind,'extra_in'); assert.strictEqual(credit.amount,20000);
+  assert.strictEqual(parsePaymentMessage('hello, no money here',accounts),null);
+});
+test('Subscriptions: due status, monthly cost, advance by BS months', ()=>{
+  const sub={id:'s',name:'Gym',amount:2500,everyMonths:3,nextDue:'2026-12-06',accountId:'cash'};
+  assert.strictEqual(subscriptionStatus(sub,'2026-12-06').days,0);
+  assert.strictEqual(subscriptionStatus(sub,'2026-12-06').monthly,834);
+  assert.strictEqual(subscriptionStatus(sub,'2026-12-10').overdue,true);
+  assert.strictEqual(advanceSubscription(sub).nextDue,'2027-03-04');
+});
