@@ -221,3 +221,13 @@ test('Receipt reader: PDF text layer extraction', async ()=>{
   assert.ok(text.includes('WORLDLINK INTERNET'));
   assert.strictEqual(parseReceiptText(text,[]).amount,800);
 });
+
+test('History monthly series: prepaid category does not crash and counts once', ()=>{
+  const prepaid={id:'pp-history',total:2500,months:3,start:'2026-12-06',accountId:'cash'};
+  const st={cycles:[
+    {entries:[{kind:'daily',amount:300,date:'2026-12-06'}],fixed:[{name:'Gym',amount:834,prepaid}]},
+    {entries:[],fixed:[{name:'Gym',amount:834,prepaid}]}
+  ],events:[]};
+  const series=monthlySeries(st,'2026-12-06');
+  assert.strictEqual(series[11].total,2800);
+});
