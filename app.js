@@ -1152,8 +1152,19 @@ function bindEventButtons(){
     toast(t().deleted,t().undo,()=>{ ev.items.splice(i,0,r); saveState(); render(); }); });
   document.querySelectorAll('[data-del-event]').forEach(b=>b.onclick=()=>{
     const i=state.events.findIndex(x=>x.id===b.dataset.delEvent); if(i<0) return;
-    const [r]=state.events.splice(i,1); saveState(); render();
-    toast(t().deleted,t().undo,()=>{ state.events.splice(i,0,r); saveState(); render(); }); });
+    const ev=state.events[i]; const st=eventStats(ev);
+    openModal(`<h2>Delete ${esc(ev.name)} event?</h2>
+      <p class="muted">This removes the event, all vendors and advance records (paid Rs ${fmtRs(st.paid)} / total Rs ${fmtRs(st.total)}). Account balances will go back up by the advances. Daily expenses are not touched.</p>
+      <div class="row" style="margin-top:16px">
+        <button class="btn secondary" type="button" id="delEvCancel">${esc(t().cancel)}</button>
+        <button class="btn" type="button" id="delEvConfirm">Delete event</button>
+      </div>`);
+    $('#delEvCancel').onclick=closeModal;
+    $('#delEvConfirm').onclick=()=>{
+      const [r]=state.events.splice(i,1); saveState(); closeModal(); render();
+      toast(t().deleted,t().undo,()=>{ state.events.splice(i,0,r); saveState(); render(); });
+    };
+  });
 }
 function openEventModal(){
   const s=t();

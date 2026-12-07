@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "2.9.5",
-    "code": 295,
+    "version": "2.9.6",
+    "code": 296,
     "minNativeCode": 8,
-    "notes": "Marriage/event advances shortcut on Home",
+    "notes": "Warning popup before deleting an event",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "bec8dfc2c1d8a0e5554f85e97ed0f093eabb7dbe167da63208f19aa09ff2eeb8"
+        "sha256": "95930d135e79599f1c6d4e3511e1045a7e3f6033ad60cfd3dbd42abc38f9acc7"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "fhNSiCdilS/4A70aLaIZEBVOsyhBo2FvKgijZO5o33+Plb3Bqv+83z5CiU28iwydnpNIaAukXgHJ9M30LBP7loIfK12+BT4zhj1tV/sdvFwxLtin6XSTN0i1Bjf6l4FwqFimdz3Un4diDLgOuuyTXJ5+3TXSYtd5QA9/6Cc4DxUrl+oU6xeJnHkmH/AYPb2W7MXqG4YLtVZtRc9Av+lG3pmS/wnO4lIS0PEcAQU3jTDk9EAivMiNYkXqddWMtu0ARheewntnKva8T1p6AvP8E873BTTXNTZZ/3vbUf2iP8yrYV255dgDPiI3KH7ozFNMoZQXm1t2bvyiitzrtN1+TM4hJmQeShfyeAz0Q+PRl92EjySdlIruJQ56AJFfKuOfuJLc85wvtfmb8jicW2dhLPBbqzMOCZBh9Pd7foMnfrLI1V55dA0XeCCn81/lUVv1UY2/uCBx6QAcE/Tb6k5EyyOucSE43VjhZys3Q0wTMgRL9BoOwYGHC9w7+HF5yhxz"
+  "signature": "eKHSHmpNVZFBjOiO5ICG/97/Rfv/TiBuXXD0zI/KHBurv/3vzvM1sFVIMTI3wxL65wHNiYtnUyr/c0FQphn7woTbLaPClT6YbtLZH07d8yuK8795XklL5OEKPEP4PLgjyFSOFfLK5JZJ1dRJbdoeexhfO+cJwWmKuDftLcpUcWp4u4MRRxY9qRbXeiNG/ACUlTIOMGrFPMzW3t6asvx8E4ztgiZEw2lA5arLKsb5Qpi4unDEqO7xld2HX88hGVJy/u1Bvf6HsOSjdBKahnMboheXkZi3Smn0XhYReqIKunuk/u3GDVzmJdPBMWEYMd8lPQCNAJoDFAYNcTz4iW4MEN1Lf/8WYnF4RkJxl6ZEC/C06ffNhO5AjbsyFuSGFt2PPhzTuRutsoVK1zYXqr1DEYaKKhvpNUY63uVArVASaMXzaoGsuiCKnLZp74F6A8xOYU+d88Jg6gh5xx5sD4m7uQUpPr8bcQB/02xWiaNlSIZnZNEk/crg3RniMnAbhCJ5"
 }
