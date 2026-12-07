@@ -2,7 +2,9 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FDF6EC</item>
-        <item name="android:statusBarColor">#EA580C</item>
+        <item name="android:statusBarColor">#FDF6EC</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:navigationBarColor">#FDF6EC</item>
     </style>
     <color name="ic_launcher_background">#EA580C</color>
