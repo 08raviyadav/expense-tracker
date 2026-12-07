@@ -927,7 +927,8 @@ function entryRow(e){
 function bindEntryButtons(){
   document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=()=>{
     const e=activeCycle().entries.find(x=>x.id===b.dataset.receipt);
-    if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${String(e.receipt).startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptClose" style="margin-top:14px">${esc(t().cancel)}</button>`);
+    if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${String(e.receipt).startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
+    const sd=$('#receiptSaveDevice'); if(sd) sd.onclick=()=>{ const where=saveReceiptToDevice(e); toast(where?'Receipt saved in '+where:'Could not save receipt'); };
     const c=$('#receiptClose'); if(c) c.onclick=closeModal;
   });
   document.querySelectorAll('[data-edit-entry]').forEach(b=>b.onclick=()=>{
@@ -1287,6 +1288,7 @@ function renderSettings(){
     </section>
     <section class="card"><p>${esc(s.privacy)}</p><p class="muted">${esc(s.installHint)}</p>
       <p><a href="https://outrank.raviyadav.com.np" rel="noopener">${esc(s.outrank)}</a></p>
+      <button class="btn secondary block" id="saveReceiptsBtn" type="button">Save all receipts to device storage</button>
       ${state.cycles.some(c=>c.demo)?`<button class="btn secondary block" id="delDemo" type="button">${esc(s.deleteDemo)}</button>`:''}
       <button class="btn danger block" id="delAll" type="button" style="margin-top:10px">${esc(s.deleteAll)}</button>
     </section>`;
@@ -1346,6 +1348,12 @@ function renderSettings(){
       }catch(err){ toast(s.importFail); }
     });
   };
+  const sr=$('#saveReceiptsBtn'); if(sr) sr.onclick=()=>{
+    const receipts=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.receipt);
+    if(!receipts.length){ toast('No receipts attached yet'); return; }
+    let saved=0; receipts.forEach(e=>{ if(saveReceiptToDevice(e)) saved++; });
+    toast(`Saved ${saved} receipt${saved>1?'s':''} to device storage`);
+  };
   const dd=$('#delDemo'); if(dd) dd.onclick=deleteDemo;
   $('#delAll').onclick=()=>{ if(confirm(s.confirmDeleteAll)){ state=defaultState(); view='home'; saveState(); render(); } };
 }
@@ -1369,6 +1377,27 @@ async function decryptBackup(payload, passphrase){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64decode(payload.iv)},key,b64decode(payload.data));
   return JSON.parse(new TextDecoder().decode(plain));
 }
+
+function receiptFileName(entry){
+  const mime=(String(entry.receipt).match(/^data:([^;]+)/)||[])[1]||'image/jpeg';
+  const ext=mime==='application/pdf'?'pdf':mime==='image/png'?'png':'jpg';
+  const label=String(entry.label||'receipt').replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'-')||'receipt';
+  return {name:`${entry.date||todayIso()}-${label}-Rs${entry.amount||0}.${ext}`,mime};
+}
+function saveReceiptToDevice(entry){
+  if(!entry||!entry.receipt) return '';
+  const {name,mime}=receiptFileName(entry);
+  const base64=String(entry.receipt).split(',')[1]||'';
+  if(window.AndroidBridge && AndroidBridge.saveReceipt){
+    return AndroidBridge.saveReceipt(name,mime,base64)||'';
+  }
+  const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:mime})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  return 'Downloads';
+}
+
 function download(name, content, type){
   if(window.AndroidBridge && AndroidBridge.saveFile){ AndroidBridge.saveFile(name,content,type); return; }
   const a=document.createElement('a');
@@ -1551,7 +1580,14 @@ function openEntryModal(opts){
         if(p && p.id!=='other') p.amount=amount;
       }
     }
-    saveState(); closeModal(); render(); toast(s.saved);
+    saveState(); closeModal(); render();
+    let msg=s.saved;
+    if(receiptData && receiptData!==opts.receipt){
+      const savedEntry=cycle.entries.find(x=>x.receipt===receiptData);
+      const where=saveReceiptToDevice(savedEntry);
+      if(where) msg='Saved · receipt in '+where;
+    }
+    toast(msg);
   };
 }
 function openFixedModal(fixed){

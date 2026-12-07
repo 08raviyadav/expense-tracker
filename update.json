@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "2.8.1",
-    "code": 281,
-    "minNativeCode": 5,
-    "notes": "Compact toast and chart clipping fix",
+    "version": "2.9.0",
+    "code": 290,
+    "minNativeCode": 7,
+    "notes": "Receipts save to Downloads/Aaja Kati Receipts",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "02f353ce20f4623b65f6498e000438ea5d670c415248b5cc0b9421875bae0561"
+        "sha256": "41075bfe14e1e619bc3a4ce933ebe3abe18ca69e7237ff6cdacb9c54be787b5e"
       }
     ]
   },
   "feature": {
-    "version": "1.0.5",
-    "code": 6,
-    "notes": "Readable status bar icons",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.5/AajaKati-1.0.5.apk",
-    "sha256": "ad295ba827e5f9f098e23373d30b2de29a4ba758edf06af039a83da6987fb313"
+    "version": "1.0.6",
+    "code": 7,
+    "notes": "Receipt device storage + status bar/toast/chart fixes",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.6/AajaKati-1.0.6.apk",
+    "sha256": "80a8a3770dc3793e2b255ed940687c5180134a7b991ba4e6106aab42ff1e565e"
   },
-  "signature": "BZqaFJPid7qgWh8YHFQ4ZTjTSHw0c97sy/GZsjsaGzvQW/h12poy3jrjXZ+yL2dPJPb8bjZeEUbrD8Kc78Aftu1nLnns/bsc/o6ydyDmwWkbtXumIbBN6oUVHpHKcuaEPl+rsC2ioW8KiG97KS+crjSFBsYNQpqYaXeYHHj5RBqjVBcZBIikTWJ46jSPZTHZkDjVD1qJAfdIgV5CPqXevO++9E8DMdTi7yj5n1ZfpQOt0hWBbCY/a19qC+ZE0Kjym2eY1YOVqaiqkUZC2SjLZ8xk+UjaRTTtR8FsJADpzKBesSBbiDXfjlJsd6Jw4Sn9GckEs61APkHdBS0r4GoCnq5hwzU3l2jhKXw0+cZ3pESLo+KfOldvReR4cSNBpMu/HgLt1xxcFlicNVZ4SFHa73BeXU5EHAyptZ9rfEvs2M/g+61k1Sok2eGRY1TmlGBQGtdwasTs34cJwD1B+0pejf12bEUiqORPiUAVxt1nU5KZibUC5j7/djwgSUmeDxFJ"
+  "signature": "nWbnN6jUBZv9pLRVud+22a1/FTLB/Qqmd+8TwiLN9cjNsF/4HE0OT4tjwe3e5PhgIOddjopNV3oyUj+w8ak8AS4kOTAjtVCRvxNgyhjddGsgXjZPTCiPWv7BoCCYQW5iH6eSIRubGNvmm/Ts4DQWnRdUW5xNOxd3lBnz0Odskr4jSgB0pVpOxR2/Jc9WkoIksahhlpZFfMmq1zJ8WYy0wHOJd1aoU6o8W5b2AGTfVfCXiSKC0LLwKAFoiioAVuE4vMHWIZSj400kTBl6IE5fG+tOg4lW1L2Pf2vKMAHB/Pd9onZ46ilLf4LrjESksLPFzuNx6Cj7WAM5reKITeqK2tU8LnG8kwk6CRuZGMo7hNKNH/3W5p2nsWNGVGLZ5XGoFwc9e4akZa/v6RGLVVmaSRYEHDWfHGBro9eoLBE8kCSHzTQ5BKAmg5onAR6zn8E9L6+Kjg0AQp0ICE1JbzCcxiCTvAkSx8b+pz5Jpvo7m7QOvcDUoN7UJ98sZ2xJHbRi"
 }
