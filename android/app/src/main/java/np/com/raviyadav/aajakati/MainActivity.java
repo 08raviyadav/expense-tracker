@@ -8,6 +8,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -15,6 +16,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -25,6 +29,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
@@ -96,6 +102,42 @@ public class MainActivity extends Activity {
                 intent.putExtra(Intent.EXTRA_TITLE, pendingSaveName);
                 startActivityForResult(intent, REQ_SAVE);
             });
+        }
+
+        @JavascriptInterface public String saveReceipt(String name, String mime, String base64) {
+            try {
+                String safe = (name == null ? "receipt.jpg" : name)
+                        .replaceAll("[^A-Za-z0-9._-]", "-");
+                byte[] bytes = Base64.decode(base64 == null ? "" : base64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                    values.put(MediaStore.Downloads.MIME_TYPE,
+                            mime == null ? "application/octet-stream" : mime);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/Aaja Kati Receipts");
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) return "";
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        out.write(bytes);
+                    }
+                    values.clear();
+                    values.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                    return "Downloads/Aaja Kati Receipts";
+                }
+                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+                        "Aaja Kati Receipts");
+                if (!dir.exists()) dir.mkdirs();
+                try (FileOutputStream out = new FileOutputStream(new File(dir, safe))) {
+                    out.write(bytes);
+                }
+                return "Downloads/Aaja Kati Receipts";
+            } catch (Exception e) {
+                return "";
+            }
         }
         @JavascriptInterface public void checkUpdates() {
             runOnUiThread(() -> UpdateManager.check(MainActivity.this, true,
