@@ -125,7 +125,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#EA580C"));
+        getWindow().setStatusBarColor(Color.parseColor("#FDF6EC"));
+        // Target SDK 36 draws edge-to-edge: dark status/nav icons on cream.
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         getWindow().setNavigationBarColor(Color.parseColor("#FDF6EC"));
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#FDF6EC"));
