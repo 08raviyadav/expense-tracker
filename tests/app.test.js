@@ -1,0 +1,171 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const {compute, cycleSummary, categoryStats, accountBalances, eventStats, monthlySeries, dailySeries, prepaidUntil, udharoOutstanding, searchTransactions, migrateState, adToBs, bsToAd, endOfBsMonth, addDays, toNpr} = require('../app.js');
+
+function demoCycle(today){
+  const spends=[420,350,380,300,410,340,360];
+  return {id:'x',start:addDays(today,-7),end:addDays(today,22),initial:20000,closedAt:null,demo:true,
+    fixed:[{id:'a',name:'Hostel',amount:9500,paid:true},{id:'b',name:'Internet',amount:500,paid:false},{id:'c',name:'Form',amount:1000,paid:false}],
+    entries:spends.map((amt,i)=>({id:'e'+i,kind:'daily',label:'Khaja',amount:amt,date:addDays(today,-7+i)}))};
+}
+const TODAY='2026-12-06';
+
+test('worked example: today limit is exactly Rs 280', ()=>{
+  const c=compute(demoCycle(TODAY),TODAY);
+  assert.strictEqual(c.poolLeft,6440); assert.strictEqual(c.daysLeft,23);
+  assert.strictEqual(c.todayLimit,280); assert.strictEqual(c.remainingToday,280);
+});
+test('spending part of limit drops remaining, limit unchanged', ()=>{
+  const cy=demoCycle(TODAY);
+  cy.entries.push({id:'t',kind:'daily',label:'Chiya',amount:100,date:TODAY});
+  const c=compute(cy,TODAY);
+  assert.strictEqual(c.todayLimit,280); assert.strictEqual(c.remainingToday,180);
+});
+test('extra money mid-cycle raises limit same day', ()=>{
+  const cy=demoCycle(TODAY);
+  cy.entries.push({id:'x',kind:'extra_in',label:'Ghar',amount:2300,date:TODAY});
+  assert.strictEqual(compute(cy,TODAY).todayLimit,380);
+});
+test('fixed paid toggle does not change pool; amount edit does', ()=>{
+  const cy=demoCycle(TODAY);
+  const before=compute(cy,TODAY).poolLeft;
+  cy.fixed[1].paid=true;
+  assert.strictEqual(compute(cy,TODAY).poolLeft,before);
+  cy.fixed[1].amount=1500;
+  assert.strictEqual(compute(cy,TODAY).poolLeft,before-1000);
+});
+test('overspend whole pool today: limit stays, remaining deeply negative', ()=>{
+  const cy=demoCycle(TODAY);
+  cy.entries.push({id:'big',kind:'daily',label:'Phone',amount:7000,date:TODAY});
+  const c=compute(cy,TODAY);
+  assert.strictEqual(c.todayLimit,280); assert.strictEqual(c.remainingToday,-6720);
+});
+test('pool exhausted before today: limit 0', ()=>{
+  const cy=demoCycle(TODAY);
+  cy.entries.push({id:'big',kind:'daily',label:'Phone',amount:7000,date:addDays(TODAY,-1)});
+  const c=compute(cy,TODAY);
+  assert.strictEqual(c.todayLimit,0); assert.strictEqual(c.remainingToday,0);
+});
+test('last day: limit equals pool left', ()=>{
+  const cy=demoCycle(TODAY); cy.end=TODAY;
+  const c=compute(cy,TODAY);
+  assert.strictEqual(c.daysLeft,1); assert.strictEqual(c.todayLimit,c.poolLeft);
+});
+test('past end date: daysLeft floors at 1, pastEnd flagged', ()=>{
+  const cy=demoCycle(TODAY); cy.end=addDays(TODAY,-3);
+  const c=compute(cy,TODAY);
+  assert.strictEqual(c.daysLeft,1); assert.strictEqual(c.pastEnd,true);
+});
+test('BS conversion anchors', ()=>{
+  assert.deepStrictEqual(adToBs('2026-04-14'),{year:2083,month:1,day:1});
+  assert.deepStrictEqual(adToBs('2026-12-06'),{year:2083,month:8,day:20}); // 20 Mangsir 2083
+  assert.strictEqual(bsToAd(2083,9,1),'2026-12-16'); // 1 Poush 2083
+  assert.strictEqual(bsToAd(2083,2,31),'2026-06-14'); // Jestha 2083 has 31 days
+  assert.strictEqual(bsToAd(2083,2,32),null);
+  assert.strictEqual(endOfBsMonth('2026-12-06'),'2026-12-15'); // Mangsir ends 29th
+});
+test('summary totals', ()=>{
+  const s=cycleSummary(demoCycle(TODAY));
+  assert.strictEqual(s.totalReceived,20000); assert.strictEqual(s.fixedTotal,11000);
+  assert.strictEqual(s.dailySpent,2560); assert.strictEqual(s.baki,17440); // cash left incl. unspent category budgets
+  assert.strictEqual(s.highestAmount,420);
+});
+
+test('INR converts at 1.6: Rs 500 Nepal + Rs 500 India = Rs 1,300', ()=>{
+  assert.strictEqual(toNpr(500,'INR'),800);
+  assert.strictEqual(toNpr(500,'NPR'),500);
+  const cy=demoCycle(TODAY);
+  cy.entries.push({id:'np',kind:'daily',label:'Nepal',amount:500,currency:'NPR',originalAmount:500,date:TODAY});
+  cy.entries.push({id:'in',kind:'daily',label:'India',amount:toNpr(500,'INR'),currency:'INR',originalAmount:500,date:TODAY});
+  assert.strictEqual(compute(cy,TODAY).spentToday,1300);
+});
+
+test('category budget: Internet Rs 1,000 budget, spent Rs 800, left Rs 200', ()=>{
+  const cy=demoCycle(TODAY);
+  cy.fixed=[{id:'net',name:'Internet',amount:1000}];
+  cy.entries=[{id:'e1',kind:'daily',label:'Internet',amount:800,categoryId:'net',date:addDays(TODAY,-2)}];
+  const [cat]=categoryStats(cy);
+  assert.strictEqual(cat.budget,1000); assert.strictEqual(cat.spent,800); assert.strictEqual(cat.remaining,200);
+  // Spending inside budget does not hit daily pool again.
+  assert.strictEqual(compute(cy,TODAY).poolLeft,20000-1000);
+  // Overspending the category eats the daily pool by the excess only.
+  cy.entries.push({id:'e2',kind:'daily',label:'Internet',amount:400,categoryId:'net',date:TODAY});
+  const c=compute(cy,TODAY);
+  assert.strictEqual(categoryStats(cy)[0].remaining,-200);
+  assert.strictEqual(c.poolLeft,20000-1200);
+  assert.strictEqual(c.spentToday,200);
+});
+
+test('Phase 1A accounts: transfer changes balances, not spending', ()=>{
+  const st={accounts:[{id:'bank',name:'Bank',openingBalance:10000},{id:'esewa',name:'eSewa',openingBalance:500},{id:'cash',name:'Cash',openingBalance:0}],
+    cycles:[{entries:[{id:'e',kind:'daily',label:'Khaja',amount:150,accountId:'cash',date:TODAY}]}],
+    transfers:[{id:'t1',fromAccountId:'bank',toAccountId:'esewa',amount:2000,date:TODAY},
+               {id:'t2',fromAccountId:'bank',toAccountId:'cash',amount:1000,date:TODAY,label:'ATM'}],
+    udharo:[]};
+  const bal=accountBalances(st);
+  assert.strictEqual(bal.bank,7000); assert.strictEqual(bal.esewa,2500); assert.strictEqual(bal.cash,850);
+});
+test('Phase 1A udharo partial repayment', ()=>{
+  const u={id:'u',person:'Ram',direction:'lent',amount:5000,accountId:'cash',
+    repayments:[{id:'r',amount:2000,accountId:'cash',date:TODAY}]};
+  assert.strictEqual(udharoOutstanding(u),3000);
+  const st={accounts:[{id:'cash',name:'Cash',openingBalance:10000}],cycles:[],transfers:[],udharo:[u]};
+  assert.strictEqual(accountBalances(st).cash,7000);
+});
+test('Phase 1A search by merchant/category/account', ()=>{
+  const st={accounts:[{id:'esewa',name:'eSewa',openingBalance:0}],
+    cycles:[{fixed:[{id:'net',name:'Internet',amount:1000}],
+      entries:[{id:'e',kind:'daily',label:'WorldLink',amount:800,categoryId:'net',accountId:'esewa',date:TODAY}]}],
+    transfers:[],udharo:[]};
+  assert.strictEqual(searchTransactions(st,'worldlink').length,1);
+  assert.strictEqual(searchTransactions(st,'internet').length,1);
+  assert.strictEqual(searchTransactions(st,'esewa').length,1);
+  assert.strictEqual(searchTransactions(st,'gym').length,0);
+});
+test('Phase 1A v2 state migrates to v3 without losing cycles', ()=>{
+  const v2={version:2,settings:{lang:'en',theme:'light'},presets:[],activeCycleId:'c1',
+    cycles:[{id:'c1',start:TODAY,end:TODAY,initial:20000,fixed:[{id:'f',name:'Gym',amount:1500}],entries:[]}]};
+  const v3=migrateState(JSON.parse(JSON.stringify(v2)));
+  assert.strictEqual(v3.version,3); assert.strictEqual(v3.cycles[0].initial,20000);
+  assert.strictEqual(v3.accounts.length,4); assert.strictEqual(v3.cycles[0].fixed[0].recurring,true);
+});
+
+test('Event planner: marriage advances, remaining, saving needed', ()=>{
+  const ev={id:'m',name:'Marriage',date:'2027-03-10',items:[
+    {id:'a',name:'Band baja',total:105000,payments:[{amount:5000,accountId:'bank',date:'2026-12-06'}]},
+    {id:'b',name:'Tent + DJ',total:50000,payments:[{amount:2000,accountId:'cash',date:'2026-12-06'}]},
+    {id:'c',name:'Bus booking',total:30000,payments:[{amount:5000,accountId:'bank',date:'2026-12-06'}]}]};
+  const st=eventStats(ev,'2026-12-06');
+  assert.strictEqual(st.total,185000); assert.strictEqual(st.paid,12000);
+  assert.strictEqual(st.remaining,173000); assert.strictEqual(st.daysLeft,94);
+  assert.strictEqual(st.savePerDay,1841);
+  assert.deepStrictEqual(st.items.map(i=>i.remaining),[100000,48000,25000]);
+  const bal=accountBalances({accounts:[{id:'bank',openingBalance:20000},{id:'cash',openingBalance:5000}],
+    cycles:[],transfers:[],udharo:[],events:[ev]});
+  assert.strictEqual(bal.bank,10000); assert.strictEqual(bal.cash,3000);
+});
+
+test('Charts: 12-month BS series includes spending and event advances', ()=>{
+  const st={cycles:[{entries:[
+    {kind:'daily',amount:300,date:'2026-12-06'},
+    {kind:'daily',amount:1000,date:'2026-11-10'},
+    {kind:'extra_in',amount:20000,date:'2026-12-01'}]}],
+    events:[{items:[{payments:[{amount:12000,date:'2026-12-06'}]}]}]};
+  const series=monthlySeries(st,'2026-12-06');
+  assert.strictEqual(series.length,12);
+  assert.strictEqual(series[11].label,'Mangsir'); assert.strictEqual(series[11].total,12300);
+  assert.strictEqual(series[10].label,'Kartik'); assert.strictEqual(series[10].total,1000);
+  assert.deepStrictEqual(dailySeries(st.cycles[0]).map(d=>d.total),[1000,300]);
+});
+
+test('Prepaid gym Rs 2,500 for 3 months = Rs 834/month', ()=>{
+  const prepaid={id:'pp1',total:2500,months:3,start:'2026-12-06',accountId:'cash'};
+  const cycle={start:'2026-12-01',end:'2026-12-15',initial:20000,
+    fixed:[{id:'gym',name:'Gym',amount:Math.ceil(2500/3),prepaid}],entries:[]};
+  const cat=categoryStats(cycle)[0];
+  assert.strictEqual(cat.budget,834); assert.strictEqual(cat.spent,834); assert.strictEqual(cat.remaining,0);
+  assert.strictEqual(prepaidUntil(prepaid),'2027-03-03');
+  const bal=accountBalances({accounts:[{id:'cash',openingBalance:5000}],cycles:[cycle],transfers:[],udharo:[],events:[]});
+  assert.strictEqual(bal.cash,2500);
+});
