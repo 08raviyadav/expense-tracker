@@ -12,7 +12,15 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,6 +37,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -106,9 +116,9 @@ public class MainActivity extends Activity {
             });
         }
 
-        @JavascriptInterface public String saveReceipt(String name, String mime, String base64) {
+        private String saveToDownloads(String folder, String name, String mime, String base64) {
             try {
-                String safe = (name == null ? "receipt.jpg" : name)
+                String safe = (name == null ? "file" : name)
                         .replaceAll("[^A-Za-z0-9._-]", "-");
                 byte[] bytes = Base64.decode(base64 == null ? "" : base64, Base64.DEFAULT);
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -117,7 +127,7 @@ public class MainActivity extends Activity {
                     values.put(MediaStore.Downloads.MIME_TYPE,
                             mime == null ? "application/octet-stream" : mime);
                     values.put(MediaStore.Downloads.RELATIVE_PATH,
-                            Environment.DIRECTORY_DOWNLOADS + "/Aaja Kati Receipts");
+                            Environment.DIRECTORY_DOWNLOADS + "/" + folder);
                     values.put(MediaStore.Downloads.IS_PENDING, 1);
                     Uri uri = getContentResolver().insert(
                             MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
@@ -128,17 +138,102 @@ public class MainActivity extends Activity {
                     values.clear();
                     values.put(MediaStore.Downloads.IS_PENDING, 0);
                     getContentResolver().update(uri, values, null, null);
-                    return "Downloads/Aaja Kati Receipts";
+                    return "Downloads/" + folder;
                 }
-                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
-                        "Aaja Kati Receipts");
+                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), folder);
                 if (!dir.exists()) dir.mkdirs();
                 try (FileOutputStream out = new FileOutputStream(new File(dir, safe))) {
                     out.write(bytes);
                 }
-                return "Downloads/Aaja Kati Receipts";
+                return "Downloads/" + folder;
             } catch (Exception e) {
                 return "";
+            }
+        }
+
+        @JavascriptInterface public String saveReceipt(String name, String mime, String base64) {
+            return saveToDownloads("Aaja Kati Receipts", name, mime, base64);
+        }
+
+        @JavascriptInterface public String saveBinary(String name, String mime, String base64) {
+            return saveToDownloads("Aaja Kati", name, mime, base64);
+        }
+
+        /**
+         * Native receipt preprocessing for OCR: bounds-decode, EXIF rotate,
+         * downscale to 1000px and grayscale/contrast in Android instead of
+         * allocating several full-size canvases in the WebView renderer.
+         * Returns JPEG base64, or "" so JS can use its fallback path.
+         */
+        @JavascriptInterface public String prepareReceiptImage(String base64) {
+            Bitmap bitmap = null;
+            Bitmap rotated = null;
+            Bitmap scaled = null;
+            Bitmap gray = null;
+            try {
+                byte[] bytes = Base64.decode(base64 == null ? "" : base64, Base64.DEFAULT);
+                if (bytes.length == 0 || bytes.length > 12 * 1024 * 1024) return "";
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return "";
+                int sample = 1;
+                while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1000) sample *= 2;
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inSampleSize = sample;
+                opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+                if (bitmap == null) return "";
+
+                int rotation = 0;
+                try {
+                    ExifInterface exif = new ExifInterface(new ByteArrayInputStream(bytes));
+                    int orientation = exif.getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                    if (orientation == ExifInterface.ORIENTATION_ROTATE_90) rotation = 90;
+                    else if (orientation == ExifInterface.ORIENTATION_ROTATE_180) rotation = 180;
+                    else if (orientation == ExifInterface.ORIENTATION_ROTATE_270) rotation = 270;
+                } catch (Exception ignored) { }
+                if (rotation != 0) {
+                    Matrix matrix = new Matrix();
+                    matrix.postRotate(rotation);
+                    rotated = Bitmap.createBitmap(bitmap, 0, 0,
+                            bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+                } else {
+                    rotated = bitmap;
+                }
+
+                int maxSide = Math.max(rotated.getWidth(), rotated.getHeight());
+                float scale = maxSide > 1000 ? 1000f / maxSide : 1f;
+                int width = Math.max(1, Math.round(rotated.getWidth() * scale));
+                int height = Math.max(1, Math.round(rotated.getHeight() * scale));
+                scaled = Bitmap.createScaledBitmap(rotated, width, height, true);
+                gray = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(gray);
+                canvas.drawColor(Color.WHITE);
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                ColorMatrix matrix = new ColorMatrix();
+                matrix.setSaturation(0f);
+                // Mild contrast stretch; hard thresholding destroys blue text.
+                ColorMatrix contrast = new ColorMatrix(new float[] {
+                        1.25f, 0, 0, 0, -32,
+                        0, 1.25f, 0, 0, -32,
+                        0, 0, 1.25f, 0, -32,
+                        0, 0, 0, 1, 0
+                });
+                matrix.postConcat(contrast);
+                paint.setColorFilter(new ColorMatrixColorFilter(matrix));
+                canvas.drawBitmap(scaled, 0, 0, paint);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                if (!gray.compress(Bitmap.CompressFormat.JPEG, 86, out)) return "";
+                return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            } catch (Throwable e) {
+                return "";
+            } finally {
+                if (gray != null && !gray.isRecycled()) gray.recycle();
+                if (scaled != null && scaled != rotated && !scaled.isRecycled()) scaled.recycle();
+                if (rotated != null && rotated != bitmap && !rotated.isRecycled()) rotated.recycle();
+                if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
             }
         }
         @JavascriptInterface public void checkUpdates() {
