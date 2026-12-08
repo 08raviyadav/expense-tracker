@@ -270,3 +270,13 @@ test('Pie segments + frequent category first',()=>{
   const cycle={fixed:[{id:'a',name:'A'},{id:'b',name:'B'}],entries:[{kind:'daily',categoryId:'b'},{kind:'daily',categoryId:'b'},{kind:'daily',categoryId:'a'}]};
   assert.strictEqual(sortedCategoriesByFrequency(cycle)[0].id,'b');
 });
+
+const {groupSpendEntries}=require('../app.js');
+test('Repeated items group as x2 with dates kept',()=>{
+  const g=groupSpendEntries([
+    {kind:'daily',label:'Chicken Breast',amount:100,date:'2026-12-08'},
+    {kind:'daily',label:'chicken breast',amount:100,date:'2026-12-07'},
+    {kind:'daily',label:'Petrol',amount:300,date:'2026-12-07'}]);
+  assert.strictEqual(g[0].items.length,2); assert.strictEqual(g[0].total,200);
+  assert.deepStrictEqual(g[0].items.map(x=>x.date),['2026-12-08','2026-12-07']);
+});
