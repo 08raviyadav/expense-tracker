@@ -1131,7 +1131,8 @@ function renderHistory(){
       ${monthlySeries(state).filter(m=>m.total>0).map(m=>`<div class="row-between"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year}</span><strong>Rs ${fmtRs(m.total)}</strong></div>`).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
-    <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="row" style="margin-top:12px"><input id="histDate" type="date" style="flex:2"><button type="button" class="btn secondary" id="histYesterday" style="flex:1">Yesterday</button><button type="button" class="btn secondary" id="histToday" style="flex:1">Today</button></div>
+    <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="form-grid" style="margin-top:12px"><div><label>From</label><input id="histFrom" type="date"></div><div><label>To</label><input id="histTo" type="date"></div></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="histView" style="flex:2">View range</button><button type="button" class="btn secondary" id="histYesterday" style="flex:1">Yesterday</button><button type="button" class="btn secondary" id="histToday" style="flex:1">Today</button></div>
     <input id="searchBox" type="search" placeholder="${esc(s.search)}" autocomplete="off" style="margin-top:12px">
       <div id="searchResults"></div></section><div id="historyList" data-panel="hist:entries">` + (days.length ? days.map(day=>{
     const total = byDay[day].filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
@@ -1163,9 +1164,14 @@ function renderHistory(){
     $('#historyList').style.display='none';
     $('#searchResults').innerHTML=`<div class="day-head"><span>${esc(fmtBs(d,lang))} · ${esc(fmtAd(d))}</span><span>Rs ${fmtRs(tot)}</span></div>`+(all.length?all.map(x=>entryRow(x)).join(''):'<div class="empty">No expenses this date</div>');
     bindEntryButtons(); };
-  $('#histDate').onchange=e=>{ if(e.target.value) showDate(e.target.value); };
-  $('#histYesterday').onclick=()=>{ const d=addDays(todayIso(),-1); $('#histDate').value=d; showDate(d); };
-  $('#histToday').onclick=()=>{ const d=todayIso(); $('#histDate').value=d; showDate(d); };
+  $('#histView').onclick=()=>{ const f=$('#histFrom').value,t2=$('#histTo').value; if(!f||!t2)return;
+    const all=state.cycles.flatMap(c=>c.entries||[]).filter(x=>x.date>=f&&x.date<=t2).sort((a,b)=>a.date<b.date?1:-1);
+    const tot=all.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0);
+    $('#historyList').style.display='none';
+    $('#searchResults').innerHTML=`<div class="day-head"><span>${esc(f)} to ${esc(t2)}</span><span>Rs ${fmtRs(tot)}</span></div>`+(all.length?all.map(x=>entryRow(x)).join(''):'<div class="empty">No expenses in range</div>');
+    bindEntryButtons(); };
+  $('#histYesterday').onclick=()=>{ const d=addDays(todayIso(),-1); $('#histFrom').value=d; $('#histTo').value=d; showDate(d); };
+  $('#histToday').onclick=()=>{ const d=todayIso(); $('#histFrom').value=d; $('#histTo').value=d; showDate(d); };
   $('#searchBox').oninput=e=>{
     $('#historyList').style.display = e.target.value ? 'none' : '';
     const res=searchTransactions(state,e.target.value);
