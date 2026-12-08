@@ -695,9 +695,7 @@ function parseChatExpenses(text, accounts, categories, today){
   return out;
 }
 function suggestedCategoryOptions(cycle){
-  return ['Transport','Health','Education','Clothing','Entertainment','Other']
-    .filter(n=>!cycle.fixed.some(f=>f.name.toLowerCase()===n.toLowerCase()))
-    .map(n=>`<option value="create:${n}">+ Create category: ${n}</option>`).join('');
+  return `<option value="create:__new">+ Create new category…</option>`;
 }
 function openChatPreview(items){
   const cycle=activeCycle();
@@ -717,6 +715,7 @@ function openChatPreview(items){
         <option value="">Daily expense (no category)</option>${createOpt}${suggestedCategoryOptions(cycle)}
         ${cycle.fixed.map(f=>`<option value="${f.id}" ${it.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}
       </select>
+      <input type="text" data-chat-newcat="${i}" placeholder="Write new category name" autocomplete="off" hidden>
       ${it.prepaidMonths?`<div class="row"><label style="flex:1">Prepaid months<input type="number" min="2" max="24" data-chat-months="${i}" value="${it.prepaidMonths}"></label><p class="muted" style="flex:1">Rs ${fmtRs(Math.ceil(it.amount/it.prepaidMonths))}/month · starts ${esc(fmtBs(it.date,state.settings.lang))}</p></div>`:''}
       <select data-chat-account="${i}" aria-label="Account">
         <option value="">No account</option>
@@ -731,6 +730,10 @@ function openChatPreview(items){
       <button class="btn secondary" type="button" id="chatCancel">${esc(t().cancel)}</button>
       <button class="btn" type="button" id="chatAddAll">Add ${items.length} item${items.length>1?'s':''}</button>
     </div>`);
+  document.querySelectorAll('[data-chat-category]').forEach(sel=>sel.onchange=()=>{
+    const inp=document.querySelector(`[data-chat-newcat="${sel.dataset.chatCategory}"]`);
+    if(inp){ inp.hidden=sel.value!=='create:__new'; if(!inp.hidden) inp.focus(); }
+  });
   $('#chatCancel').onclick=closeModal;
   $('#chatAddAll').onclick=()=>{
     const added=[]; const createdCats=new Set();
@@ -740,7 +743,8 @@ function openChatPreview(items){
       const currency=document.querySelector(`[data-chat-currency="${i}"]`).value;
       let categoryId=document.querySelector(`[data-chat-category="${i}"]`).value||null;
       if(categoryId&&categoryId.startsWith('create:')){
-        const name=categoryId.slice(7);
+        let name=categoryId.slice(7);
+        if(name==='__new') name=(document.querySelector(`[data-chat-newcat="${i}"]`).value||'').trim()||'Other';
         let cat=cycle.fixed.find(f=>f.name.toLowerCase()===name.toLowerCase());
         if(!cat){ cat={id:uid(),name,amount:toNpr(originalAmount,currency),recurring:false}; cycle.fixed.push(cat); createdCats.add(cat.id); }
         else if(createdCats.has(cat.id)) cat.amount+=toNpr(originalAmount,currency);
@@ -1686,7 +1690,8 @@ function openEntryModal(opts){
       <input id="eLabel" type="text" value="${esc(opts.label||'')}" autocomplete="off">
       ${opts.kind==='daily'?`<label for="eCategory">${esc(s.category)}</label>
       <select id="eCategory"><option value="">${esc(s.dailyExpense)}</option>
-      ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}${suggestedCategoryOptions(activeCycle())}</select>`:''}
+      ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}${suggestedCategoryOptions(activeCycle())}</select>
+      <input id="eNewCategory" type="text" placeholder="Write new category name" autocomplete="off" hidden>`:''}
       ${opts.kind==='daily'?`<label for="eMember">For whom?</label>
       <select id="eMember"><option value="">No tag</option>${MEMBERS.map(m=>`<option value="${m}" ${opts.member===m?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <label for="eAccount">${esc(s.account)}</label>
@@ -1710,6 +1715,7 @@ function openEntryModal(opts){
   const upd=()=>{ $('#eDateBs').textContent='· '+fmtBs($('#eDate').value,state.settings.lang); };
   $('#eDate').onchange=upd; upd(); bindConversion('eAmount','eCurrency');
   $('#eCancel').onclick=closeModal;
+  const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus(); } };
   let receiptData=opts.receipt||null;
   const bindReceiptRemove=()=>{ const r=$('#receiptRemove'); if(r) r.onclick=()=>{ receiptData=null; $('#receiptPreview').innerHTML=''; $('#eReceipt').value=''; }; };
   bindReceiptRemove();
@@ -1763,7 +1769,8 @@ function openEntryModal(opts){
     const cycle=activeCycle();
     let entryCategoryId=opts.kind==='daily'?($('#eCategory').value||null):null;
     if(entryCategoryId&&entryCategoryId.startsWith('create:')){
-      const name=entryCategoryId.slice(7);
+      let name=entryCategoryId.slice(7);
+      if(name==='__new') name=($('#eNewCategory').value||'').trim()||'Other';
       let cat=cycle.fixed.find(f=>f.name.toLowerCase()===name.toLowerCase());
       if(!cat){ cat={id:uid(),name,amount,recurring:false}; cycle.fixed.push(cat); }
       entryCategoryId=cat.id;
