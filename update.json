@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.6.7",
-    "code": 367,
+    "version": "3.6.8",
+    "code": 368,
     "minNativeCode": 12,
-    "notes": "Remove datalist overlay bug",
+    "notes": "Settings gear update dot",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "cdcf8fe663f03e80e50d02513a1b6cdbc174098204477537c9d8ecd1ea3eebbd"
+        "sha256": "9827f350fca5f4538c83d4b706f4d601981a6e6a937fbf502758ff44d0e6232f"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "aec05d91891c9d93ebe47645051fa6f4a6c91cf30c934e9b2f01d7e270fe97ee"
+        "sha256": "65ce0752b1899efa5ee1ffd26770a9fac8a3281db8e014baf17c271ee754e745"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
     "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
   },
-  "signature": "oN7YAWW/wPHwq0ZHYSm7/Pf+70slV9Xst8hKcjrbmkU8yzMVzSFjVTROIgQsfcIaDQTtqQuYbNCbiD7wErDMNv3D6XcWIRFKopF2IPSR7S9oLb0epFte4RqTMwsUpjbmVrhTFvoMmYs8KW5HvJJU+plQhC5G1BRNtKhvyDEcecJ/d1rIhOp/kQhf6iYWnThSbnkK2Hpxe5Vkq2MhZDD5IxyGD3z3n8z3GmVBMAB00sdkZZFqLX59ZULBaxon8/1E5gi4f/hncGlpUzuIInq2cCgoxGe42KIMPgi9Y3oMnU5CFCakKlTiDCjnMeYXY+NtZWci3wt6cVhpj7yY6NQC7uWgfPUOCMrRf1xCM8g56ZQxlBFpvduUW4XGh5gKmL+7d5MvWohtzgct9EheDCvtPAv4t257no3uwUutZpaZyOxjDS91BwQfWjWeHvZhyd8dmQqkOxKOWvfjX4XIoQt5TZEfAo7cBEs5c+5KVTyBv66npenVNraILIvTLG3eWcTZ"
+  "signature": "cImKEH8Nxo1B3I9nfPslr1+xSHOI9Qwj55206PgBws0OwGc7tAYDxwQ8E+d5kDOlEQeeItBa0iz48RU+BXrXuf+10YuT5GzrZ6ERHmzV62tsCPArzmsvV4hwIDa3foaIF/dtX1WtqWCKry9tc8ip8S+kJlZh5D+ielepvb4gNmBxCA95GrM6zvKQDNG29BUIuUobG19Nkf02QrqJ8T8rYygUXrDX7odKMnHEP5WnxIESl7z00zEKU5zMKVwTMUOgbW+Yr6loW7XI5Feot6eaGEgfHFLs+38+JZnKAED36PVeIOIKhafG9CqbZZPIblTL2XadPP/2vhnHMMsWl1xDuchDI5ToHOR9c9LJ6FS2NjwEHykstA83mKuAcnSrHZgjylL0VI+J4rMHEH9BBBcfsD8UF3r5kngDo0kJeqQ4wUI07cM2W0ObixIahOpcxrkbvn4/H2JYCt0G4cxnWB9YZxC+G9+7Ytxiq8P/M+ttVyFtXxmqwE1PdrfrWk3WJRN4"
 }
