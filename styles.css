@@ -80,3 +80,7 @@ textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent
 .pie-leg{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .pie-leg b{margin-left:auto}
 .pie-dot{width:12px;height:12px;border-radius:3px;flex:none}
+
+.tap-hero{background:none;border:0;padding:0;text-align:left;display:block;color:inherit}
+.tap-hero .big-label,.tap-hero .big-number{display:block}
+.tap-stat{text-align:left;color:inherit}

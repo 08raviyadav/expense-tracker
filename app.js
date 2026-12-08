@@ -899,6 +899,15 @@ function bindCategoryButtons(cycle){
     toast(t().deleted,t().undo,()=>{ cycle.fixed.splice(idx,0,removed); saveState(); render(); });
   });
 }
+function openSpendList(title, entries){
+  const list=entries.filter(e=>e.kind==='daily').slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const total=list.reduce((a,e)=>a+e.amount,0);
+  openModal(`<h2>${esc(title)}</h2><p class="muted">${list.length} item(s) · Total Rs ${fmtRs(total)}</p>
+  ${list.length?list.map(e=>{const cat=e.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===e.categoryId):null;
+    return `<div class="kv"><span>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}<br><small class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</small></span><b>Rs ${fmtRs(e.amount)}</b></div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
+  <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
+  $('#spendListClose').onclick=closeModal;
+}
 function renderHome(){
   const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
   const lang=state.settings.lang;
@@ -914,12 +923,13 @@ function renderHome(){
     <section class="hero">
       <div class="date-line">${esc(fmtBs(today,lang))} <span class="ad">· ${esc(fmtAd(today))}</span></div>
       ${expenseOnly?`
-      <div class="big-label">Spent today</div>
-      <div class="big-number"><span class="rs">Rs</span> ${fmtRs(spentTodayActual)}</div>
+      <button type="button" class="tap-hero" id="spentTodayTap" aria-label="See today's spending list">
+      <span class="big-label">Spent today ›</span>
+      <span class="big-number"><span class="rs">Rs</span> ${fmtRs(spentTodayActual)}</span></button>
       <div class="limit-line">Expense-only mode · no income added</div>
       <div class="stats">
-        <div class="stat"><small>Spent this cycle</small><strong>Rs ${fmtRs(spentCycle)}</strong></div>
-        <div class="stat"><small>Average / day</small><strong>Rs ${fmtRs(Math.round(spentCycle/elapsedDays))}</strong></div>
+        <button type="button" class="stat tap-stat" id="spentCycleTap"><small>Spent this cycle ›</small><strong>Rs ${fmtRs(spentCycle)}</strong></button>
+        <button type="button" class="stat tap-stat" id="avgDayTap"><small>Average / day ›</small><strong>Rs ${fmtRs(Math.round(spentCycle/elapsedDays))}</strong></button>
       </div>`:`
       <div class="big-label">${esc(c.poolLeft<=0 ? s.paisaSakiyo : (isFamily()?'Household safe to spend today':s.remainingToday))}</div>
       <div class="big-number ${c.remainingToday<0?'negative':''}"><span class="rs">Rs</span> ${c.remainingToday<0?'−':''}${fmtRs(c.remainingToday)}</div>
@@ -963,6 +973,9 @@ function renderHome(){
     <section class="card"><h2>${esc(s.todayEntries)}</h2>
       ${todayEntries.length ? todayEntries.map(e=>entryRow(e)).join('') : `<div class="empty">${esc(s.noToday)}</div>`}
     </section>`;
+  const stTap=$('#spentTodayTap'); if(stTap) stTap.onclick=()=>openSpendList('Spent today', todayEntries);
+  const scTap=$('#spentCycleTap'); if(scTap) scTap.onclick=()=>openSpendList('Spent this cycle', cycle.entries);
+  const avgTap=$('#avgDayTap'); if(avgTap) avgTap.onclick=()=>openSpendList('Spent this cycle', cycle.entries);
   $('#chatExpenseBtn').onclick=()=>{
     const items=parseChatExpenses($('#chatExpense').value,state.accounts,cycle.fixed,today);
     if(!items.length){ $('#chatExpenseError').textContent='Write item + amount, e.g. “Sandwich and espresso Rs 375”.'; return; }
