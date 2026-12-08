@@ -183,3 +183,7 @@ button.pie-leg{padding:6px 8px}
 .pill-toggle{display:flex;background:color-mix(in srgb,var(--surface) 65%,transparent);border:1px solid var(--border);border-radius:99px;padding:3px}
 .pill-toggle button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font-weight:700;color:var(--muted);cursor:pointer}
 .pill-toggle button.on{background:var(--orange);color:#fff}
+
+.col-chart{padding:0 4px}
+.col-value{font-size:10.5px;white-space:nowrap}
+.row-between{display:flex;justify-content:space-between;padding:9px 2px;border-top:1px solid var(--border)}

@@ -349,10 +349,8 @@ function monthlyAnalytics(cycle){
 function monthlySeries(st, today){
   const cur=adToBs(today||todayIso()); if(!cur) return [];
   const out=[];
-  for(let i=11;i>=0;i--){
-    let y=cur.year, m=cur.month-i;
-    while(m<1){ m+=12; y--; }
-    out.push({year:y,month:m,label:BS_MONTH_EN[m-1],labelNe:BS_MONTH_NE[m-1],total:0,income:0});
+  for(let m=1;m<=12;m++){
+    out.push({year:cur.year,month:m,label:BS_MONTH_EN[m-1],labelNe:BS_MONTH_NE[m-1],total:0,income:0});
   }
   (st.cycles||[]).forEach(c=>(c.entries||[]).forEach(e=>{
     const bs=adToBs(e.date); if(!bs) return;
@@ -1106,9 +1104,9 @@ function renderHistory(){
     <section class="card" data-panel="hist:trends"><h2>Daily spending</h2>
       ${columnChart(dailySeries(cycle).map(d=>({label:String(adToBs(d.date)?adToBs(d.date).day:d.date.slice(8)),value:d.total})))}
     </section>
-    <section class="card" data-panel="hist:trends"><h2>Last 12 months (BS)</h2>
+    <section class="card" data-panel="hist:trends"><h2>This year (BS) · ${monthlySeries(state)[0]?monthlySeries(state)[0].year:''}</h2>
       ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total})))}
-      ${barChart(monthlySeries(state).slice().reverse().map(m=>({label:(lang==='ne'?m.labelNe:m.label)+' '+m.year,value:m.total})))}
+      ${monthlySeries(state).filter(m=>m.total>0).map(m=>`<div class="row-between"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year}</span><strong>Rs ${fmtRs(m.total)}</strong></div>`).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
     <input id="searchBox" type="search" placeholder="${esc(s.search)}" autocomplete="off" style="margin-top:12px">

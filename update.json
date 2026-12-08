@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.2.2",
-    "code": 322,
+    "version": "3.2.3",
+    "code": 323,
     "minNativeCode": 8,
-    "notes": "Toggle switches in settings and forms",
+    "notes": "Year chart from Baisakh clean trends",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "9b45769ef931607dfe7a18ded7050cb06470fe65e454eb237b0c7354bf39363e"
+        "sha256": "70dd7487b8f6b689bdc91682f297d390bad76b01bc98d4f9d3320ec692b9bc44"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "a0e1618680fafc7e2fe98ac335cf04cc0d4ccd291bc37f79fa26248f0c417eb9"
+        "sha256": "2a7644199532bc7621ada692d668427da99f7af7eb4df146b71ab43a0f57b76e"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "nldq1+wvo3yvYjTNbZhSPblULtn6ECKnu1NhrFhTDZRn4qAzwYCrtTAmyHouQPJkhukOCQ9XZIY5Agf/QXgkniq6mSU66OB7sSnLiNuNIrjM4VwlJ3swqybiYsJ9/woK0a64dOOBfrk0QxBHZRUivTb240VAVim9BkjqTVZZi6vQ2N69KqE/3hvSwWZJZtFeIWxPGn1Z9+2pu37vnu2i/PNDAwBf4+EeiI8WafrVM1fek90WI/Hzs7Bk52OVpwUVdB4ObSv4FZ/bHhg8aJWA1LTcv/Npkw53U0KLQc/m8dPZpeYCTPc/vH/TxNlesVtJI7MenA05SzCoXa9evNJuy1wPmwZKVmFaumkxq3F/BE8UOtEGtcy89fU7LDkCw7Io4zRnQf8t1HZ9jKlNRJ44jpJjJhAyR7gyHFTBn9wGsPKD/PVNGfSK1JOU2tvdk6Fd27FVKEDYru7dJhWzQMl47+JnJZ3GCF/kHXiF5bgl+qvMFxBv8dLf+G28bwwEYBgi"
+  "signature": "bwv5YruSuE9WDPhau72M0idpJgDqSGRXLAfZl2fCzaIJqySWRrkty1ZZ3vvks/QD0iDamqpt1gmxdkjj54zkMAxELYul0Dbr7XisE9lponpfY5wgeF2haWYNYLbnlHaUivWCTE/Sn5e5uKhM0uh4BGSsjTx60C4TEDQAQDYrKYpvPY0a8jCi8CkLMu0hXNFujmertNDpo9xADhz9qNigZzSeJ15/jV/V5DHb7SCEN9nlAb9mpuRkgVHK44RoRPFdfq6pzVnJfhMoaKfmwDmnAClygKj9dmriV7HV+nTlFu8OIY2fhEnCbLSmL+i8LfZ/DA9RpdzuaIwLQs0I1uCRaCuBp1wXyWzyp2kVwCnMQ2rd8GtY2RuSHnRG5NxbJpO7Qzue50f20Fkl9yIbNv471xVmLNJC5LmAcwaXpnoz4/gc3sK4R+5hiw39kS4l3Zof39qbZzhRYkAgUacZwvXIizeS0MLqCz1i2qGGL9O/FfuVIYEeaSGEXKO1VTyQi221"
 }
