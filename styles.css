@@ -98,8 +98,8 @@ button.pie-leg.selected{background:var(--surface2)}
 
 /* Minimal liquid glass */
 body{background:
- radial-gradient(420px 320px at 8% 0%,rgba(234,88,12,.28),transparent 65%),
- radial-gradient(380px 300px at 100% 22%,rgba(251,146,60,.22),transparent 65%),
+ radial-gradient(420px 320px at 8% 0%,color-mix(in srgb,var(--orange) 28%,transparent),transparent 65%),
+ radial-gradient(380px 300px at 100% 22%,color-mix(in srgb,var(--orange) 22%,transparent),transparent 65%),
  radial-gradient(360px 320px at 0% 88%,rgba(219,39,119,.10),transparent 65%),
  var(--bg);background-attachment:fixed}
 .topbar{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.55)}
@@ -109,7 +109,7 @@ body{background:
 .bottom-nav button{border-radius:21px;transition:transform .15s}
 .bottom-nav button:active{transform:scale(.94)}
 .modal{background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.65)}
-.glass-hero{margin-top:6px;padding:20px;border-radius:30px;color:#fff;background:linear-gradient(145deg,rgba(251,146,60,.92),rgba(234,88,12,.88));backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 20px 44px rgba(194,65,12,.30),inset 0 1px 0 rgba(255,255,255,.65)}
+.glass-hero{margin-top:6px;padding:20px;border-radius:30px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--orange) 78%,white),var(--orange));backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 20px 44px color-mix(in srgb,var(--orange) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.65)}
 .glass-hero .date-line{color:rgba(255,255,255,.85)}
 .glass-hero .big-label{color:rgba(255,255,255,.85);margin-top:12px}
 .glass-hero .big-number{color:#fff;font-size:clamp(52px,15vw,72px)}
@@ -132,7 +132,7 @@ body{background:
 
 .seg{display:flex;gap:4px;padding:5px;margin:14px 0 4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 10px 26px rgba(120,60,10,.10)}
 .seg button{flex:1;border:0;background:none;color:var(--muted);font-weight:750;padding:9px 4px;border-radius:999px;transition:transform .15s}
-.seg button.active{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,.35)}
+.seg button.active{background:var(--orange);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--orange) 35%,transparent)}
 .seg button:active{transform:scale(.95)}
 h1{margin-bottom:2px}
 .stat strong{font-size:19px;overflow-wrap:anywhere}

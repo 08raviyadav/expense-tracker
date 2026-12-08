@@ -767,7 +767,7 @@ function openChatPreview(items){
           start:it.date,accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
         added.push({prepaidCat:cat}); return;
       }
-      const entry={id:uid(),kind:it.kind,
+      const entry={id:uid(),createdAt:Date.now(),kind:it.kind,
         label:document.querySelector(`[data-chat-label="${i}"]`).value.trim()||it.label,
         amount:toNpr(originalAmount,currency),originalAmount,currency,date:it.date,
         categoryId:it.kind==='daily'?categoryId:null,
@@ -784,7 +784,8 @@ function openChatPreview(items){
 
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
-function render(){
+function applyAccent(){ const c=(state.settings&&state.settings.accent)||'#ea580c'; const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); r.setProperty('--bg','color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2','color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border','color-mix(in srgb,'+c+' 22%,white)'); }
+function render(){ applyAccent();
   document.documentElement.lang = state.settings.lang;
   document.documentElement.dataset.theme = state.settings.theme;
   $('#brandSub').textContent = t().sub;
@@ -874,8 +875,8 @@ function startDemo(){
     fixed:[{id:'demo-hostel',name:s.hostel,amount:9500},
            {id:'demo-internet',name:s.internet,amount:1000},
            {id:'demo-form',name:s.formFee,amount:500}],
-    entries:spends.map((amt,i)=>({id:uid(),kind:'daily',label:state.settings.lang==='ne'?'खाजा':'Khaja',amount:amt,accountId:'cash',date:addDays(today,-7+i)}))
-      .concat([{id:uid(),kind:'daily',label:s.internet,amount:800,categoryId:'demo-internet',accountId:'esewa',date:addDays(today,-3)}])};
+    entries:spends.map((amt,i)=>({id:uid(),createdAt:Date.now(),kind:'daily',label:state.settings.lang==='ne'?'खाजा':'Khaja',amount:amt,accountId:'cash',date:addDays(today,-7+i)}))
+      .concat([{id:uid(),createdAt:Date.now(),kind:'daily',label:s.internet,amount:800,categoryId:'demo-internet',accountId:'esewa',date:addDays(today,-3)}])};
   state.accounts=[{id:'cash',name:'Cash',type:'cash',openingBalance:5000,archived:false},{id:'bank',name:'Bank',type:'bank',openingBalance:20000,archived:false},{id:'esewa',name:'eSewa',type:'wallet',openingBalance:2000,archived:false},{id:'khalti',name:'Khalti',type:'wallet',openingBalance:1000,archived:false}];
   state.events=[{id:'demo-marriage',name:'Marriage',date:'2027-03-10',items:[
     {id:'demo-band',name:'Band baja',total:105000,payments:[{id:uid(),amount:5000,accountId:'bank',date:today}]},
@@ -946,8 +947,8 @@ function openSpendList(title, entries){
   const total=list.reduce((a,e)=>a+e.amount,0);
   openModal(`<h2>${esc(title)}</h2><p class="muted">${list.length} item(s) · Total Rs ${fmtRs(total)}</p>
   ${groups.length?groups.map((g,i)=>{const cat=g.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===g.categoryId):null;
-    return `<div class="kv"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b>${g.items.length>1?`<br><button type="button" class="btn small secondary" data-spend-group="${i}">Dates ›</button>`:''}</span></div>
-    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b> <button type="button" data-del-spend="${e.id}" aria-label="Delete">✕</button></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
+    return `<div class="kv" data-entry-row="${g.items[0].id}"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b>${g.items.length>1?`<br><button type="button" class="btn small secondary" data-spend-group="${i}">Dates ›</button>`:''}</span></div>
+    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
   document.querySelectorAll('[data-spend-group]').forEach(b=>b.onclick=()=>{
     const d=$('#spendGroup'+b.dataset.spendGroup); d.hidden=!d.hidden; b.textContent=d.hidden?'Dates ›':'Hide dates';
@@ -958,6 +959,7 @@ function openSpendList(title, entries){
     openSpendList(title,cycle.entries.filter(e=>list.some(x=>x.id===e.id)));
     toast('Deleted','Undo',()=>{cycle.entries.splice(i,0,r);saveState();render();});
   });
+  bindEntryButtons();
   $('#spendListClose').onclick=closeModal;
 }
 function glassIcon(kind){
@@ -1054,12 +1056,23 @@ function renderHome(){
 function entryRow(e){
   const cat = e.categoryId && activeCycle() ? activeCycle().fixed.find(f=>f.id===e.categoryId) : null;
   const acc = e.accountId ? state.accounts.find(a=>a.id===e.accountId) : null;
-  return `<div class="entry">${e.receipt?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${String(e.receipt).startsWith('data:application/pdf')?'<span class="receipt-pdf">PDF</span>':`<img src="${e.receipt}" alt="">`}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}</div>
+  return `<div class="entry" data-entry-row="${e.id}">${e.receipt?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${String(e.receipt).startsWith('data:application/pdf')?'<span class="receipt-pdf">PDF</span>':`<img src="${e.receipt}" alt="">`}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
     <div class="amt ${e.kind==='extra_in'?'in':''}">${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}</div>
-    <button type="button" data-edit-entry="${e.id}" aria-label="${esc(t().edit)}">✎</button>
-    <button type="button" data-del-entry="${e.id}" aria-label="${esc(t().delete)}">✕</button></div>`;
+</div>`;
 }
+function longPress(el,fn){ let timer; el.addEventListener('pointerdown',()=>{timer=setTimeout(fn,550);}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(timer))); }
 function bindEntryButtons(){
+  document.querySelectorAll('[data-entry-row]').forEach(el=>longPress(el,()=>{
+    const e=state.cycles.flatMap(c=>c.entries).find(x=>x.id===el.dataset.entryRow); if(!e)return;
+    const same=state.cycles.flatMap(c=>c.entries).filter(x=>(x.label||'').toLowerCase()===(e.label||'').toLowerCase());
+    openModal(`<h2>${esc(e.label||'')}</h2><p class="muted">Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}${e.createdAt?' · '+new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}<br>Bought ${same.length} time(s) · total Rs ${fmtRs(same.reduce((a,x)=>a+x.amount,0))} · avg Rs ${fmtRs(Math.round(same.reduce((a,x)=>a+x.amount,0)/same.length))}</p>
+    <button class="btn block" type="button" id="lpEdit">Edit</button>
+    <button class="btn secondary block" type="button" id="lpDel" style="margin-top:10px">Delete</button>
+    <button class="btn secondary block" type="button" id="lpClose" style="margin-top:10px">Close</button>`);
+    $('#lpClose').onclick=closeModal;
+    $('#lpEdit').onclick=()=>openEntryModal({...e,editingId:e.id});
+    $('#lpDel').onclick=()=>{ const cycle=state.cycles.find(c=>c.entries.some(x=>x.id===e.id)); const idx=cycle.entries.findIndex(x=>x.id===e.id); const [removed]=cycle.entries.splice(idx,1); saveState(); closeModal(); render(); toast(t().deleted,t().undo,()=>{cycle.entries.splice(idx,0,removed);saveState();render();}); };
+  }));
   document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=()=>{
     const e=state.cycles.flatMap(c=>c.entries).find(x=>x.id===b.dataset.receipt);
     if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${String(e.receipt).startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
@@ -1118,6 +1131,7 @@ function renderHistory(){
       ${monthlySeries(state).filter(m=>m.total>0).map(m=>`<div class="row-between"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year}</span><strong>Rs ${fmtRs(m.total)}</strong></div>`).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
+    <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="row" style="margin-top:12px"><input id="histDate" type="date" style="flex:2"><button type="button" class="btn secondary" id="histYesterday" style="flex:1">Yesterday</button><button type="button" class="btn secondary" id="histToday" style="flex:1">Today</button></div>
     <input id="searchBox" type="search" placeholder="${esc(s.search)}" autocomplete="off" style="margin-top:12px">
       <div id="searchResults"></div></section><div id="historyList" data-panel="hist:entries">` + (days.length ? days.map(day=>{
     const total = byDay[day].filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
@@ -1128,6 +1142,30 @@ function renderHistory(){
     selectedPieCategory=selectedPieCategory===el.dataset.pieSlice?'':el.dataset.pieSlice; renderHistory();
   });
   document.querySelectorAll('[data-member-filter]').forEach(b=>b.onclick=()=>{ memberFilter=b.dataset.memberFilter; renderHistory(); });
+  $('#stmtBtn').onclick=()=>{ openModal(`<h2>Expense statement</h2>
+    <div class="form-grid"><div><label>From</label><input id="stFrom" type="date" value="${addDays(todayIso(),-29)}"></div><div><label>To</label><input id="stTo" type="date" value="${todayIso()}"></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="stCancel">Cancel</button><button class="btn" type="button" id="stGen">Generate PDF</button></div>`);
+    $('#stCancel').onclick=closeModal;
+    $('#stGen').onclick=()=>{ const from=$('#stFrom').value,to=$('#stTo').value; if(!from||!to)return;
+      const rows=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.date>=from&&e.date<=to).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0));
+      const lines=['Aaja Kati? - Expense Statement','Period: '+from+' to '+to,'Generated: '+todayIso(),''];
+      let cur='',dayTot=0,grand=0;
+      const flush=()=>{ if(cur) lines.push('  Day total: Rs '+fmtRs(dayTot),''); };
+      rows.forEach(e=>{ if(e.date!==cur){ flush(); cur=e.date; dayTot=0; lines.push(fmtBs(cur,'en')+' ('+cur+')'); }
+        const tm=e.createdAt?new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+        lines.push('  '+(tm?tm+'  ':'')+(e.label||'-')+'  '+(e.kind==='extra_in'?'+':'-')+' Rs '+fmtRs(e.amount));
+        if(e.kind==='daily'){dayTot+=e.amount;grand+=e.amount;} });
+      flush(); lines.push('TOTAL EXPENSES: Rs '+fmtRs(grand),'','Created by Ravi Yadav (github.com/08raviyadav)');
+      download('aaja-kati-statement-'+from+'-to-'+to+'.pdf', makeStatementPdf(rows,from,to,grand), 'application/pdf');
+      closeModal(); toast('Statement PDF generated'); }; };
+  const showDate=d=>{ const all=state.cycles.flatMap(c=>c.entries||[]).filter(x=>x.date===d).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const tot=all.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0);
+    $('#historyList').style.display='none';
+    $('#searchResults').innerHTML=`<div class="day-head"><span>${esc(fmtBs(d,lang))} · ${esc(fmtAd(d))}</span><span>Rs ${fmtRs(tot)}</span></div>`+(all.length?all.map(x=>entryRow(x)).join(''):'<div class="empty">No expenses this date</div>');
+    bindEntryButtons(); };
+  $('#histDate').onchange=e=>{ if(e.target.value) showDate(e.target.value); };
+  $('#histYesterday').onclick=()=>{ const d=addDays(todayIso(),-1); $('#histDate').value=d; showDate(d); };
+  $('#histToday').onclick=()=>{ const d=todayIso(); $('#histDate').value=d; showDate(d); };
   $('#searchBox').oninput=e=>{
     $('#historyList').style.display = e.target.value ? 'none' : '';
     const res=searchTransactions(state,e.target.value);
@@ -1188,12 +1226,12 @@ function shoppingPanel(){
   state.shopping=state.shopping||{items:[]}; state.itemCatalog=state.itemCatalog||[];
   const items=state.shopping.items, open=items.filter(i=>!i.bought), bought=items.filter(i=>i.bought);
   const est=open.reduce((a,i)=>a+(i.estPrice||0),0);
-  const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2px solid var(--accent);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
+  const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--orange);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
     <div class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
-    <button type="button" data-shop-del="${i.id}" aria-label="Delete">✕</button></div>`; };
+</div>`; };
   return `<section class="card">
-    <div style="background:linear-gradient(135deg,#ea580c,#f97316);border-radius:22px;padding:18px;color:#fff;margin-bottom:14px">
+    <div style="background:linear-gradient(135deg,var(--orange),color-mix(in srgb,var(--orange) 75%,white));border-radius:22px;padding:18px;color:#fff;margin-bottom:14px">
       <div style="opacity:.85">Kirana bill · ${open.length} items left</div>
       <div style="font-size:36px;font-weight:800">~Rs ${fmtRs(est)}</div>
       <div style="opacity:.85">Tick items as you buy · log one bill at end</div></div>
@@ -1206,7 +1244,7 @@ function shoppingPanel(){
       </div>
       <div class="row" style="margin-top:8px"><input id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
     </form>
-    ${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
+    ${items.length?`<button class="btn secondary block" type="button" id="shopPdf" style="margin-top:10px">Shopping list PDF</button>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
     ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
   </section>`;
 }
@@ -1224,6 +1262,16 @@ function bindShopping(){
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0); };
   document.querySelectorAll('[data-shop-chip]').forEach(b=>b.onclick=()=>{ const [n,q,u]=b.dataset.shopChip.split('|'); addShoppingItem(n,parseFloat(q),u,0); });
+  document.querySelectorAll('[data-shop-row]').forEach(el=>longPress(el,()=>{
+    const i=state.shopping.items.find(x=>x.id===el.dataset.shopRow); if(!i)return;
+    openModal(`<h2>${esc(i.name)}</h2><p class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?' · ~Rs '+fmtRs(i.estPrice):''}</p>
+    <button class="btn block" type="button" id="lpHist">Price history</button>
+    <button class="btn secondary block" type="button" id="lpDel" style="margin-top:10px">Remove from list</button>
+    <button class="btn secondary block" type="button" id="lpClose" style="margin-top:10px">Close</button>`);
+    $('#lpClose').onclick=closeModal;
+    $('#lpHist').onclick=()=>{ const b=document.querySelector('[data-shop-hist="'+CSS.escape(i.name)+'"]'); if(b)b.click(); };
+    $('#lpDel').onclick=()=>{ state.shopping.items=state.shopping.items.filter(x=>x.id!==i.id); saveState(); closeModal(); render(); };
+  }));
   document.querySelectorAll('[data-shop-del]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.findIndex(x=>x.id===b.dataset.shopDel); if(i<0)return; const [r]=state.shopping.items.splice(i,1); saveState(); render(); toast(t().deleted,t().undo,()=>{state.shopping.items.splice(i,0,r);saveState();render();}); });
   document.querySelectorAll('[data-shop-hist]').forEach(b=>b.onclick=()=>{ const cat=catalogItem(b.dataset.shopHist);
     openModal(`<h2>${esc(b.dataset.shopHist)} — price history</h2>${cat&&cat.history&&cat.history.length?cat.history.slice().reverse().map(h=>`<div class="kv"><span>${esc(fmtBs(h.date,state.settings.lang))} · ${h.qty} ${esc(cat.unit)}</span><b>Rs ${fmtRs(h.perUnit)}/${esc(cat.unit)}</b></div>`).join(''):'<p class="muted">No purchases recorded yet. Tick it bought and price will be remembered.</p>'}<button class="btn block" type="button" id="histClose" style="margin-top:14px">Close</button>`);
@@ -1244,7 +1292,7 @@ function bindShopping(){
     $('#shopCancel').onclick=closeModal; $('#shopPaid').focus(); $('#shopPaid').select();
     $('#shopBuy').onclick=()=>{ const paid=parseInt($('#shopPaid').value,10); if(!paid||paid<=0)return;
       item.bought=true; item.actualPrice=paid;
-      const entry={id:uid(),kind:'daily',label:item.name,amount:paid,currency:'NPR',originalAmount:paid,date:todayIso(),categoryId:$('#shopCat').value||null,accountId:$('#shopAcc').value||null,member:($('#shopMember')||{}).value||null};
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:item.name,amount:paid,currency:'NPR',originalAmount:paid,date:todayIso(),categoryId:$('#shopCat').value||null,accountId:$('#shopAcc').value||null,member:($('#shopMember')||{}).value||null};
       if(cycle){ cycle.entries.push(entry); item.entryId=entry.id; }
       state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(item.name);
       if(!c){ c={id:uid(),name:item.name,unit:item.unit,buyCount:0,history:[]}; state.itemCatalog.push(c); }
@@ -1254,6 +1302,8 @@ function bindShopping(){
   });
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
   const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ state.shopping.items.forEach(i=>{ if(i.bought){ if(i.entryId) state.cycles.forEach(c=>{const x=c.entries.findIndex(e=>e.id===i.entryId); if(x>=0)c.entries.splice(x,1);}); i.bought=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
+  const sp=$('#shopPdf'); if(sp) sp.onclick=()=>{ const rows=state.shopping.items.map(i=>({date:todayIso(),label:i.name+'  '+i.qty+' '+i.unit+(i.bought?'  (bought)':''),amount:i.actualPrice||i.estPrice||0,kind:'daily'}));
+    download('aaja-kati-shopping-'+todayIso()+'.pdf', makeStatementPdf(rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)), 'application/pdf'); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const open=state.shopping.items.filter(i=>!i.bought); const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
     <div class="amount-hero"><span class="amount-cur">Rs</span><input id="bkTotal" type="number" inputmode="numeric" min="1" value="${est||''}" placeholder="Bill total"></div>
@@ -1261,7 +1311,7 @@ function bindShopping(){
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
     $('#bkCancel').onclick=closeModal;
     $('#bkBuy').onclick=()=>{ const total=parseInt($('#bkTotal').value,10); if(!total||total<=0)return;
-      const entry={id:uid(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:'NPR',originalAmount:total,date:todayIso(),categoryId:null,accountId:$('#bkAcc').value||null};
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:'NPR',originalAmount:total,date:todayIso(),categoryId:null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
       open.forEach(i=>{ i.bought=true; i.entryId=entry.id; i.actualPrice=i.estPrice||0;
         if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.estPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.estPrice,perUnit:c.lastPricePerUnit}); } });
@@ -1316,7 +1366,7 @@ function renderMoney(){
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="rcCancel">Cancel</button><button class="btn" type="button" id="rcSave">Fix balance</button></div>`);
     $('#rcCancel').onclick=closeModal;
     $('#rcSave').onclick=()=>{ const actual=parseInt($('#rcAmount').value,10); if(isNaN(actual))return; const diff=actual-(bal[cash.id]||0);
-      if(diff!==0){ const cycle=activeCycle(); if(cycle) cycle.entries.push({id:uid(),kind:diff>0?'extra_in':'daily',label:diff>0?'Cash found (count fix)':'Unaccounted cash (count fix)',amount:Math.abs(diff),currency:'NPR',originalAmount:Math.abs(diff),date:todayIso(),categoryId:null,accountId:cash.id}); }
+      if(diff!==0){ const cycle=activeCycle(); if(cycle) cycle.entries.push({id:uid(),createdAt:Date.now(),kind:diff>0?'extra_in':'daily',label:diff>0?'Cash found (count fix)':'Unaccounted cash (count fix)',amount:Math.abs(diff),currency:'NPR',originalAmount:Math.abs(diff),date:todayIso(),categoryId:null,accountId:cash.id}); }
       saveState(); closeModal(); render(); toast(diff===0?'Balance already correct':'Balance fixed by Rs '+fmtRs(Math.abs(diff))); };
   };
   $('#addTransferBtn').onclick=()=>openTransferModal();
@@ -1330,7 +1380,7 @@ function renderMoney(){
     if(sub.lastPaid===todayIso()){ toast('Already marked paid today'); return; }
     const doPay=()=>{
       const prev={...sub};
-      const entry={id:uid(),kind:'daily',label:sub.name,amount:sub.amount,currency:'NPR',originalAmount:sub.amount,date:todayIso(),categoryId:sub.categoryId||null,accountId:sub.accountId||null};
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:sub.name,amount:sub.amount,currency:'NPR',originalAmount:sub.amount,date:todayIso(),categoryId:sub.categoryId||null,accountId:sub.accountId||null};
       cycle.entries.push(entry);
       Object.assign(sub,advanceSubscription(sub)); saveState(); render();
       toast('Marked paid',s.undo,()=>{
@@ -1560,6 +1610,7 @@ function renderSettings(){
       <div class="switch-row"><span>Mode</span>
         <div class="pill-toggle" id="modeSel"><button type="button" data-v="student" class="${st.mode!=='family'?'on':''}">Student</button><button type="button" data-v="family" class="${st.mode==='family'?'on':''}">Family</button></div></div>
       <div class="switch-row"><span>${esc(s.theme)}</span><input type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
+      <div class="switch-row"><span>Accent colour</span><div style="display:flex;gap:8px">${[['#ea580c','Orange'],['#16a34a','Green'],['#2563eb','Blue'],['#db2777','Pink'],['#0f766e','Teal'],['#292524','Black']].map(([c,n])=>`<button type="button" data-accent="${c}" aria-label="${n}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${(st.accent||'#ea580c')===c?'var(--text)':'transparent'}"></button>`).join('')}</div></div>
       <div class="switch-row"><span>${esc(s.reminder)}</span><input type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminderTime)}</span><input type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
     </section>
@@ -1590,6 +1641,7 @@ function renderSettings(){
   bindSeg('set','general');
   document.querySelectorAll('#langSel button').forEach(b=>b.onclick=()=>{ st.lang=b.dataset.v; saveState(); render(); });
   document.querySelectorAll('#modeSel button').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.v; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); });
+  document.querySelectorAll('[data-accent]').forEach(b=>b.onclick=()=>{st.accent=b.dataset.accent;saveState();applyAccent();render();});
   $('#themeCb').onchange=e=>{ st.theme=e.target.checked?'dark':'light'; saveState(); render(); };
   $('#remCb').onchange=async e=>{
     st.reminder=e.target.checked; saveState();
@@ -1695,6 +1747,50 @@ function saveReceiptToDevice(entry){
   return 'Downloads';
 }
 
+function makeStatementPdf(rows,from,to,grand){
+  const escPdf=t=>String(t).replace(/[^\x20-\x7E]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const gen=new Date().toLocaleString();
+  const per=34, pages=[]; for(let i=0;i<Math.max(1,rows.length);i+=per) pages.push(rows.slice(i,i+per));
+  const streams=pages.map((pg,pi)=>{
+    let c='';
+    const txt=(x,y,size,str,bold,color)=>{ c+=`BT /${bold?'F2':'F1'} ${size} Tf ${color||'0.15 0.12 0.1'} rg ${x} ${y} Td (${escPdf(str)}) Tj ET\n`; };
+    // header band + logo mark
+    c+='0.92 0.35 0.05 rg 0 762 595 80 re f\n';
+    c+='1 1 1 rg 40 782 44 44 re f\n';
+    txt(50,798,20,'AK',true,'0.92 0.35 0.05');
+    txt(98,806,22,'Aaja Kati?',true,'1 1 1');
+    txt(98,784,11,'Expense Statement','', '1 0.9 0.82');
+    txt(360,806,10,'Period: '+from+' to '+to,'','1 1 1');
+    txt(360,788,10,'Generated: '+gen,'','1 0.9 0.82');
+    // table header
+    let y=730;
+    c+='0.98 0.93 0.86 rg 40 '+(y-6)+' 515 24 re f\n';
+    txt(48,y,10,'DATE',true); txt(150,y,10,'TIME',true); txt(220,y,10,'ITEM',true); txt(470,y,10,'AMOUNT (Rs)',true);
+    y-=26; let cur='';
+    pg.forEach(e=>{
+      if(e.date!==cur){ cur=e.date; c+='0.99 0.96 0.90 rg 40 '+(y-5)+' 515 20 re f\n'; txt(48,y,10,fmtBs(cur,'en')+'  ('+cur+')',true,'0.92 0.35 0.05'); y-=22; }
+      const tm=e.createdAt?new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'-';
+      txt(48,y,10,cur.slice(5)); txt(150,y,10,tm); txt(220,y,10,String(e.label||'-').slice(0,38));
+      txt(500,y,10,(e.kind==='extra_in'?'+':'-')+' '+fmtRs(e.amount));
+      c+='0.9 0.85 0.78 RG 0.5 w 40 '+(y-7)+' m 555 '+(y-7)+' l S\n'; y-=20;
+    });
+    if(pi===pages.length-1){ y-=8; c+='0.92 0.35 0.05 rg 40 '+(y-8)+' 515 30 re f\n';
+      txt(48,y,12,'TOTAL EXPENSES',true,'1 1 1'); txt(470,y,12,'Rs '+fmtRs(grand),true,'1 1 1'); }
+    txt(40,36,9,'Created by Ravi Yadav (github.com/08raviyadav)  ·  Page '+(pi+1)+' of '+pages.length,'','0.55 0.5 0.45');
+    return c;
+  });
+  let objs=['<< /Type /Catalog /Pages 2 0 R >>',''];
+  const pageIds=streams.map((_,i)=>3+i*2);
+  objs[1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+streams.length+' >>';
+  streams.forEach((stream,i)=>{
+    objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents '+(4+i*2)+' 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> >>');
+    objs.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'); });
+  let pdf='%PDF-1.4\n'; const offs=[];
+  objs.forEach((o,i)=>{ offs.push(pdf.length); pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'; });
+  const xref=pdf.length;
+  pdf+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offs.map(o=>String(o).padStart(10,'0')+' 00000 n ').join('\n')+'\ntrailer << /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return pdf;
+}
 function download(name, content, type){
   if(window.AndroidBridge && AndroidBridge.saveFile){ AndroidBridge.saveFile(name,content,type); return; }
   const a=document.createElement('a');
