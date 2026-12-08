@@ -1768,7 +1768,7 @@ function openEntryModal(opts){
   };
   if(opts.scanReceipt) setTimeout(()=>$('#eReceipt').click(),80);
   setTimeout(()=>{ const a=$('#eAmount'); a.focus(); a.select(); },50);
-  const saveEntry=e=>{ if(e) e.preventDefault();
+  const saveEntry=e=>{ if(e) e.preventDefault(); try{
     const originalAmount=parseInt($('#eAmount').value,10);
     if(!originalAmount||originalAmount<=0){ $('#eError').textContent=s.invalidAmount; return; }
     const currency=$('#eCurrency').value;
@@ -1799,8 +1799,7 @@ function openEntryModal(opts){
       const where=saveReceiptToDevice(savedEntry);
       if(where) msg='Saved · receipt in '+where;
     }
-    toast(msg);
-  };
+    toast(msg); }catch(err){ $('#eError').textContent='Save failed: '+(err&&err.message||err); } };
   $('#entryForm').onsubmit=saveEntry; $('#eSave').onclick=saveEntry;
 }
 function openFixedModal(fixed){
