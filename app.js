@@ -1237,7 +1237,7 @@ function shoppingPanel(){
   const est=open.reduce((a,i)=>a+(i.estPrice||0),0);
   const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--orange);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
-    <div class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
+    <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     ${i.bought?'':`<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" data-shop-minus="${i.id}" style="width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700">−</button><button type="button" data-shop-plus="${i.id}" style="width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700">+</button></div>`}
 </div>`; };
   return `<section class="card">
@@ -1271,8 +1271,11 @@ function bindShopping(){
   const form=$('#shopAddForm'); if(!form) return;
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0); };
+  document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(!i)return;
+    const q=prompt('Quantity ('+i.unit+')',i.qty); if(q===null)return; const v=parseFloat(q); if(!(v>0))return;
+    if(i.estPrice) i.estPrice=Math.round(i.estPrice*v/(i.qty||1)); i.qty=v; saveState(); render(); });
   document.querySelectorAll('[data-shop-plus],[data-shop-minus]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===(b.dataset.shopPlus||b.dataset.shopMinus)); if(!i)return;
-    const step=(i.unit==='gram'||i.unit==='ml')?100:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
+    const step=(i.unit==='gram'||i.unit==='ml')?50:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
     const oldQty=i.qty||1; i.qty=Math.max(step,Math.round(((i.qty||1)+(b.dataset.shopPlus?step:-step))*100)/100);
     if(i.estPrice) i.estPrice=Math.round(i.estPrice*i.qty/oldQty);
     saveState(); render(); });
