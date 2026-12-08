@@ -238,8 +238,10 @@ let state = defaultState();
 let view = 'home';
 let memberFilter='';
 let selectedPieCategory='';
+let loadedUpdatedAt=0;
 function loadState(){
   try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const p=migrateState(JSON.parse(raw)); if(p) state=p; } }catch(e){}
+  loadedUpdatedAt=state.updatedAt||0;
   idbLoad();
 }
 function saveState(){
@@ -271,7 +273,7 @@ function idbLoad(){ idbOpen().then(db=>{ const tx=db.transaction('kv','readonly'
   const req=tx.objectStore('kv').get('state');
   req.onsuccess=()=>{ try{ if(!req.result) { idbSave(); return; }
     const p=migrateState(JSON.parse(req.result));
-    if(p && (p.updatedAt||0)>(state.updatedAt||0)){ state=p; render(); }
+    if(p && (p.updatedAt||0)>(state.updatedAt||0) && (state.updatedAt||0)===loadedUpdatedAt){ state=p; loadedUpdatedAt=p.updatedAt||0; render(); }
     else idbSave();
   }catch(e){} };
 }).catch(()=>{}); }

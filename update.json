@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.2.9",
-    "code": 329,
+    "version": "3.3.0",
+    "code": 330,
     "minNativeCode": 8,
-    "notes": "Member tag in chat preview",
+    "notes": "Grok review fixes: fresh code, safer storage",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "874a23fc316de63a3b13e9991a8f9cff6a389838ae5961116dc151b6d4ecf5ad"
+        "sha256": "deccc0ccd5ab5e67492d98d3dca6bec22322e0245b69f526da56544b9ae6daa2"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
     "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
   },
-  "signature": "Htd4glsuctVHG4G3RsUrcnj0TMiv6elcw1Vbf8ZgA37GQ+Xvt70sTCCwu3HgwKK4D0SMIudlB4oUepFXpLUzbQAXgCShFVwin9ogSDrzJgVAfhm0rQ/QvhnM0dSg8MzayzYVM7E/8rUgTivLoYYznOH4CM5+A3B4V8ED2GwYpOvL/vJg6VVPUZJn0xUgTTABdP+7mK7FnhelXzJYPlcGAmf4tDMVZHsAivjILk6hy4qcnjREWnhVGMeS+jJdijGqVXy/Y7CqOm84PZG4+DXyOnJwPgQNSh6vg4IL5CDTwNA88ETsGQxKx/db9i/S8AWltwDi+sfXwHb2Vv27BUFM8IedgPUrr0a6U1DH48agYtgNaEJAMamc9gHd9ha7dBTaNESWlBH18ZnuzyfL/OGjnYroXMzWbUYTOJO/U5+J0doVj3H0lCIqsXlhZJqpGxNF2QD9wiAbAney7QOcUHFNMHqDIS7PAlYmHmGF4isShTvSdoU7waAH3oj/oYplKAUX"
+  "signature": "ZKuUWJQYj4sdbP3pdSfFArXl+L0oNPKLPu6vWgjWZMFIOyb5XU+7r6e8EyetyZBKAXv/+HORTQSa8jIluWoI9t8X0mt5sqVTwNEzvflB26rqiY+H36Sr0MZ66UsHMxyHBcLLEuduNZlDzYW4/qkG2e+Qz4B8s74spIUO30McAGVJHvD9mdFDWJhraYdKvI6JRLJ29pS20auwzhmIu0syBOoZycjLmCs/ieLPxFw30xJyc1cXOWB1Bc92H5eLNMGNbOVmnMeaDJq5aJMFM3ujsKqq7+dpDKc9tgMX7hydTc8yt9dTb7dWfQNLzhMGg5W6PCpljguwqbzwY7pjNZutwG/gYx1eqk4EfuQtKI+MOqjU6AAABmeeYsqk/WMHEM53ft0fN6WctaRZB/S+5wC1tYqzJIdKmL14rOq1T8OWIFlbj6laP0jMAP1tvjDq8Bb6zHb44BThGN/AiydwDI7kj4rM70yYmzMADyJvPgZzc3SHGbB9HjhZEl25KCzGDWwb"
 }
