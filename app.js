@@ -1057,14 +1057,25 @@ function bindEntryButtons(){
     toast(t().deleted, t().undo, ()=>{ cycle.entries.splice(idx,0,removed); saveState(); render(); });
   });
 }
+function segHtml(scope,items,active){
+  return `<div class="seg" role="tablist">${items.map(([id,label])=>`<button type="button" data-seg="${scope}:${id}" class="${id===active?'active':''}">${label}</button>`).join('')}</div>`;
+}
+function bindSeg(scope,active){
+  const show=id=>{
+    document.querySelectorAll(`[data-panel^="${scope}:"]`).forEach(el=>{ el.style.display=el.dataset.panel===scope+':'+id?'':'none'; });
+    document.querySelectorAll(`[data-seg^="${scope}:"]`).forEach(b=>b.classList.toggle('active',b.dataset.seg===scope+':'+id));
+  };
+  document.querySelectorAll(`[data-seg^="${scope}:"]`).forEach(b=>b.onclick=()=>show(b.dataset.seg.split(':')[1]));
+  show(active);
+}
 function renderHistory(){
   const s=t(), cycle=activeCycle(), lang=state.settings.lang, an=monthlyAnalytics(cycle);
   const byDay={};
   (cycle.entries||[]).filter(e=>!memberFilter||e.member===memberFilter)
     .forEach(e=>{ if(e&&e.date) (byDay[e.date]=byDay[e.date]||[]).push(e); });
   const days=Object.keys(byDay).sort().reverse();
-  $('#app').innerHTML = `<h1>${esc(s.history)}</h1>
-    <section class="card"><h2>${esc(s.analytics)}</h2>
+  $('#app').innerHTML = `<h1>${esc(s.history)}</h1>${segHtml('hist',[['overview','Overview'],['trends','Trends'],['entries','Entries']],'overview')}
+    <section class="card" data-panel="hist:overview"><h2>${esc(s.analytics)}</h2>
       <div class="stats" style="grid-template-columns:1fr 1fr 1fr">
         <div class="stat"><small>${esc(s.income)}</small><strong>Rs ${fmtRs(an.income)}</strong></div>
         <div class="stat"><small>${esc(s.spent)}</small><strong>Rs ${fmtRs(an.spent)}</strong></div>
@@ -1075,16 +1086,16 @@ function renderHistory(){
       <h3>By account</h3>
       ${barChart(Object.entries(an.byAccount).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
     </section>
-    <section class="card"><h2>Daily spending</h2>
+    <section class="card" data-panel="hist:trends"><h2>Daily spending</h2>
       ${columnChart(dailySeries(cycle).map(d=>({label:String(adToBs(d.date)?adToBs(d.date).day:d.date.slice(8)),value:d.total})))}
     </section>
-    <section class="card"><h2>Last 12 months (BS)</h2>
+    <section class="card" data-panel="hist:trends"><h2>Last 12 months (BS)</h2>
       ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total})))}
       ${barChart(monthlySeries(state).slice().reverse().map(m=>({label:(lang==='ne'?m.labelNe:m.label)+' '+m.year,value:m.total})))}
     </section>
-    <section class="card"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
+    <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
     <input id="searchBox" type="search" placeholder="${esc(s.search)}" autocomplete="off" style="margin-top:12px">
-      <div id="searchResults"></div></section><div id="historyList">` + (days.length ? days.map(day=>{
+      <div id="searchResults"></div></section><div id="historyList" data-panel="hist:entries">` + (days.length ? days.map(day=>{
     const total = byDay[day].filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
     return `<div class="day-head"><span>${esc(fmtBs(day,lang))} <span class="muted">· ${esc(fmtAd(day))}</span></span><span>Rs ${fmtRs(total)}</span></div>
       <section class="card" style="margin-top:6px">${byDay[day].slice().reverse().map(e=>entryRow(e)).join('')}</section>`;
@@ -1099,19 +1110,19 @@ function renderHistory(){
     $('#searchResults').innerHTML=res.length?res.map(x=>entryRow(x)).join(''):(e.target.value?`<div class="empty">—</div>`:'');
     bindEntryButtons();
   };
-  bindEntryButtons();
+  bindEntryButtons(); bindSeg('hist','overview');
 }
 function renderCycle(){
   const s=t(), cycle=activeCycle(), lang=state.settings.lang, sum=cycleSummary(cycle);
   const past = state.cycles.filter(c=>c.id!==cycle.id && c.closedAt);
   $('#app').innerHTML = `
-    <h1>${esc(s.cycle)}</h1>
+    <h1>${esc(s.cycle)}</h1>${segHtml('cycle',[['cats','Categories'],['summary','Summary'],['past','Past']],'cats')}
     <p class="muted">${esc(fmtBs(cycle.start,lang))} → ${esc(fmtBs(cycle.end,lang))} · ${esc(fmtAd(cycle.start))} → ${esc(fmtAd(cycle.end))}</p>
-    <section class="card"><h2>${esc(s.fixed)}</h2><p class="muted">${esc(s.monthlyHint)}</p>
+    <section class="card" data-panel="cycle:cats"><h2>${esc(s.fixed)}</h2><p class="muted">${esc(s.monthlyHint)}</p>
       ${categoryRows(cycle,true)}
       <button class="btn secondary block" id="addFixedBtn" type="button" style="margin-top:12px">+ ${esc(s.addFixed)}</button>
     </section>
-    <section class="card"><h2>${esc(s.summary)}</h2>
+    <section class="card" data-panel="cycle:summary"><h2>${esc(s.summary)}</h2>
       <div class="kv"><span>${esc(s.received)}</span><b>Rs ${fmtRs(sum.totalReceived)}</b></div>
       <div class="kv"><span>${esc(s.fixed)} (${esc(s.budget)})</span><b>Rs ${fmtRs(sum.fixedTotal)}</b></div>
       <div class="kv"><span>${esc(s.fixed)} (${esc(s.spent)})</span><b>Rs ${fmtRs(sum.categorySpent)}</b></div>
@@ -1125,7 +1136,7 @@ function renderCycle(){
       </div>
       <p style="margin-top:14px"><a href="https://outrank.raviyadav.com.np" rel="noopener">${esc(s.outrank)}</a></p>
     </section>
-    <section class="card"><h2>${esc(s.pastCycles)}</h2>
+    <section class="card" data-panel="cycle:past"><h2>${esc(s.pastCycles)}</h2>
       ${past.length ? past.slice().reverse().map(c=>{ const ps=cycleSummary(c);
         return `<div class="kv"><span>${esc(fmtBs(c.start,lang))} → ${esc(fmtBs(c.end,lang))}${c.demo?' (Demo)':''}</span><b>Rs ${ps.baki<0?'−':''}${fmtRs(ps.baki)}</b></div>`;}).join('')
         : `<div class="empty">${esc(s.noPast)}</div>`}
@@ -1133,7 +1144,7 @@ function renderCycle(){
   bindCategoryButtons(cycle);
   $('#addFixedBtn').onclick=()=>openFixedModal(null);
   $('#editCycleBtn').onclick=openEditCycleModal;
-  $('#endCycleBtn').onclick=endCycleAndStartNew;
+  $('#endCycleBtn').onclick=endCycleAndStartNew; bindSeg('cycle','cats');
 }
 
 
@@ -1148,8 +1159,8 @@ function accountOptions(selected){
 function renderMoney(){
   const s=t(), bal=accountBalances(state);
   const total=state.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+(bal[a.id]||0),0);
-  $('#app').innerHTML=`<h1>${esc(s.money)}</h1>
-    <section class="card"><h2>${esc(s.accounts)}</h2>
+  $('#app').innerHTML=`<h1>${esc(s.money)}</h1>${segHtml('money',[['accounts','Accounts'],['bills','Bills'],['events','Events'],['udharo','Udharo']],'accounts')}
+    <section class="card" data-panel="money:accounts"><h2>${esc(s.accounts)}</h2>
       ${state.accounts.map(a=>`<div class="kv"><span>${esc(a.name)}${a.archived?` <span class="muted">(${esc(s.archived)})</span>`:''}</span>
         <span><b>Rs ${bal[a.id]<0?'−':''}${fmtRs(bal[a.id])}</b>
         <button type="button" data-edit-account="${a.id}" aria-label="${esc(s.edit)}" style="background:none;border:0;color:var(--muted)">✎</button></span></div>`).join('')}
@@ -1157,7 +1168,7 @@ function renderMoney(){
       <div class="row" style="margin-top:12px"><button class="btn secondary" id="addAccountBtn" type="button">+ ${esc(s.addAccount)}</button>
       <button class="btn" id="addTransferBtn" type="button">⇄ ${esc(s.transfer)}</button></div>
     </section>
-    <section class="card"><h2>${esc(s.transfer)}</h2>
+    <section class="card" data-panel="money:accounts"><h2>${esc(s.transfer)}</h2>
       ${state.transfers.length?state.transfers.slice().reverse().map(tr=>{
         const from=state.accounts.find(a=>a.id===tr.fromAccountId), to=state.accounts.find(a=>a.id===tr.toAccountId);
         return `<div class="entry"><div>${esc(from?from.name:'?')} → ${esc(to?to.name:'?')}${tr.label?` <span class="muted">· ${esc(tr.label)}</span>`:''}<div class="muted">${esc(fmtBs(tr.date,state.settings.lang))}</div></div>
@@ -1165,14 +1176,14 @@ function renderMoney(){
           <button type="button" data-del-transfer="${tr.id}" aria-label="${esc(s.delete)}">✕</button></div>`;}).join('')
         :`<div class="empty">—</div>`}
     </section>
-    <section class="card"><h2>Subscriptions & bills due</h2>
+    <section class="card" data-panel="money:bills"><h2>Subscriptions & bills due</h2>
       ${state.subscriptions.length?`<p class="muted">About Rs ${fmtRs(state.subscriptions.reduce((a,x)=>a+subscriptionStatus(x).monthly,0))} / month</p>`+state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);const acc=state.accounts.find(a=>a.id===sub.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(sub.name)}</strong><span class="${st.overdue?'neg':''}">Rs ${fmtRs(sub.amount)}</span></div><div class="cat-sub"><span>${st.overdue?`Overdue by ${Math.abs(st.days)} day(s)`:st.days===0?'Due today':`Due in ${st.days} day(s)`} · ${esc(fmtBs(sub.nextDue,state.settings.lang))}${sub.everyMonths>1?` · every ${sub.everyMonths} months`:''}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" class="btn small" data-pay-sub="${sub.id}">Mark paid</button><button type="button" data-edit-sub="${sub.id}" aria-label="${esc(s.edit)}">✎</button><button type="button" data-del-sub="${sub.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join(''):`<div class="empty">No subscriptions yet — add internet, gym, recharge, Netflix…</div>`}
       <button class="btn secondary block" id="addSubBtn" type="button" style="margin-top:12px">+ Add subscription / bill</button>
     </section>
-    <section class="card"><h2>${esc(s.events)}</h2>${eventRows(true)}
+    <section class="card" data-panel="money:events"><h2>${esc(s.events)}</h2>${eventRows(true)}
       <button class="btn secondary block" id="addEventBtn" type="button" style="margin-top:12px">+ ${esc(s.addEvent)}</button>
     </section>
-    <section class="card"><h2>${esc(s.udharo)}</h2>
+    <section class="card" data-panel="money:udharo"><h2>${esc(s.udharo)}</h2>
       ${state.udharo.length?state.udharo.map(u=>{ const out=udharoOutstanding(u);
         return `<div class="cat-row"><div class="cat-head"><strong>${esc(u.person)}</strong>
           <span class="${out>0?'':'muted'}">${u.direction==='lent'?esc(s.lent):esc(s.borrowed)} · ${esc(s.remaining)} Rs ${fmtRs(Math.max(0,out))}</span></div>
@@ -1207,6 +1218,7 @@ function renderMoney(){
     const i=state.udharo.findIndex(x=>x.id===b.dataset.delUdharo); if(i<0) return;
     const [r]=state.udharo.splice(i,1); saveState(); render();
     toast(s.deleted,s.undo,()=>{ state.udharo.splice(i,0,r); saveState(); render(); }); });
+  bindSeg('money','accounts');
 }
 
 function eventRows(editable){
@@ -1394,8 +1406,8 @@ function openRepayModal(u){
 
 function renderSettings(){
   const s=t(), st=state.settings;
-  $('#app').innerHTML = `<h1>${esc(s.settings)}</h1>
-    <section class="card">
+  $('#app').innerHTML = `<h1>${esc(s.settings)}</h1>${segHtml('set',[['general','General'],['updates','Updates'],['backup','Backup']],'general')}
+    <section class="card" data-panel="set:general">
       <div class="switch-row"><span>${esc(s.language)}</span>
         <select id="langSel" style="width:auto"><option value="ne" ${st.lang==='ne'?'selected':''}>नेपाली</option><option value="en" ${st.lang==='en'?'selected':''}>English</option></select></div>
       <div class="switch-row"><span>Mode</span>
@@ -1404,7 +1416,7 @@ function renderSettings(){
       <div class="switch-row"><span>${esc(s.reminder)}</span><input type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminderTime)}</span><input type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
     </section>
-    <section class="card"><h2>App updates</h2>
+    <section class="card" data-panel="set:updates"><h2>App updates</h2>
       <p class="muted" id="updateInfo">Basic updates download over the air (OTA) inside the app. Feature updates download the APK file and open Android installer. Updates are signature-checked; your hisab is never sent anywhere.</p>
       <button class="btn block" id="checkUpdates" type="button">Check for updates</button>
       <button class="btn secondary block" id="resetOta" type="button" style="margin-top:10px" hidden>Reset basic OTA to bundled version</button>
@@ -1412,7 +1424,7 @@ function renderSettings(){
       <button class="btn secondary block" id="expJsonTop" type="button">Download backup before update</button>
       ${(()=>{try{return localStorage.getItem('aaja-kati-prev-state')?'<button class="btn secondary block" id="restorePrev" type="button" style="margin-top:10px">Restore automatic backup ('+esc(localStorage.getItem('aaja-kati-prev-day')||'')+')</button>':'';}catch(e){return '';}})()}
     </section>
-    <section class="card"><h2>${esc(s.backup)}</h2>
+    <section class="card" data-panel="set:backup"><h2>${esc(s.backup)}</h2>
       <div class="row"><button class="btn secondary" id="expJson" type="button">${esc(s.exportJson)}</button>
       <button class="btn secondary" id="expCsv" type="button">${esc(s.exportCsv)}</button></div>
       <label for="impFile">${esc(s.importJson)}</label><input type="file" id="impFile" accept="application/json,.json">
@@ -1422,12 +1434,13 @@ function renderSettings(){
       <button class="btn secondary block" id="expEncrypted" type="button" style="margin-top:10px">${esc(s.exportEncrypted)}</button>
       <p class="muted">${esc(s.privacy)}</p>
     </section>
-    <section class="card"><p>${esc(s.privacy)}</p><p class="muted">${esc(s.installHint)}</p>
+    <section class="card" data-panel="set:backup"><p>${esc(s.privacy)}</p><p class="muted">${esc(s.installHint)}</p>
       <p><a href="https://outrank.raviyadav.com.np" rel="noopener">${esc(s.outrank)}</a></p>
       <button class="btn secondary block" id="saveReceiptsBtn" type="button">Save all receipts to device storage</button>
       ${state.cycles.some(c=>c.demo)?`<button class="btn secondary block" id="delDemo" type="button">${esc(s.deleteDemo)}</button>`:''}
       <button class="btn danger block" id="delAll" type="button" style="margin-top:10px">${esc(s.deleteAll)}</button>
     </section>`;
+  bindSeg('set','general');
   $('#langSel').onchange=e=>{ st.lang=e.target.value; saveState(); render(); };
   $('#modeSel').onchange=e=>{ st.mode=e.target.value; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); };
   $('#themeCb').onchange=e=>{ st.theme=e.target.checked?'dark':'light'; saveState(); render(); };

@@ -129,3 +129,14 @@ body{background:
 .glass-tile:active{transform:scale(.96)}
 .glass-tile small{display:block;color:var(--muted);font-weight:700}
 .glass-tile strong{font-size:16px}
+
+.seg{display:flex;gap:4px;padding:5px;margin:14px 0 4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 10px 26px rgba(120,60,10,.10)}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font-weight:750;padding:9px 4px;border-radius:999px;transition:transform .15s}
+.seg button.active{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,.35)}
+.seg button:active{transform:scale(.95)}
+h1{margin-bottom:2px}
+.stat strong{font-size:19px;overflow-wrap:anywhere}
+.pie-center{width:180px}.pie-svg{width:180px;height:180px}
+button.pie-leg{padding:6px 8px}
+.switch-row{padding:10px 0}
+.card{margin-top:12px}
