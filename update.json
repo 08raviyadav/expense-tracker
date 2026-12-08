@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.6.8",
-    "code": 368,
+    "version": "3.6.9",
+    "code": 369,
     "minNativeCode": 12,
-    "notes": "Settings gear update dot",
+    "notes": "Keyboard viewport modal resize",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "65ce0752b1899efa5ee1ffd26770a9fac8a3281db8e014baf17c271ee754e745"
+        "sha256": "c777bb649d1b9dea356e6cfd1e5a093f1b872203d522efe8d1540d95c89d7e9b"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
     "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
   },
-  "signature": "cImKEH8Nxo1B3I9nfPslr1+xSHOI9Qwj55206PgBws0OwGc7tAYDxwQ8E+d5kDOlEQeeItBa0iz48RU+BXrXuf+10YuT5GzrZ6ERHmzV62tsCPArzmsvV4hwIDa3foaIF/dtX1WtqWCKry9tc8ip8S+kJlZh5D+ielepvb4gNmBxCA95GrM6zvKQDNG29BUIuUobG19Nkf02QrqJ8T8rYygUXrDX7odKMnHEP5WnxIESl7z00zEKU5zMKVwTMUOgbW+Yr6loW7XI5Feot6eaGEgfHFLs+38+JZnKAED36PVeIOIKhafG9CqbZZPIblTL2XadPP/2vhnHMMsWl1xDuchDI5ToHOR9c9LJ6FS2NjwEHykstA83mKuAcnSrHZgjylL0VI+J4rMHEH9BBBcfsD8UF3r5kngDo0kJeqQ4wUI07cM2W0ObixIahOpcxrkbvn4/H2JYCt0G4cxnWB9YZxC+G9+7Ytxiq8P/M+ttVyFtXxmqwE1PdrfrWk3WJRN4"
+  "signature": "ILIRjiMxaPfOJ80A9TthHd+x85OXRBa7GvfaQLWb8LSyvp8XOxGnE+PvHfYJWedhGSe1HmJ0hDjJ6/VJ/1A7efHF5lKTGidPL/E47WDuZySu4XU646a9jBI0KRVjs9T/Bum1d128aJFF445dMk4AFODWdl7kSpt7VMyTA2YocM5Ys1dtn7+aYt/YpdVo4DEsg8g1u55iRg0Y7L3GvDAKZdOSOxwlztIEaUEz47nZeQpPqTWk0cGf6N3ek8zqyY+iXWSB5Pa/Kyk6URCvJHFTi7MGrGcuSTDo4lZHAFrjHBlY8knIh5Pc3eJ3m77/80wrLzmihFXwJSntYut24INaHL0SOjQFaVYFg1avQVQrFn2YfC1dP6bsx7xyBWTWElDMHNre7PkSHdt5j6Jbiy6r/QinKnquSJqqHKXl1J7nNVr2YNQkh+4zOVxUP57hhwnm3gD9IUNqEUS1RTiJ7zIXT0wcisyQhTAsOowTEsg1+hWZBDFa0mbuqfebXkyh2X53"
 }

@@ -1832,6 +1832,7 @@ function endCycleAndStartNew(){
 // ---------- Modals & toast ----------
 typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDefault(),true);
 function openModal(html){ document.body.classList.add('modal-open');
+  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m) m.style.maxHeight=(visualViewport.height-8)+'px'; }); }
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
