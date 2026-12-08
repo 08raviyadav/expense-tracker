@@ -749,7 +749,7 @@ function openChatPreview(items){
         let name=categoryId.slice(7);
         if(name==='__new') name=(document.querySelector(`[data-chat-newcat="${i}"]`).value||'').trim()||'Other';
         let cat=cycle.fixed.find(f=>f.name.toLowerCase()===name.toLowerCase());
-        if(!cat){ cat={id:uid(),name,amount:toNpr(originalAmount,currency),recurring:false}; cycle.fixed.push(cat); createdCats.add(cat.id); }
+        if(!cat){ cat={id:uid(),name,amount:0,recurring:false}; cycle.fixed.push(cat); createdCats.add(cat.id); }
         else if(createdCats.has(cat.id)) cat.amount+=toNpr(originalAmount,currency);
         categoryId=cat.id;
       }
@@ -904,12 +904,13 @@ function categoryRows(cycle, editable){
   const cats=categoryStats(cycle).sort((a,b)=>((freq[b.id]||0)-(freq[a.id]||0))||(b.spent-a.spent));
   if(!cats.length) return `<div class="empty">—</div>`;
   return cats.map(c=>{
+    const noBudget=c.recurring===false||!c.budget;
     const pct=c.budget>0?Math.min(100,Math.round(c.spent/c.budget*100)):100;
     return `<div class="cat-row">
       <div class="cat-head"><strong>${esc(c.name)}</strong>
-        <span class="${c.remaining<0?'neg':''}">${esc(s.remaining)} Rs ${c.remaining<0?'−':''}${fmtRs(c.remaining)}${c.remaining<0?' · '+esc(s.overBudget):''}</span></div>
-      <div class="progress"><div class="${c.remaining<0?'over':''}" style="width:${pct}%"></div></div>
-      <div class="cat-sub"><span>${esc(s.spent)} <b>Rs ${fmtRs(c.spent)}</b> / ${esc(s.budget)} <b>${c.currency==='INR'?`₹${fmtRs(c.originalAmount)} (Rs ${fmtRs(c.budget)})`:`Rs ${fmtRs(c.budget)}`}</b>${c.prepaid?`<br><span class="muted">Prepaid Rs ${fmtRs(c.prepaid.total)} / ${c.prepaid.months} months · until ${esc(fmtBs(c.prepaidUntil,state.settings.lang))}</span>`:''}</span>
+        <span class="${!noBudget&&c.remaining<0?'neg':''}">${noBudget?'No budget set':`${esc(s.remaining)} Rs ${c.remaining<0?'−':''}${fmtRs(c.remaining)}${c.remaining<0?' · '+esc(s.overBudget):''}`}</span></div>
+      ${noBudget?'':`<div class="progress"><div class="${c.remaining<0?'over':''}" style="width:${pct}%"></div></div>`}
+      <div class="cat-sub"><span>${esc(s.spent)} <b>Rs ${fmtRs(c.spent)}</b>${noBudget?'':` / ${esc(s.budget)} <b>${c.currency==='INR'?`₹${fmtRs(c.originalAmount)} (Rs ${fmtRs(c.budget)})`:`Rs ${fmtRs(c.budget)}`}</b>`}${c.prepaid?`<br><span class="muted">Prepaid Rs ${fmtRs(c.prepaid.total)} / ${c.prepaid.months} months · until ${esc(fmtBs(c.prepaidUntil,state.settings.lang))}</span>`:''}</span>
         <span class="cat-actions"><button type="button" class="btn small" data-log-cat="${c.id}">${esc(s.logSpend)}</button>
         ${editable?`<button type="button" data-edit-fixed="${c.id}" aria-label="${esc(s.edit)}">✎</button>
         <button type="button" data-del-fixed="${c.id}" aria-label="${esc(s.delete)}">✕</button>`:''}</span></div>
