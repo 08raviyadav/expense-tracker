@@ -1717,7 +1717,7 @@ function openEntryModal(opts){
       <p id="eError" class="muted" role="alert"></p>
       <div class="row" style="margin-top:14px">
         <button class="btn secondary" type="button" id="eCancel">${esc(s.cancel)}</button>
-        <button class="btn" type="submit">${esc(s.save)}</button>
+        <button class="btn" type="button" id="eSave">${esc(s.save)}</button>
       </div>
     </form>`);
   const upd=()=>{ $('#eDateBs').textContent='· '+fmtBs($('#eDate').value,state.settings.lang); };
@@ -1768,8 +1768,7 @@ function openEntryModal(opts){
   };
   if(opts.scanReceipt) setTimeout(()=>$('#eReceipt').click(),80);
   setTimeout(()=>{ const a=$('#eAmount'); a.focus(); a.select(); },50);
-  $('#entryForm').onsubmit=e=>{
-    e.preventDefault();
+  const saveEntry=e=>{ if(e) e.preventDefault();
     const originalAmount=parseInt($('#eAmount').value,10);
     if(!originalAmount||originalAmount<=0){ $('#eError').textContent=s.invalidAmount; return; }
     const currency=$('#eCurrency').value;
@@ -1785,7 +1784,7 @@ function openEntryModal(opts){
     }
     const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receipt:receiptData};
     if(opts.editingId){
-      Object.assign(cycle.entries.find(x=>x.id===opts.editingId), data);
+      (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t) Object.assign(t,data); else cycle.entries.push({id:uid(),...data});})();
     } else {
       cycle.entries.push({id:uid(),...data});
       if(opts.presetId && currency==='NPR'){
@@ -1802,6 +1801,7 @@ function openEntryModal(opts){
     }
     toast(msg);
   };
+  $('#entryForm').onsubmit=saveEntry; $('#eSave').onclick=saveEntry;
 }
 function openFixedModal(fixed){
   const s=t();
