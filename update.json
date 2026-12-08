@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.0.3",
-    "code": 303,
+    "version": "3.0.4",
+    "code": 304,
     "minNativeCode": 8,
-    "notes": "Repeated items grouped x2, tap for purchase dates",
+    "notes": "Stop blue text selection on tap and long press",
     "files": [
       {
         "path": "index.html",
@@ -14,7 +14,7 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "ca063412cec311273bf229f42b4a4b62959aa4413c04b9cd59eb09431a3fa383"
+        "sha256": "7fd54d32cb9dd3496dddf710b2821bca0d4263426eaa61cd7f85d85234d2183a"
       },
       {
         "path": "app.js",
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "BIpdEUkaRlx67UvFQXT6GxiK7XN9q6xiIwCe038O/o80BjAzkPIAkMfk4NFdz4IvUM8wGPjXz7FQSDu0dPaXYlFsiYxWLEVdxc86nhrSr5DGzygh4bYysUx8Wd5LNn464o8Du4eQTW00bGAdwF+l8WaayrtPM65lxdtBwSN/fnpdiEx7YYPvj+98Byn7tO+L+Yfc78Q5FxrzWcLdMRtdk6PNrLEE/+VxTc6yepr8G+68nzH91Oi2odEdhCTSaQUi/5ROP28Uz8zdGFbLj/UIDYQ95UuYxGrJScjpY3tFaQNniFx0anHuAVP1veuy4JG2/twRHrgdeXDKwM3hV/ayficWEIHMVWArIL8gI7aZJiU0DR0ZzCn5jIEwSCbEyWDiPxASjxvCWART6nHjBXQRMW+3cgCDztgJ6GylL8ZO7ybo18VlEBflrkuIYV4duHR3S1hDLdPU+WE1nwxfAfuD+UMDH4qGlVMwRUwIQ5DethiwPtP0VThYKkK+/oSSpe4h"
+  "signature": "ABP4tDLddjKjODFKEf0LJCBfGAar0Im8/d9Mcrs/oM2OCtw0lf+syPklsyHeNGgfvUIGCiiRn5A7tUa5MaAA0380elIJ4eVzJQpnfg6MPP3YUIu/toQruQogXWeitQlHsqV9YRNc0O1kS1CJTO7sudcGI8uQs+oli7QzAhPJb7dYmKkjj8su7L6k7KO8KPWOM5BNGdae25ElLbRMDMLcW6qT22mIIbghIDueOPCtrKvMWGYu9NVlQuVktlVjm5E3e0da80BJe1hq8lA+B5kVoabGIqicM29jQ/1DfmJ8jnKYQVUCNqMQwZXof+Ct/RZxLpcy/8DJU1tdkHHnftgwrOCM7vb5aaIrH6HOBsijGCejsEyE/+F629KqVb8N1tbguYTmAMC+1q7hboRVwEMbaQFsEMLv7rWgbdwT3YlO8GTCZ1cIkOUxwupemVMYOGQaLh+odSRxQjSm/OlSNyhSqfB0/L/he0/yxWRP6b+LH9zutgZ783ZxIT0k8tyeZhEx"
 }

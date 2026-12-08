@@ -84,3 +84,5 @@ textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent
 .tap-hero{background:none;border:0;padding:0;text-align:left;display:block;color:inherit}
 .tap-hero .big-label,.tap-hero .big-number{display:block}
 .tap-stat{text-align:left;color:inherit}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select{-webkit-user-select:text;user-select:text}
