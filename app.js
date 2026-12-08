@@ -1831,11 +1831,11 @@ function endCycleAndStartNew(){
 
 // ---------- Modals & toast ----------
 typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDefault(),true);
-function openModal(html){
+function openModal(html){ document.body.classList.add('modal-open');
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
-function closeModal(){ $('#modalRoot').innerHTML=''; }
+function closeModal(){ document.body.classList.remove('modal-open'); $('#modalRoot').innerHTML=''; }
 function currencyField(id, current){
   const s=t();
   return `<label for="${id}">${esc(s.currency)}</label>
