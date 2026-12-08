@@ -1601,6 +1601,7 @@ function endCycleAndStartNew(){
 }
 
 // ---------- Modals & toast ----------
+typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDefault(),true);
 function openModal(html){
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
