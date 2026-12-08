@@ -14,7 +14,11 @@ public class TxnNotificationListener extends NotificationListenerService {
       if(text==null) text=ex.getCharSequence(Notification.EXTRA_TEXT);
       String body=(title+" "+(text==null?"":text.toString())).trim();
       String low=body.toLowerCase();
-      if(!(low.contains("rs")||low.contains("npr")||low.contains("debited")||low.contains("credited")||low.contains("payment")||low.contains("esewa")||low.contains("khalti"))) return;
+      String pkg=sbn.getPackageName().toLowerCase();
+      if(pkg.contains("whatsapp")||pkg.contains("viber")||pkg.contains("facebook")||pkg.contains("instagram")||pkg.contains("telegram")||pkg.contains("tiktok")||pkg.contains("youtube")) return;
+      boolean amt=low.matches("(?s).*(rs\\.?|npr)\\s*[0-9][0-9,]*.*")||low.matches("(?s).*[0-9][0-9,]*\\s*(rs|npr).*");
+      boolean act=low.matches("(?s).*(debited|credited|paid|payment|received|deposited|withdrawn|transferred|esewa|khalti|fonepay).*");
+      if(!(amt&&act)) return;
       SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE);
       String old=p.getString("pending","");
       p.edit().putString("pending",(old.isEmpty()?"":old+"\n---\n")+body).apply();
