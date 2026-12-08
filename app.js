@@ -799,10 +799,10 @@ function render(){
   } else banner.hidden = true;
   const nav = $('#bottomNav');
   if(!cycle){ nav.innerHTML=''; renderOnboarding(); return; }
-  nav.innerHTML = [['home',t().home],['history',t().history],['money',t().money],['cycle',t().cycle],['settings',t().settings]]
+  nav.innerHTML = [['home',t().home],['list','List'],['history',t().history],['money',t().money],['cycle',t().cycle],['settings',t().settings]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ view=b.dataset.view; render(); window.scrollTo(0,0); });
-  ({home:renderHome,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
+  ({home:renderHome,list:renderList,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
 }
 
 function renderOnboarding(prefill){
@@ -1026,7 +1026,7 @@ function renderHome(){
       <button type="button" class="glass-action" id="actChat"><span class="glass-icon">${glassIcon('chat')}</span>Chat</button>
       <button type="button" class="glass-action" id="actReceipt"><span class="glass-icon">${glassIcon('receipt')}</span>Receipt</button>
       <button type="button" class="glass-action" id="actQuick"><span class="glass-icon">${glassIcon('bolt')}</span>Quick</button>
-      <button type="button" class="glass-action" id="actEvent"><span class="glass-icon">${glassIcon('heart')}</span>Event</button>
+      <button type="button" class="glass-action" id="actList"><span class="glass-icon">${glassIcon('receipt')}</span>List</button>
     </section>
     <section class="glass-tiles">
       <button type="button" class="glass-tile" id="tileBills"><small>Bills</small><strong>${billsDue?billsDue+' due soon':'None due'}</strong></button>
@@ -1044,7 +1044,7 @@ function renderHome(){
   $('#actChat').onclick=()=>openChatSheet(cycle,today);
   $('#actReceipt').onclick=()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:false});
   $('#actQuick').onclick=openQuickSheet;
-  $('#actEvent').onclick=()=>{ if(state.events.length){segState.money='events';view='money';render();} else openEventModal(); };
+  $('#actList').onclick=()=>{view='list';render();};
   $('#tileBills').onclick=()=>{segState.money='bills';view='money';render();};
   $('#tileAccounts').onclick=()=>{segState.money='accounts';view='money';render();};
   $('#tileEvent').onclick=()=>{ if(state.events.length){segState.money='events';view='money';render();} else openEventModal(); };
@@ -1192,7 +1192,7 @@ function shoppingPanel(){
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
     <div class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     <button type="button" data-shop-del="${i.id}" aria-label="Delete">✕</button></div>`; };
-  return `<section class="card" data-panel="money:list">
+  return `<section class="card">
     <div style="background:linear-gradient(135deg,#ea580c,#f97316);border-radius:22px;padding:18px;color:#fff;margin-bottom:14px">
       <div style="opacity:.85">Kirana bill · ${open.length} items left</div>
       <div style="font-size:36px;font-weight:800">~Rs ${fmtRs(est)}</div>
@@ -1271,10 +1271,11 @@ function bindShopping(){
     if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('List copied')); };
 }
 
+function renderList(){ $('#app').innerHTML=`<h1>Shopping list</h1>${shoppingPanel()}`; bindShopping(); }
 function renderMoney(){
   const s=t(), bal=accountBalances(state);
   const total=state.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+(bal[a.id]||0),0);
-  $('#app').innerHTML=`<h1>${esc(s.money)}</h1>${segHtml('money',[['accounts','Accounts'],['list','List'],['bills','Bills'],['events','Events'],['udharo','Udharo']],'accounts')}
+  $('#app').innerHTML=`<h1>${esc(s.money)}</h1>${segHtml('money',[['accounts','Accounts'],['bills','Bills'],['events','Events'],['udharo','Udharo']],'accounts')}
     <section class="card" data-panel="money:accounts"><h2>${esc(s.accounts)}</h2>
       ${state.accounts.map(a=>`<div class="kv"><span>${esc(a.name)}${a.archived?` <span class="muted">(${esc(s.archived)})</span>`:''}</span>
         <span><b>Rs ${bal[a.id]<0?'−':''}${fmtRs(bal[a.id])}</b>
@@ -1291,7 +1292,7 @@ function renderMoney(){
           <button type="button" data-del-transfer="${tr.id}" aria-label="${esc(s.delete)}">✕</button></div>`;}).join('')
         :`<div class="empty">—</div>`}
     </section>
-    ${shoppingPanel()}<section class="card" data-panel="money:bills"><h2>Subscriptions & bills due</h2>
+    <section class="card" data-panel="money:bills"><h2>Subscriptions & bills due</h2>
       ${state.subscriptions.length?`<p class="muted">About Rs ${fmtRs(state.subscriptions.reduce((a,x)=>a+subscriptionStatus(x).monthly,0))} / month</p>`+state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);const acc=state.accounts.find(a=>a.id===sub.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(sub.name)}</strong><span class="${st.overdue?'neg':''}">Rs ${fmtRs(sub.amount)}</span></div><div class="cat-sub"><span>${st.overdue?`Overdue by ${Math.abs(st.days)} day(s)`:st.days===0?'Due today':`Due in ${st.days} day(s)`} · ${esc(fmtBs(sub.nextDue,state.settings.lang))}${sub.everyMonths>1?` · every ${sub.everyMonths} months`:''}${acc?` · ${esc(acc.name)}`:''}${sub.lastPaid?` · Paid ${esc(fmtBs(sub.lastPaid,state.settings.lang))}`:''}</span><span class="cat-actions"><button type="button" class="btn small" data-pay-sub="${sub.id}" ${sub.lastPaid===todayIso()?'disabled':''}>${sub.lastPaid===todayIso()?'Paid today':'Mark paid'}</button><button type="button" data-edit-sub="${sub.id}" aria-label="${esc(s.edit)}">✎</button><button type="button" data-del-sub="${sub.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join(''):`<div class="empty">No subscriptions yet — add internet, gym, recharge, Netflix…</div>`}
       <button class="btn secondary block" id="addSubBtn" type="button" style="margin-top:12px">+ Add subscription / bill</button>
     </section>
@@ -1358,7 +1359,7 @@ function renderMoney(){
     const i=state.udharo.findIndex(x=>x.id===b.dataset.delUdharo); if(i<0) return;
     const [r]=state.udharo.splice(i,1); saveState(); render();
     toast(s.deleted,s.undo,()=>{ state.udharo.splice(i,0,r); saveState(); render(); }); });
-  bindSeg('money','accounts'); bindShopping();
+  bindSeg('money','accounts');
 }
 
 function eventRows(editable){
