@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.6.0",
-    "code": 360,
-    "minNativeCode": 11,
-    "notes": "Tap quantity to type exact",
+    "version": "3.6.1",
+    "code": 361,
+    "minNativeCode": 12,
+    "notes": "Shopping and notification fixes",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "16f16009d63cf96c43ee46deb6c6235d7ff2392fa48a812c78ba058b29fda7ca"
+        "sha256": "5b1fc8305bad3bc6a44493ea81059829dc3b0d0ce81efcd55c855a83435e90c2"
       }
     ]
   },
   "feature": {
-    "version": "1.1.0",
-    "code": 11,
-    "notes": "Bank wallet notification reader opt-in",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.0/AajaKati-1.1.0.apk",
-    "sha256": "bff3f5f268a29f78aceb11c1051a2b2a8849936f878aa3e4c415d7226a352412"
+    "version": "1.1.1",
+    "code": 12,
+    "notes": "Stricter notification filter",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
+    "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
   },
-  "signature": "kMCJuSmeFPOywyPdmQmvqOnnpEVy9FcYFSZ7/oYZox6W34V0DtpuGjbMVnwXkmRM294fSqgSsAsF9/SMYGH9xdxa/ZXzFnN4HFjBfUQ9i0djPqJwD6cqag4vySZcQGHzN86hMR72c5KCLPSWp2fCDqUBeEXMOiyXqPsVSG9tKm778d8R/ZwEUWkI0K2mn2oMXqwU6AESaGN8KWWmrgV6ONB8mtPudVHVi3NDPvDpWgQ7MV92b1DZKoEQZ+SGwsH+sSjgmFAT1GE8vOsV5Sv6sG2MxWc2ybKAzu9Xjx8ldKFjGb0aarP/rdjavgML61kSNI9QDKrfu62q1dKtbCDDb5Z2EbpLo5F7TIDD3Nm0GJPibeiBXZQlr0op1bUUY5cX546Q/rtS04FXuenHe1kgIAVZbD8GrgQpR2WTyKCCM/7dqcKjXbvCc4wGDMM4WldN83o7jTpZFf74uiTeM0MvyOKGBOubzUs2H4ZrAv+kdMQ7gfcoqF6tBbJS9J5qI591"
+  "signature": "S2q3AVQ+8rWETftEO0llefNxFTGwz6ErUVPnUrpNnjwQ7rrcGoNxVL5yuKisGPEPpaLSzPTZBp01/RlSh7SqAFWeTWQ9Vq6eRxzgpqCIrbgU6dUGPLeiHPO3WczVrtDPt4d3OlFmm/Q1iJCfLzMO/j2rd4pcrv0Ljn6w2yp9eu7IAP5AhkVHy0kCwTn69h0rrOlQTGmZGOfigMCDln1n0KgpXgWXCgACEll4wk6iuMO9Lh0J5Z3tZQ25/nniIY8u3r0Z6HqcYdahB0iOqC0cKcPwF1SDWrQwRv27X4whYzOl4EIKeFIfmT5vNRi9Xwf23DH7+0Bm63YVbQv9FnAxMEBqydjJ31iLr4IOlExucmZgl6Wtx2oV9BW04MjkC8MPxM3cCvYm/hRtFTfhuJ9xaS3r84zo2AKKDtuPnX4/tWGr90lkTXrKU/OqWOoqRx4XktEnGhICvBv1TvNEclCRaq/PgoTtKFRtqVf65kIfV2041iZrU4fDyqo85leQDR3I"
 }

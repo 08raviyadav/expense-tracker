@@ -1254,7 +1254,7 @@ function shoppingPanel(){
       </div>
       <div class="row" style="margin-top:8px"><input id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
     </form>
-    ${items.length?`<button class="btn secondary block" type="button" id="shopPdf" style="margin-top:10px">Shopping list PDF</button>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
+    ${items.length?`<button class="btn secondary block" type="button" id="shopPdf" style="margin-top:10px">Shopping list PDF</button><button class="btn secondary" type="button" id="shopCopy">Copy list</button>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
     ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
   </section>`;
 }
@@ -1298,9 +1298,9 @@ function bindShopping(){
     $('#histClose').onclick=closeModal; });
   document.querySelectorAll('[data-shop-tick]').forEach(b=>b.onclick=()=>{
     const item=state.shopping.items.find(x=>x.id===b.dataset.shopTick); if(!item)return;
-    if(item.bought){ // untick removes expense
-      if(item.entryId) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); });
-      item.bought=false; item.actualPrice=0; item.entryId=null; saveState(); render(); toast('Unticked, expense removed'); return; }
+    if(item.bought){ const shared=item.entryId&&state.shopping.items.some(x=>x.id!==item.id&&x.entryId===item.entryId);
+      if(item.entryId&&!shared) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); });
+      item.bought=false; item.actualPrice=0; item.entryId=null; saveState(); render(); toast(shared?'Unticked (combined bill kept)':'Unticked, expense removed'); return; }
     const cycle=activeCycle(); const cat=catalogItem(item.name);
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
@@ -1321,7 +1321,7 @@ function bindShopping(){
       saveState(); closeModal(); render(); toast(`Logged Rs ${fmtRs(paid)}`); };
   });
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
-  const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ state.shopping.items.forEach(i=>{ if(i.bought){ if(i.entryId) state.cycles.forEach(c=>{const x=c.entries.findIndex(e=>e.id===i.entryId); if(x>=0)c.entries.splice(x,1);}); i.bought=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
+  const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
   const sp=$('#shopPdf'); if(sp) sp.onclick=()=>{ const rows=state.shopping.items.map(i=>({date:todayIso(),label:i.name+'  '+i.qty+' '+i.unit+(i.bought?'  (bought)':''),amount:i.actualPrice||i.estPrice||0,kind:'daily'}));
     download('aaja-kati-shopping-'+todayIso()+'.pdf', makeStatementPdf(rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)), 'application/pdf'); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const open=state.shopping.items.filter(i=>!i.bought); const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
