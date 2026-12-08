@@ -280,3 +280,24 @@ test('Repeated items group as x2 with dates kept',()=>{
   assert.strictEqual(g[0].items.length,2); assert.strictEqual(g[0].total,200);
   assert.deepStrictEqual(g[0].items.map(x=>x.date),['2026-12-08','2026-12-07']);
 });
+
+const {serializeState} = require('../app.js');
+test('Salary account: cycle initial money credits chosen account', ()=>{
+  const st={accounts:[{id:'bank',openingBalance:1000},{id:'cash',openingBalance:500}],
+    cycles:[{initial:20000,initialAccountId:'bank',entries:[{kind:'daily',amount:300,accountId:'bank',date:TODAY}]}],
+    transfers:[],udharo:[],events:[]};
+  const bal=accountBalances(st);
+  assert.strictEqual(bal.bank,20700); assert.strictEqual(bal.cash,500);
+});
+test('Receipt vault: serialized state keeps receiptId, not receipt data', ()=>{
+  const st={cycles:[{entries:[{id:'e1',receiptId:'abc12345',receipt:'data:image/jpeg;base64,AAAA'}]}]};
+  const copy=serializeState(st);
+  assert.strictEqual(copy.cycles[0].entries[0].receiptId,'abc12345');
+  assert.strictEqual(copy.cycles[0].entries[0].receipt,undefined);
+  assert.strictEqual(st.cycles[0].entries[0].receipt,'data:image/jpeg;base64,AAAA');
+});
+test('Receipt reader: bank transaction report uses main NPR amount, not charge', ()=>{
+  const r=parseReceiptText('Transaction Report\nNPR 1,265.00\nCharge Amount NPR 4.00\nElectricity',[]);
+  assert.strictEqual(r.amount,1265);
+  assert.strictEqual(r.categoryKey,'electricity');
+});
