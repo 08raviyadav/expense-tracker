@@ -24,11 +24,11 @@
     ]
   },
   "feature": {
-    "version": "1.0.7",
-    "code": 8,
-    "notes": "Ask to download backup before updating",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
-    "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
+    "version": "1.0.8",
+    "code": 9,
+    "notes": "Save button fix bundled",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.8/AajaKati-1.0.8.apk",
+    "sha256": "d720cc45f1ea60378e489e3b5a3bb3eb1a589f63743ec3da9330d7ae30d03b24"
   },
-  "signature": "khvDhf9tuX9+aVuHlbpMKAIZvphmhJADcINH4LbgVhWqKTYY0Rsf0/8XXGZEcSG9HhXZGDaH+nYWH03YKxmwCJoEVzebtkpDMZbxsxr14ndvSPHXJWXLacg9SOGrhHHnuiqgpdnYimQJCqKO4uc/lLmFaDvizk+YEv46eYJ5qHynezrCHI0p8wyRc0GWAqPaFcGEyH3s8SMFQM10ZcPengSL4GKYFrXh0tRY4bQoUwfg8VFgsjvR31xavEudJfPCiueXYny0N+m6Se6gwpCxjmspg14HwLK3EyMoAJ5dq9N5zXxfYpoAzUnobU0nKdPJvkHHVQw30+TF9JsXiYVB4noV0LdbbqebX8Z4f1tjYPp9zvH4nixayyQEQNOUQNRXHVv2lXQ8pVwaj3rnmmnUniwod6zKi/sZr0TYUyac1KLDuSV6Zx50+Bh3HOrXl89oxJ+etcqh2qFZSVl2u8aDDGE3XyzJf3HUY3LRCdJ0pCfpweVL2TFGLdBhhpsn5AeO"
+  "signature": "DOy+riCHHHstZH0ivLvLHq+ysKoW04gsVJWiMOQ1deRmsaVlI34r8IY9eWURMpxhd2Q7jID9DX6THivh7HiF1ZRUqLHeDiJ+PfJ9Sd1dVKBbtuc8F9JMjapLc+d34omLTRRSt0LIuJHqHHAISgAVuEPSO7llZCjR8Oj0NR2Q+BSecITfGNvWtq03krKN8IZSrnr7ztb8S5VHAUcn6po0YrV+noisJXX3SSc00ulA+Mmj6/Y3nszL3Ji+EfHh4tjZ3iSevsCSaj0SrYmFVp/2XdIaUQFd3W1vE/U1djuqmkqk6jXylWhjgnH5Xwb+H4FEx7Xg+N8sXjfYF43X02P+kgRq9oNj4eIZTk9eoL6ClinjMErOSHCMjJCAbUFTlCcCAu0hAGNdPStTsfq2anNvZztfOQg5wqdk6kanTR8TZBIPsis6f6Nq6tW/ppNpV8IjNmCt3SGqK2WbFVLy1EZ1TZ9JQb+Nl2HANsTHjL7hjV+48dWVFx0uFP64scW/3++c"
 }
