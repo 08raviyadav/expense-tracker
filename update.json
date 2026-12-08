@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.2.7",
-    "code": 327,
+    "version": "3.2.8",
+    "code": 328,
     "minNativeCode": 8,
-    "notes": "Save error visible",
+    "notes": "Fix dead Save and Cancel buttons",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "34dded0cdc19597a9d5552d410b8583b8f9326358f058cb197c85cb737e7bfc6"
+        "sha256": "d7d36c22823814746c0a322ff08f1945542e39e7b34568f57506c178e94c9ad9"
       }
     ]
   },
   "feature": {
-    "version": "1.0.8",
-    "code": 9,
-    "notes": "Save button fix bundled",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.8/AajaKati-1.0.8.apk",
-    "sha256": "d720cc45f1ea60378e489e3b5a3bb3eb1a589f63743ec3da9330d7ae30d03b24"
+    "version": "1.0.9",
+    "code": 10,
+    "notes": "Fix dead Save and Cancel buttons",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
+    "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
   },
-  "signature": "DOy+riCHHHstZH0ivLvLHq+ysKoW04gsVJWiMOQ1deRmsaVlI34r8IY9eWURMpxhd2Q7jID9DX6THivh7HiF1ZRUqLHeDiJ+PfJ9Sd1dVKBbtuc8F9JMjapLc+d34omLTRRSt0LIuJHqHHAISgAVuEPSO7llZCjR8Oj0NR2Q+BSecITfGNvWtq03krKN8IZSrnr7ztb8S5VHAUcn6po0YrV+noisJXX3SSc00ulA+Mmj6/Y3nszL3Ji+EfHh4tjZ3iSevsCSaj0SrYmFVp/2XdIaUQFd3W1vE/U1djuqmkqk6jXylWhjgnH5Xwb+H4FEx7Xg+N8sXjfYF43X02P+kgRq9oNj4eIZTk9eoL6ClinjMErOSHCMjJCAbUFTlCcCAu0hAGNdPStTsfq2anNvZztfOQg5wqdk6kanTR8TZBIPsis6f6Nq6tW/ppNpV8IjNmCt3SGqK2WbFVLy1EZ1TZ9JQb+Nl2HANsTHjL7hjV+48dWVFx0uFP64scW/3++c"
+  "signature": "hzrSyp8Xln8/oG4RKlDCRnNIteT9Ob2iJgZ4ECCR9YKuYu6YIt/h3JV6Tye3D5wO3VmNWoXHX9/nbmbl3ZUjJmPhpmMUWIWTHBgLgxxXZ5Wt5nGM4XTNKHbnm1gDVmIjxhpbn/sUt0PpVuovVvD8dpK9NxT7sgkcDeCrEK/OJ7ekV+ynxdKPcwaeJtkOk6Ii6mwDGJNmonRSa9LDz9BkZOVQIrBPSMqx/efilsFZEksIzQIX9KDtnODP6d7MeAutTX6kx8hWXM037bCVpfXt8ZOhhegQ2X7OC/gMAad91M7YurL2OCTDswnTEjeHaSd4o0UblDfnl51S7i6lLFRcaxNSnMUwMnQZbaKCGe5QlneA7xg0a3sj2nPAzW4RAplrDAujFOChAkc3lbGWJuE/nkBdNz9GKt50DuGAFZ/W9e16wKOd0RnIjdobnYDkxTmQkfpy/3uACP+9jX9X7x4kjYPBCnblRUyKIwU/+mCr/8hYJ1VROqgydFNOGrfQX4RR"
 }

@@ -1618,7 +1618,7 @@ function currencyField(id, current){
 function bindConversion(amountId, currencyId){
   const upd=()=>{
     const amt=parseInt($('#'+amountId).value,10)||0, cur=$('#'+currencyId).value;
-    $('#'+currencyId+'Conv').textContent = cur==='INR' && amt>0 ? `₹${fmtRs(amt)} = Rs ${fmtRs(toNpr(amt,'INR'))}` : '';
+    const conv=$('#'+currencyId+'Conv'); if(conv) conv.textContent = cur==='INR' && amt>0 ? `₹${fmtRs(amt)} = Rs ${fmtRs(toNpr(amt,'INR'))}` : '';
   };
   $('#'+amountId).oninput=upd; $('#'+currencyId).onchange=upd; upd();
 }
