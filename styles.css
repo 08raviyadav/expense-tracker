@@ -100,7 +100,7 @@ button.pie-leg.selected{background:var(--surface2)}
 body{background:
  radial-gradient(420px 320px at 8% 0%,color-mix(in srgb,var(--orange) 28%,transparent),transparent 65%),
  radial-gradient(380px 300px at 100% 22%,color-mix(in srgb,var(--orange) 22%,transparent),transparent 65%),
- radial-gradient(360px 320px at 0% 88%,rgba(219,39,119,.10),transparent 65%),
+ radial-gradient(360px 320px at 0% 88%,color-mix(in srgb,var(--orange) 10%,transparent),transparent 65%),
  var(--bg);background-attachment:fixed}
 .topbar{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.55)}
 .card,.stat{background:color-mix(in srgb,var(--surface) 62%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 32px rgba(120,60,10,.12),inset 0 1px 0 rgba(255,255,255,.75)}
@@ -191,3 +191,5 @@ button.pie-leg{padding:6px 8px}
 .entry>div:first-of-type{flex:1;min-width:0}
 .entry .amt{margin-left:auto;min-width:96px;text-align:right;flex:none}
 .entry button{flex:none;width:30px;text-align:center}
+
+a{color:var(--orange)}

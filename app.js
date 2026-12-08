@@ -784,7 +784,7 @@ function openChatPreview(items){
 
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
-function applyAccent(){ const c=(state.settings&&state.settings.accent)||'#ea580c'; const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); r.setProperty('--bg','color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2','color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border','color-mix(in srgb,'+c+' 22%,white)'); }
+function applyAccent(){ const c=(state.settings&&state.settings.accent)||'#ea580c'; const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); const dark=state.settings.theme==='dark'; r.setProperty('--bg',dark?'#1c1917':'color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2',dark?'#3a332e':'color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border',dark?'#44403c':'color-mix(in srgb,'+c+' 22%,white)'); }
 function render(){ applyAccent();
   document.documentElement.lang = state.settings.lang;
   document.documentElement.dataset.theme = state.settings.theme;
