@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.1.1",
-    "code": 311,
+    "version": "3.1.2",
+    "code": 312,
     "minNativeCode": 8,
-    "notes": "Minimal glass tabs for History Money Cycle Settings",
+    "notes": "Keep selected tab after Mark paid Repay and other actions",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "696983b4e258cf35eeef2e213c1ab32a22f1ec9fea6f155266e59eef1246242c"
+        "sha256": "ad14450b11e71a8754f8f725cf1b48ede94518eeca82543564dda9a522302eac"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "ou1TbkqxppsaqWqKYCfCZDvKGmJCGHG5OE5NwyARQh4tQDnNauKrt09WWUr3gsxnOYnFSYeYv6toxTJHEpqiYktSpM57Ijh21AlxSDvw/G+zsO+bqciUjPAW3V+sQDAVtDM+6rJb1RHz5/aJrAdsIfPvZPgqkvuZ3IAQlg/mOKYREMFHBimSnuWS2OE2FpiHmGRFrgd7su0VEEcvN31Sdg/KJ6trdXJCc94eB2+2aJYMICIAf4u811IfKd8Y1246uzFxtOWIKROW+RdEzjjvsM0TEceGCW1dhyRvr3MY/Q2qF+F8ZrJBXPv6jdYtmk3WotXpiFqj4zMEHmg6QsJRvyNqbmwLOku0TPxL3Gtwe4Qm6XwMVHIArsssjeVS8FR+ia+cbc62tkYN5yjKnkDkIz71xT9U8GRSkmVxdclQpG16Juw0s67QvQAzM71Hcersqe5qkIFGQ5cTLHFZBDh+rzQM7Qyv3QQM8ENssh3UhEReVtHdcKBE00UaQvdtIm+A"
+  "signature": "IhQT0yjbtuJ59bxhzf6gDbDnuJjdzq4o7iyXJ5ePyoM7BEsMzhIrYePTPSQSRVvgCIC2M9FyA+yoomEHRQf0wUrVctCP8y83oP6QYm36Zc5749lnLL5aV1O+WV6Jzjvsn5fXdq2w3MHiJtPDlRhEClbo/lY9keIKg4rofYLhqgn9eavyBXQKjkYL6nXEA7c9/itY17ZlgzFQ5PzZ53U4kVZXAbuRC7rzyg0316eYMEn8C5S/9HRaNHelLk36ADhTG+ezzxwFM3Op+T98CUJm0M/Yzv7lVqxim5aa8iYiYYqujwhRn7YFmsCKhSZEX3klH88Tpa5/xLgcqsm7dneiToPcAYpHHSoppNJi3fi0ykXdmNtzG1GyU2DxEO6MI5HwL/xabSm3Sbz1Co1wDKXkcZvj+v4eLxuFSDEXVUQhZEzULVARkzfOlArPHh6FKrWZP1SxYUQR5n6/msuM75bOZRbKoSyaJyaUr8fs1cnqxRnnsQp7RSuqwT6dqiolRgL2"
 }

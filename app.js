@@ -1022,11 +1022,11 @@ function renderHome(){
   $('#actChat').onclick=()=>openChatSheet(cycle,today);
   $('#actReceipt').onclick=()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
   $('#actQuick').onclick=openQuickSheet;
-  $('#actEvent').onclick=()=>{ if(state.events.length){view='money';render();} else openEventModal(); };
-  $('#tileBills').onclick=()=>{view='money';render();};
-  $('#tileAccounts').onclick=()=>{view='money';render();};
-  $('#tileEvent').onclick=()=>{ if(state.events.length){view='money';render();} else openEventModal(); };
-  $('#tileCats').onclick=()=>{view='cycle';render();};
+  $('#actEvent').onclick=()=>{ if(state.events.length){segState.money='events';view='money';render();} else openEventModal(); };
+  $('#tileBills').onclick=()=>{segState.money='bills';view='money';render();};
+  $('#tileAccounts').onclick=()=>{segState.money='accounts';view='money';render();};
+  $('#tileEvent').onclick=()=>{ if(state.events.length){segState.money='events';view='money';render();} else openEventModal(); };
+  $('#tileCats').onclick=()=>{segState.cycle='cats';view='cycle';render();};
   bindEntryButtons();
 }
 function entryRow(e){
@@ -1057,11 +1057,13 @@ function bindEntryButtons(){
     toast(t().deleted, t().undo, ()=>{ cycle.entries.splice(idx,0,removed); saveState(); render(); });
   });
 }
-function segHtml(scope,items,active){
+const segState={hist:'overview',cycle:'cats',money:'accounts',set:'general'};
+function segHtml(scope,items,active){ active=segState[scope]||active;
   return `<div class="seg" role="tablist">${items.map(([id,label])=>`<button type="button" data-seg="${scope}:${id}" class="${id===active?'active':''}">${label}</button>`).join('')}</div>`;
 }
 function bindSeg(scope,active){
-  const show=id=>{
+  active=segState[scope]||active;
+  const show=id=>{ segState[scope]=id;
     document.querySelectorAll(`[data-panel^="${scope}:"]`).forEach(el=>{ el.style.display=el.dataset.panel===scope+':'+id?'':'none'; });
     document.querySelectorAll(`[data-seg^="${scope}:"]`).forEach(b=>b.classList.toggle('active',b.dataset.seg===scope+':'+id));
   };
