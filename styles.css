@@ -174,3 +174,12 @@ button.pie-leg{padding:6px 8px}
 .modal input[type=number]{font-size:20px;font-weight:750}
 .modal .switch-row{padding:10px 0}
 .modal .btn{border-radius:16px}
+
+/* Toggle switches everywhere */
+.switch-row input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;flex:none;border:0;padding:0}
+.switch-row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}
+.switch-row input[type=checkbox]:checked{background:var(--orange)}
+.switch-row input[type=checkbox]:checked::after{left:25px}
+.pill-toggle{display:flex;background:color-mix(in srgb,var(--surface) 65%,transparent);border:1px solid var(--border);border-radius:99px;padding:3px}
+.pill-toggle button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font-weight:700;color:var(--muted);cursor:pointer}
+.pill-toggle button.on{background:var(--orange);color:#fff}

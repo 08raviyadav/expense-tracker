@@ -1448,9 +1448,9 @@ function renderSettings(){
   $('#app').innerHTML = `<h1>${esc(s.settings)}</h1>${segHtml('set',[['general','General'],['updates','Updates'],['backup','Backup']],'general')}
     <section class="card" data-panel="set:general">
       <div class="switch-row"><span>${esc(s.language)}</span>
-        <select id="langSel" style="width:auto"><option value="ne" ${st.lang==='ne'?'selected':''}>नेपाली</option><option value="en" ${st.lang==='en'?'selected':''}>English</option></select></div>
+        <div class="pill-toggle" id="langSel"><button type="button" data-v="en" class="${st.lang==='en'?'on':''}">English</button><button type="button" data-v="ne" class="${st.lang==='ne'?'on':''}">नेपाली</button></div></div>
       <div class="switch-row"><span>Mode</span>
-        <select id="modeSel" style="width:auto"><option value="student" ${st.mode!=='family'?'selected':''}>Student</option><option value="family" ${st.mode==='family'?'selected':''}>Family</option></select></div>
+        <div class="pill-toggle" id="modeSel"><button type="button" data-v="student" class="${st.mode!=='family'?'on':''}">Student</button><button type="button" data-v="family" class="${st.mode==='family'?'on':''}">Family</button></div></div>
       <div class="switch-row"><span>${esc(s.theme)}</span><input type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminder)}</span><input type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminderTime)}</span><input type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
@@ -1480,8 +1480,8 @@ function renderSettings(){
       <button class="btn danger block" id="delAll" type="button" style="margin-top:10px">${esc(s.deleteAll)}</button>
     </section>`;
   bindSeg('set','general');
-  $('#langSel').onchange=e=>{ st.lang=e.target.value; saveState(); render(); };
-  $('#modeSel').onchange=e=>{ st.mode=e.target.value; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); };
+  document.querySelectorAll('#langSel button').forEach(b=>b.onclick=()=>{ st.lang=b.dataset.v; saveState(); render(); });
+  document.querySelectorAll('#modeSel button').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.v; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); });
   $('#themeCb').onchange=e=>{ st.theme=e.target.checked?'dark':'light'; saveState(); render(); };
   $('#remCb').onchange=async e=>{
     st.reminder=e.target.checked; saveState();
