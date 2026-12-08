@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.7.2",
-    "code": 372,
+    "version": "3.9.0",
+    "code": 390,
     "minNativeCode": 12,
-    "notes": "iPhone SF font typography",
+    "notes": "Shopping edit modal, salary account, Nepali PDF, receipt vault, safer OCR",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "588d0575bd96bb64d7e8239c9c6f8d456d51a0699efc51e04a1368a41e81c76b"
+        "sha256": "48227c43844d1ad0106c1b580c3dacee45d69a11eecfd8264bc46e1b56e9906d"
       }
     ]
   },
   "feature": {
-    "version": "1.1.1",
-    "code": 12,
-    "notes": "Stricter notification filter",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
-    "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
+    "version": "1.2.0",
+    "code": 13,
+    "notes": "Native receipt OCR preprocessing and Nepali PDF saving",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.0/AajaKati-1.2.0.apk",
+    "sha256": "8b4d33ee4f3af2555eacbe80acab339d282ad4e5665ff57eaab239cbca6e5da0"
   },
-  "signature": "ZYlLQSEXSLo4JG31YgAV9dIa/xIyVPtUL63wI5aM6+/LjawOHX8uSUWol3JogfwJuDtzg9NtE8IMx+GRszXksYMkxNZu9w6KJzlJ7WRYOQ5+9aIIYcq++IIRywdTvhiF4Tv+XBdqd7UDDxwjZ6NuLJCNnK3cZH2HsDtofAFfVpN7o3baxzHsusLhiE6KhimNjKpaRsscrG4YjM2ev5PMD44tMeCXSc4Jy1UgT3Be5N08KhRaeZoVJQdFkzo0OqIiFi2vSKtC+l+S6D8Ug6d18STPl70h2GhBn1ZMDeAaZXrxrHAPfcGYgo4bMqxU8pHGM0TFtvJNKmGdP7TLTDzJ9dkwXM9ez1mByOT1lujSM/TEuy7QLJ4a+zR+Ewy3Oi9CncPZGVIGSDljoow4fxgbxwTW5QD6HkFE58ntzpsz+vZo8n8nwZ/CNKNccTyYSRHjMVBrm1dTr1Tae4u5VF43UydAmzrOFB/FEnjS/jDvRv85y6dnQ5uhyKPNupgA/QOx"
+  "signature": "hEPBe+R+SxQ53LIBF6Q3K4Dil+2HgBR24wuN0YXn4R2rxIhA5Ek9QKukWFIMIHgmdl0WPS2FyaSQs1qYpR6KbU2+OBmQ8RyUGw6aV1UJWAne90T5gZWdeP33zI8OTZixvZK5JfAP4Bicdu/XTL8BO+K+GLdxf7OfDtilc9AH6W2X9JbAVk1qN8x+vXjLWm0QGm6Ns4pyLQLqSq2Ee53TFuD3O641+3ryRR2ZwQy5ANZmL68QYkii1/+fHjcIvdjfPyw+cPQR51r52qJvkC1zVwjUh7MHvb+3zNyp3Ap0TUIUTe3IqUXe+dVn0OS6pePVhHCrYbXJsnFyN5TUNlK8s6O0EM3F4+g/epccGPyns/ba9fIaVQNAy31X/eJImWr2RcZ3RdBtqYpK8AYltI0mVWBYQyJnaxf/O3Rhyi0aXbi85nisViZ2rlCKsDI9Px90IKi6fNAz1GYu1g2jc/AsglKG3MzOaIUMSD0OmkY+hh7sPwY3eEnD3QCk9UPmfe/D"
 }

@@ -44,7 +44,10 @@ aafai ghatcha.
 - Backup export/import (JSON), passphrase-encrypted backup, CSV export
 - IndexedDB storage with localStorage migration backup
 - Paste a bank/eSewa/Khalti/FonePay message to pre-fill an entry (read on-device, reviewed before saving; no SMS permission)
-- Receipt reader: PDF or photo (JPEG/PNG) — amount, merchant, date and category are read on-device (PDF text layer / Tesseract OCR in `vendor/ocr`, never uploaded) and filled for review; receipt stays attached to the entry
+- Receipt reader: PDF or photo (JPEG/PNG) — amount, merchant, date and category are read on-device (PDF text layer / Tesseract OCR in `vendor/ocr`, never uploaded) and filled for review; receipts live in an IndexedDB vault (not the main hisab JSON) and backups re-attach them
+- Shopping list with in-app edit modal, quantity steppers and price history
+- Salary/money-received account picker, so cycle money credits the right account
+- Statement and shopping PDFs keep Nepali/Devanagari text correctly
 - Subscriptions & bills due list with mark-paid (internet, gym, recharge…)
 - Android app (offline WebView build in `android/`, same data model and features)
 - Updates: basic fixes arrive OTA inside the Android app (signed + hash-verified); feature updates download the APK and open Android installer. Updating keeps your data (same signing key, install over old app); Settings has Check for updates, backup-before-update, and an automatic yesterday snapshot

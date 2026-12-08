@@ -231,7 +231,7 @@ function migrateState(p){
   if(p.version!==3) return null;
   p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.shopping=p.shopping||{items:[]}; p.itemCatalog=p.itemCatalog||[];
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
-  p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; }); });
+  p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
   return p;
 }
 let state = defaultState();
@@ -239,8 +239,50 @@ let view = 'home';
 let memberFilter='';
 let selectedPieCategory='';
 let loadedUpdatedAt=0;
+const receiptCache=new Map();
+function serializeState(st){
+  const copy=JSON.parse(JSON.stringify(st||state));
+  (copy.cycles||[]).forEach(c=>(c.entries||[]).forEach(e=>delete e.receipt));
+  return copy;
+}
+function normalizeReceipts(st){
+  let changed=false; const jobs=[];
+  (st.cycles||[]).forEach(c=>(c.entries||[]).forEach(e=>{
+    if(e.receipt){
+      if(!e.receiptId) e.receiptId=uid();
+      receiptCache.set(e.receiptId,e.receipt);
+      jobs.push(receiptVaultPut(e.receiptId,e.receipt));
+      delete e.receipt; changed=true;
+    }
+  }));
+  return {changed,jobs};
+}
+async function preloadReceipts(st){
+  const ids=[...new Set((st.cycles||[]).flatMap(c=>(c.entries||[]).map(e=>e.receiptId).filter(Boolean)))];
+  let loaded=0;
+  await Promise.all(ids.map(async id=>{
+    if(receiptCache.has(id)) return;
+    const data=await receiptVaultGet(id);
+    if(data){ receiptCache.set(id,data); loaded++; }
+  }));
+  return loaded;
+}
+async function stateForBackup(){
+  const copy=serializeState(state);
+  for(const c of copy.cycles||[]) for(const e of c.entries||[]){
+    if(e.receiptId){
+      const data=receiptCache.get(e.receiptId)||await receiptVaultGet(e.receiptId);
+      if(data) e.receipt=data;
+    }
+  }
+  return copy;
+}
+function receiptDataFor(entry){
+  return entry ? (entry.receipt||receiptCache.get(entry.receiptId)||'') : '';
+}
 function loadState(){
   try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const p=migrateState(JSON.parse(raw)); if(p) state=p; } }catch(e){}
+  const norm=normalizeReceipts(state); if(norm.changed) Promise.all(norm.jobs).then(()=>saveState()).catch(()=>{});
   loadedUpdatedAt=state.updatedAt||0;
   idbLoad();
 }
@@ -256,25 +298,51 @@ function saveState(){
       localStorage.setItem('aaja-kati-prev-state', raw);
       localStorage.setItem('aaja-kati-prev-day', todayIso());
     }
-    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    localStorage.setItem(LS_KEY, JSON.stringify(serializeState(state)));
   }catch(e){}
   idbSave();
 }
 // IndexedDB mirror: localStorage loads instantly, IDB is the durable store.
 function idbOpen(){ return new Promise((res,rej)=>{
   if(typeof indexedDB==='undefined') return rej(new Error('no idb'));
-  const r=indexedDB.open('aaja-kati',1);
-  r.onupgradeneeded=()=>{ r.result.createObjectStore('kv'); };
+  const r=indexedDB.open('aaja-kati',2);
+  r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); if(!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts'); };
   r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
 });}
 function idbSave(){ idbOpen().then(db=>{ const tx=db.transaction('kv','readwrite');
-  tx.objectStore('kv').put(JSON.stringify(state),'state'); }).catch(()=>{}); }
+  tx.objectStore('kv').put(JSON.stringify(serializeState(state)),'state'); }).catch(()=>{}); }
+function receiptVaultPut(id,data){
+  if(!id||!data) return Promise.resolve(false);
+  receiptCache.set(id,data);
+  return idbOpen().then(db=>new Promise(res=>{
+    const tx=db.transaction('receipts','readwrite');
+    tx.objectStore('receipts').put(data,id);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false);
+  })).catch(()=>false);
+}
+function receiptVaultGet(id){
+  if(!id) return Promise.resolve('');
+  if(receiptCache.has(id)) return Promise.resolve(receiptCache.get(id));
+  return idbOpen().then(db=>new Promise(res=>{
+    const req=db.transaction('receipts','readonly').objectStore('receipts').get(id);
+    req.onsuccess=()=>{ if(req.result) receiptCache.set(id,req.result); res(req.result||''); };
+    req.onerror=()=>res('');
+  })).catch(()=> '');
+}
+function receiptVaultClear(){
+  receiptCache.clear();
+  return idbOpen().then(db=>new Promise(res=>{
+    const tx=db.transaction('receipts','readwrite');
+    tx.objectStore('receipts').clear();
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false);
+  })).catch(()=>false);
+}
 function idbLoad(){ idbOpen().then(db=>{ const tx=db.transaction('kv','readonly');
   const req=tx.objectStore('kv').get('state');
   req.onsuccess=()=>{ try{ if(!req.result) { idbSave(); return; }
     const p=migrateState(JSON.parse(req.result));
-    if(p && (p.updatedAt||0)>(state.updatedAt||0) && (state.updatedAt||0)===loadedUpdatedAt){ state=p; loadedUpdatedAt=p.updatedAt||0; render(); }
-    else idbSave();
+    if(p && (p.updatedAt||0)>(state.updatedAt||0) && (state.updatedAt||0)===loadedUpdatedAt){ state=p; loadedUpdatedAt=p.updatedAt||0; const n=normalizeReceipts(state); Promise.all(n.jobs).then(()=>preloadReceipts(state)).then(()=>{ if(n.changed) saveState(); render(); }); }
+    else { idbSave(); preloadReceipts(state).then(n=>{ if(n) render(); }); }
   }catch(e){} };
 }).catch(()=>{}); }
 function activeCycle(){ return state.cycles.find(c=>c.id===state.activeCycleId) || null; }
@@ -425,7 +493,7 @@ function barChart(rows){
 }
 function columnChart(rows){
   const max=Math.max(1,...rows.map(r=>r.value));
-  return `<div class="col-chart">${rows.map(r=>`<div class="col-wrap" title="${esc(r.label)} Rs ${fmtRs(r.value)}">
+  return `<div class="col-chart">${rows.map(r=>`<div class="col-wrap" data-bar-date="${esc(r.date||'')}" data-bar-month="${esc(r.monthKey||'')}" title="${esc(r.label)} Rs ${fmtRs(r.value)}">
     <div class="col-value">${r.value?fmtRs(r.value):''}</div>
     <div class="col-bar" style="height:${Math.max(2,Math.round(r.value/max*100))}%"></div>
     <div class="col-label">${esc(r.label)}</div></div>`).join('')}</div>`;
@@ -448,6 +516,7 @@ function parsePaymentMessage(text, accounts){
     /([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:npr|rs\.?|रु)/i];
   let amount=0;
   for(const re of amountPatterns){ const m=raw.match(re); if(m){ amount=Math.round(parseFloat(m[1].replace(/,/g,''))); if(amount>0) break; } }
+  if(!amount){ const nums=[...raw.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2})/g)].map(m=>amountOf(m[1])); if(nums.length) amount=Math.max(...nums); }
   if(!amount) return null;
   const income=/(credited|received|deposited|refund|salary|cashback)/i.test(raw) && !/(debited|paid to|payment to)/i.test(raw);
   let label='';
@@ -485,7 +554,7 @@ function advanceSubscription(sub){
 // Receipt reading: PDF text layer or on-device OCR (Tesseract, vendored in
 // vendor/ocr). Receipt content never leaves the phone.
 function parseReceiptText(text, accounts){
-  const raw=String(text||'').replace(/\r/g,''); if(!raw.trim()) return null;
+  const raw=String(text||'').replace(/\r/g,'').replace(/(\d)[Oo](?=\d)/g,'$10').replace(/\bNPR\b/gi,'NPR'); if(!raw.trim()) return null;
   const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
   const low=raw.toLowerCase();
   const amountOf=str=>{ const m=String(str).match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
@@ -501,6 +570,7 @@ function parseReceiptText(text, accounts){
       .map(m=>amountOf(m[1])).filter(x=>x>0);
     if(amounts.length) amount=Math.max(...amounts);
   }
+  if(!amount){ const nums=[...raw.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2})/g)].map(m=>amountOf(m[1])); if(nums.length) amount=Math.max(...nums); }
   if(!amount) return null;
   let date='';
   let dm=raw.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/) || raw.match(/\b(20\d{2})(\d{2})(\d{2})\b/);
@@ -510,11 +580,12 @@ function parseReceiptText(text, accounts){
   if(!date){ dm=raw.match(/\b(\d{1,2})[ -](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ -](20\d{2})\b/i);
     if(dm){ const mon=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(dm[2].slice(0,3).toLowerCase())+1;
       date=`${dm[3]}-${String(mon).padStart(2,'0')}-${dm[1].padStart(2,'0')}`; } }
-  const skip=/^(tax\s*invoice|invoice|receipt|bill|cash\s*memo|pan|vat|date|time|tel|phone|address|www\.|http)/i;
+  const skip=/^(tax\s*invoice|invoice|receipt|bill|cash\s*memo|pan|vat|date|time|tel|phone|address|www\.|http|transaction\s*report|charge\s*amount|npr\s*[0-9])/i;
   let merchant=(lines.find(l=>l.length>=3 && !skip.test(l) && /[A-Za-z]/.test(l) && !/total|amount|paid/i.test(l))||'').replace(/^[^A-Za-z0-9]+/,'').slice(0,60);
   const catRules=[
     ['internet',['internet','worldlink','vianet','dishhome','subisu','fiber']],
-    ['electricity',['electricity','nea','bijuli','electric']],
+    ['electricity',['electricity','nea','bijuli','electric','nepal electricity']],
+    ['household',['household','gas cylinder','lpg','khanepani','water supply']],
     ['recharge',['recharge','ntc','ncell','topup','top-up','mobile']],
     ['gym',['gym','fitness']],
     ['hostel',['rent','hostel','room rent','landlord']],
@@ -575,34 +646,60 @@ function loadOcrScript(){
     sc.onload=resolve; sc.onerror=reject; document.head.appendChild(sc);
   });
 }
-async function ocrReceiptImage(file){
-  // Preprocess: upscale + grayscale + threshold (big OCR accuracy win).
-  const url=URL.createObjectURL(file);
+async function ocrReceiptImage(file, preparedDataUrl){
+  // Native Android preprocessing (when available) downscales/grayscales the
+  // screenshot before Tesseract, avoiding the WebView renderer OOM crash.
+  // Fallback canvas path is capped and uses contrast stretch, not hard
+  // thresholding (which destroyed blue bank-app text).
+  let sourceUrl=preparedDataUrl||'';
+  if(!sourceUrl && window.AndroidBridge && AndroidBridge.prepareReceiptImage){
+    try{
+      const dataUrl=await new Promise((res,rej)=>{ const r=new FileReader();
+        r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+      const prepared=AndroidBridge.prepareReceiptImage(String(dataUrl).split(',')[1]||'');
+      if(prepared) sourceUrl='data:image/jpeg;base64,'+prepared;
+    }catch(e){}
+  }
+  const url=sourceUrl||URL.createObjectURL(file);
+  let worker=null;
   try{
     const img=await new Promise((res,rej)=>{ const i=new Image();
       i.onload=()=>res(i); i.onerror=rej; i.src=url; });
-    const scale=Math.min(2.5,Math.max(1,1800/Math.max(img.width,img.height)));
+    const scale=Math.min(1,1000/Math.max(img.width,img.height));
     const canvas=document.createElement('canvas');
-    canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale);
-    const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    const data=ctx.getImageData(0,0,canvas.width,canvas.height);
-    for(let i=0;i<data.data.length;i+=4){
-      const g=0.299*data.data[i]+0.587*data.data[i+1]+0.114*data.data[i+2];
-      const v=g>170?255:0; data.data[i]=data.data[i+1]=data.data[i+2]=v;
+    canvas.width=Math.max(1,Math.round(img.width*scale));
+    canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    if(!sourceUrl){
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+      for(let i=0;i<data.data.length;i+=4){
+        let g=0.299*data.data[i]+0.587*data.data[i+1]+0.114*data.data[i+2];
+        g=Math.max(0,Math.min(255,(g-128)*1.25+128));
+        data.data[i]=data.data[i+1]=data.data[i+2]=g;
+      }
+      ctx.putImageData(data,0,0);
     }
-    ctx.putImageData(data,0,0);
     if('TextDetector' in window){
       try{ const blocks=await new window.TextDetector().detect(canvas);
-        const txt=blocks.map(b=>b.rawValue).join('\n'); if(txt.trim()) return txt;
+        const txt=blocks.map(b=>b.rawValue).join('\n');
+        if(parseReceiptText(txt,state.accounts)) return txt;
       }catch(e){}
     }
     await loadOcrScript();
-    const worker=await window.Tesseract.createWorker('eng',1,{
+    worker=await window.Tesseract.createWorker('eng',1,{
       workerPath:'vendor/ocr/worker.min.js', corePath:'vendor/ocr',
       langPath:'vendor/ocr', workerBlobURL:false, cacheMethod:'none'});
-    try{ const r=await worker.recognize(canvas); return r.data.text||''; }
-    finally{ await worker.terminate(); }
-  } finally { URL.revokeObjectURL(url); }
+    try{ await worker.setParameters({tessedit_pageseg_mode:'6'}); }catch(e){}
+    const recognize=worker.recognize(canvas);
+    const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('ocr-timeout')),45000));
+    const r=await Promise.race([recognize,timeout]);
+    return (r&&r.data&&r.data.text)||'';
+  } finally {
+    if(worker) { try{ await worker.terminate(); }catch(e){} }
+    if(!sourceUrl) URL.revokeObjectURL(url);
+  }
 }
 
 
@@ -817,6 +914,8 @@ function renderOnboarding(prefill){
       <select id="onbMode"><option value="student" ${state.settings.mode!=='family'?'selected':''}>Student / Lok Sewa</option><option value="family" ${state.settings.mode==='family'?'selected':''}>Family / household</option></select>
       <label for="onbAmount">${esc(s.amountReceived)} <span class="muted">(optional — leave blank to track expenses only)</span></label>
       <input autocomplete="off" id="onbAmount" type="number" inputmode="numeric" min="0" placeholder="20000 or leave blank" value="${prefill?prefill.initial:''}">
+      <label for="onbInitialAccount">Money received in</label>
+      <select id="onbInitialAccount"><option value="">No account</option>${accountOptions(prefill&&prefill.initialAccountId?prefill.initialAccountId:'bank')}</select>
       <label for="onbStart">${esc(s.startDate)} <span class="muted" id="onbStartBs"></span></label>
       <input autocomplete="off" id="onbStart" type="date" required value="${prefill?prefill.start:today}">
       <label for="onbEnd">${esc(s.endDate)} <span class="muted" id="onbEndBs"></span></label>
@@ -857,14 +956,14 @@ function renderOnboarding(prefill){
         id:uid(),name:row.querySelector('[data-custom-name]').value.trim(),
         amount:parseInt(row.querySelector('[data-custom-amount]').value,10)||0,recurring:true})))
       .filter(f=>f.amount>0 && f.name);
-    const cycle = {id:uid(),start,end,initial,expenseOnly:initial===0,closedAt:null,demo:false,fixed:fixedItems,entries:[]};
+    const cycle = {id:uid(),start,end,initial,initialAccountId:initial>0?($('#onbInitialAccount').value||null):null,expenseOnly:initial===0,closedAt:null,demo:false,fixed:fixedItems,entries:[]};
     state.cycles.push(cycle); state.activeCycleId = cycle.id; view='home';
     saveState(); render(); toast(s.saved);
   };
 }
 
 function startDemo(){
-  try{ if(!localStorage.getItem('aaja-kati-pre-demo')) localStorage.setItem('aaja-kati-pre-demo', JSON.stringify(state)); }catch(e){}
+  try{ if(!localStorage.getItem('aaja-kati-pre-demo')) localStorage.setItem('aaja-kati-pre-demo', JSON.stringify(serializeState(state))); }catch(e){}
   state.cycles = state.cycles.filter(c=>!c.demo); state.transfers=[]; state.udharo=[]; state.events=[]; state.subscriptions=(state.subscriptions||[]).filter(x=>!x.demo);
   const today = todayIso(), s = t();
   // Spec worked example: 20,000 in, 11,000 fixed, 2,560 spent in first 7 days
@@ -947,12 +1046,10 @@ function openSpendList(title, entries){
   const total=list.reduce((a,e)=>a+e.amount,0);
   openModal(`<h2>${esc(title)}</h2><p class="muted">${list.length} item(s) · Total Rs ${fmtRs(total)}</p>
   ${groups.length?groups.map((g,i)=>{const cat=g.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===g.categoryId):null;
-    return `<div class="kv" data-entry-row="${g.items[0].id}"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b>${g.items.length>1?`<br><button type="button" class="btn small secondary" data-spend-group="${i}">Dates ›</button>`:''}</span></div>
+    return `<div class="kv" data-entry-row="${g.items[0].id}"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b></span></div>
     <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
-  document.querySelectorAll('[data-spend-group]').forEach(b=>b.onclick=()=>{
-    const d=$('#spendGroup'+b.dataset.spendGroup); d.hidden=!d.hidden; b.textContent=d.hidden?'Dates ›':'Hide dates';
-  });
+  document.querySelectorAll('[data-entry-row]').forEach((b,i)=>b.onclick=()=>{ const d=$('#spendGroup'+i); if(d) d.hidden=!d.hidden; });
   document.querySelectorAll('[data-del-spend]').forEach(b=>b.onclick=()=>{
     const cycle=activeCycle(); const i=cycle.entries.findIndex(e=>e.id===b.dataset.delSpend); if(i<0)return;
     const [r]=cycle.entries.splice(i,1); saveState(); render();
@@ -1060,7 +1157,8 @@ function renderHome(){ setTimeout(checkPendingTxns,600);
 function entryRow(e){
   const cat = e.categoryId && activeCycle() ? activeCycle().fixed.find(f=>f.id===e.categoryId) : null;
   const acc = e.accountId ? state.accounts.find(a=>a.id===e.accountId) : null;
-  return `<div class="entry" data-entry-row="${e.id}">${e.receipt?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${String(e.receipt).startsWith('data:application/pdf')?'<span class="receipt-pdf">PDF</span>':`<img src="${e.receipt}" alt="">`}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
+  const rd=receiptDataFor(e);
+  return `<div class="entry" data-entry-row="${e.id}">${(e.receiptId||rd)?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${rd&&!rd.startsWith('data:application/pdf')?`<img src="${rd}" alt="">`:'<span class="receipt-pdf">Receipt</span>'}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
     <div class="amt ${e.kind==='extra_in'?'in':''}">${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}</div>
 </div>`;
 }
@@ -1077,10 +1175,13 @@ function bindEntryButtons(){
     $('#lpEdit').onclick=()=>openEntryModal({...e,editingId:e.id});
     $('#lpDel').onclick=()=>{ const cycle=state.cycles.find(c=>c.entries.some(x=>x.id===e.id)); const idx=cycle.entries.findIndex(x=>x.id===e.id); const [removed]=cycle.entries.splice(idx,1); saveState(); closeModal(); render(); toast(t().deleted,t().undo,()=>{cycle.entries.splice(idx,0,removed);saveState();render();}); };
   }));
-  document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=async ()=>{
     const e=state.cycles.flatMap(c=>c.entries).find(x=>x.id===b.dataset.receipt);
-    if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${String(e.receipt).startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
-    const sd=$('#receiptSaveDevice'); if(sd) sd.onclick=()=>{ const where=saveReceiptToDevice(e); toast(where?'Receipt saved in '+where:'Could not save receipt'); };
+    if(!e) return;
+    const rd=receiptDataFor(e)||await receiptVaultGet(e.receiptId);
+    if(!rd){ toast('Receipt file not found on this phone'); return; }
+    openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${rd.startsWith('data:application/pdf')?`<object class="receipt-full" data="${rd}" type="application/pdf" style="height:60vh"></object><p><a href="${rd}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${rd}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
+    const sd=$('#receiptSaveDevice'); if(sd) sd.onclick=()=>{ const where=saveReceiptToDevice(e,rd); toast(where?'Receipt saved in '+where:'Could not save receipt'); };
     const c=$('#receiptClose'); if(c) c.onclick=closeModal;
   });
   document.querySelectorAll('[data-edit-entry]').forEach(b=>b.onclick=()=>{
@@ -1128,10 +1229,10 @@ function renderHistory(){
       ${barChart(Object.entries(an.byAccount).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
     </section>
     <section class="card" data-panel="hist:trends"><h2>Daily spending</h2>
-      ${columnChart(dailySeries(cycle).map(d=>({label:String(adToBs(d.date)?adToBs(d.date).day:d.date.slice(8)),value:d.total})))}
+      ${columnChart(dailySeries(cycle).map(d=>({label:String(adToBs(d.date)?adToBs(d.date).day:d.date.slice(8)),value:d.total,date:d.date})))}
     </section>
     <section class="card" data-panel="hist:trends"><h2>This year (BS) · ${monthlySeries(state)[0]?monthlySeries(state)[0].year:''}</h2>
-      ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total})))}
+      ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total,monthKey:m.year+'-'+m.month})))}
       ${monthlySeries(state).filter(m=>m.total>0).map(m=>`<div class="row-between"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year}</span><strong>Rs ${fmtRs(m.total)}</strong></div>`).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
@@ -1143,6 +1244,12 @@ function renderHistory(){
     return `<div class="day-head"><span>${esc(fmtBs(day,lang))} <span class="muted">· ${esc(fmtAd(day))}</span></span><span>Rs ${fmtRs(total)}</span></div>
       <section class="card" style="margin-top:6px">${byDay[day].slice().reverse().map(e=>entryRow(e)).join('')}</section>`;
   }).join('') : `<div class="empty">${esc(s.noToday)}</div>`) + `</div>`;
+  document.querySelectorAll('[data-bar-date],[data-bar-month]').forEach(el=>el.onclick=e=>{ if(!e.target.classList.contains('col-bar')) return;
+    let list=[]; const all=state.cycles.flatMap(c=>c.entries);
+    if(el.dataset.barDate) list=all.filter(e=>e.date===el.dataset.barDate);
+    else if(el.dataset.barMonth){ const [y,m]=el.dataset.barMonth.split('-').map(Number); list=all.filter(e=>{const b=adToBs(e.date); return b&&b.year===y&&b.month===m;}); }
+    if(list.length) openModal('<h2>Transactions</h2>'+(()=>{const g={}; list.forEach(e=>{const k=(e.label||'').toLowerCase(); if(!g[k]) g[k]={...e,count:0,total:0}; g[k].count++; g[k].total+=e.amount;}); return Object.values(g).map(e=>entryRow({...e,label:e.label+(e.count>1?' ×'+e.count:''),amount:e.total})).join('');})()+'<div class="row-between"><strong>Total</strong><strong>Rs '+fmtRs(list.reduce((a,e)=>a+e.amount,0))+'</strong></div><button class="btn block" onclick="closeModal()">Close</button>');
+  });
   document.querySelectorAll('[data-pie-slice]').forEach(el=>el.onclick=()=>{
     selectedPieCategory=selectedPieCategory===el.dataset.pieSlice?'':el.dataset.pieSlice; renderHistory();
   });
@@ -1161,7 +1268,7 @@ function renderHistory(){
         lines.push('  '+(tm?tm+'  ':'')+(e.label||'-')+'  '+(e.kind==='extra_in'?'+':'-')+' Rs '+fmtRs(e.amount));
         if(e.kind==='daily'){dayTot+=e.amount;grand+=e.amount;} });
       flush(); lines.push('TOTAL EXPENSES: Rs '+fmtRs(grand),'','Created by Ravi Yadav (github.com/08raviyadav)');
-      download('aaja-kati-statement-'+from+'-to-'+to+'.pdf', makeStatementPdf(rows,from,to,grand), 'application/pdf');
+      downloadStatementPdf('aaja-kati-statement-'+from+'-to-'+to+'.pdf',rows,from,to,grand);
       closeModal(); toast('Statement PDF generated'); }; };
   const showDate=d=>{ const all=state.cycles.flatMap(c=>c.entries||[]).filter(x=>x.date===d).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     const tot=all.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0);
@@ -1268,13 +1375,44 @@ function addShoppingItem(name,qty,unit,estPrice){
   else state.shopping.items.push({id:uid(),name,qty,unit,estPrice:est,bought:false});
   saveState(); render();
 }
+function openShoppingEditModal(item,focusQty){
+  const units=[['kg','kg'],['g','gram'],['pcs','pcs'],['pkt','pkt'],['L','litre'],['ml','ml'],['dozen','dozen']];
+  openModal(`<h2>Edit item</h2>
+    <form id="shopEditForm">
+      <label for="seName">Item name</label>
+      <input autocomplete="off" id="seName" type="text" required value="${esc(item.name)}">
+      <div class="form-grid">
+        <div><label for="seQty">Quantity</label><input autocomplete="off" id="seQty" type="number" inputmode="decimal" min="0.01" step="any" required value="${item.qty}"></div>
+        <div><label for="seUnit">Unit</label><select id="seUnit">${units.map(([v,l])=>`<option value="${v}" ${item.unit===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <label for="seAmount">Amount Rs <span class="muted">(blank = later)</span></label>
+      <input autocomplete="off" id="seAmount" type="number" inputmode="numeric" min="0" value="${item.estPrice||''}" placeholder="Optional">
+      <p class="muted" id="seError" role="alert"></p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn secondary" type="button" id="seCancel">Cancel</button>
+        <button class="btn" type="submit" id="seSave">Save</button>
+      </div>
+    </form>`);
+  $('#seCancel').onclick=closeModal;
+  setTimeout(()=>{ const el=focusQty?$('#seQty'):$('#seName'); if(el){el.focus(); el.select();} },50);
+  $('#shopEditForm').onsubmit=e=>{
+    e.preventDefault();
+    const btn=$('#seSave'); if(btn.disabled) return;
+    const name=$('#seName').value.trim();
+    const qty=parseFloat($('#seQty').value);
+    const amountRaw=$('#seAmount').value;
+    if(!name||!(qty>0)){ $('#seError').textContent='Enter item name and a quantity above 0.'; return; }
+    btn.disabled=true;
+    item.name=name; item.qty=Math.round(qty*100)/100; item.unit=$('#seUnit').value;
+    item.estPrice=amountRaw===''?0:Math.max(0,parseInt(amountRaw,10)||0);
+    saveState(); closeModal(); render(); toast('Item updated');
+  };
+}
 function bindShopping(){
   const form=$('#shopAddForm'); if(!form) return;
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0); };
-  document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(!i)return;
-    const q=prompt('Quantity ('+i.unit+')',i.qty); if(q===null)return; const v=parseFloat(q); if(!(v>0))return;
-    if(i.estPrice) i.estPrice=Math.round(i.estPrice*v/(i.qty||1)); i.qty=v; saveState(); render(); });
+  document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(i) openShoppingEditModal(i,true); });
   document.querySelectorAll('[data-shop-plus],[data-shop-minus]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===(b.dataset.shopPlus||b.dataset.shopMinus)); if(!i)return;
     const step=(i.unit==='gram'||i.unit==='ml')?50:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
     const oldQty=i.qty||1; i.qty=Math.max(step,Math.round(((i.qty||1)+(b.dataset.shopPlus?step:-step))*100)/100);
@@ -1284,12 +1422,12 @@ function bindShopping(){
   document.querySelectorAll('[data-shop-row]').forEach(el=>longPress(el,()=>{
     const i=state.shopping.items.find(x=>x.id===el.dataset.shopRow); if(!i)return;
     openModal(`<h2>${esc(i.name)}</h2><p class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?' · ~Rs '+fmtRs(i.estPrice):''}</p>
-    <button class="btn block" type="button" id="lpHist">Price history</button>
+    <button class="btn block" type="button" id="lpEdit">Edit item</button>
+    <button class="btn secondary block" type="button" id="lpHist" style="margin-top:10px">Price history</button>
     <button class="btn secondary block" type="button" id="lpDel" style="margin-top:10px">Remove from list</button>
     <button class="btn secondary block" type="button" id="lpClose" style="margin-top:10px">Close</button>`);
     $('#lpClose').onclick=closeModal;
-    const le=$('#lpEdit'); if(le) le.onclick=()=>{ closeModal(); const n=prompt('Item name',i.name); if(n===null)return; const q=prompt('Quantity ('+i.unit+')',i.qty); if(q===null)return; const a=prompt('Amount Rs (blank = later)',i.estPrice||''); if(a===null)return;
-      i.name=n.trim()||i.name; i.qty=Math.max(0.01,parseFloat(q)||i.qty); i.estPrice=a===''?0:Math.max(0,parseInt(a)||0); saveState(); render(); };
+    const le=$('#lpEdit'); if(le) le.onclick=()=>openShoppingEditModal(i,false);
     $('#lpHist').onclick=()=>{ const b=document.querySelector('[data-shop-hist="'+CSS.escape(i.name)+'"]'); if(b)b.click(); };
     $('#lpDel').onclick=()=>{ state.shopping.items=state.shopping.items.filter(x=>x.id!==i.id); saveState(); closeModal(); render(); };
   }));
@@ -1324,7 +1462,7 @@ function bindShopping(){
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
   const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
   const sp=$('#shopPdf'); if(sp) sp.onclick=()=>{ const rows=state.shopping.items.map(i=>({date:todayIso(),label:i.name+'  '+i.qty+' '+i.unit+(i.bought?'  (bought)':''),amount:i.actualPrice||i.estPrice||0,kind:'daily'}));
-    download('aaja-kati-shopping-'+todayIso()+'.pdf', makeStatementPdf(rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)), 'application/pdf'); toast('Shopping PDF generated'); };
+    downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const open=state.shopping.items.filter(i=>!i.bought); const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
     <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${est||''}" placeholder="Bill total"></div>
@@ -1690,8 +1828,8 @@ function renderSettings(){
     }catch(e){ toast('Update check failed'); }
   };
   $('#resetOta').onclick=()=>{ if(window.AndroidBridge && AndroidBridge.resetOta) AndroidBridge.resetOta(); };
-  $('#expJson').onclick=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
-  $('#expJsonTop').onclick=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
+  $('#expJson').onclick=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
+  $('#expJsonTop').onclick=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
   const rp=$('#restorePrev'); if(rp) rp.onclick=()=>{ try{
     const migrated=migrateState(JSON.parse(localStorage.getItem('aaja-kati-prev-state')));
     if(!migrated) throw new Error('bad'); state=migrated; view='home'; saveState(); render(); toast(s.imported);
@@ -1704,7 +1842,7 @@ function renderSettings(){
   $('#expEncrypted').onclick=async ()=>{
     const pass=$('#backupPass').value;
     if(!pass || pass.length<6){ toast(s.passphrase+' (6+)'); return; }
-    try{ download('aaja-kati-backup-encrypted.json', JSON.stringify(await encryptBackup(state,pass),null,2),'application/json'); }
+    try{ download('aaja-kati-backup-encrypted.json', JSON.stringify(await encryptBackup(await stateForBackup(),pass),null,2),'application/json'); }
     catch(err){ toast(s.importFail); }
   };
   $('#impFile').onchange=e=>{
@@ -1716,18 +1854,20 @@ function renderSettings(){
           p=await decryptBackup(p,pass);
         }
         const migrated=migrateState(p); if(!migrated) throw new Error('bad');
-        state=migrated; view='home'; saveState(); render(); toast(s.imported);
+        state=migrated; const n=normalizeReceipts(state); await Promise.all(n.jobs); await preloadReceipts(state); view='home'; saveState(); render(); toast(s.imported);
       }catch(err){ toast(s.importFail); }
     });
   };
   const sr=$('#saveReceiptsBtn'); if(sr) sr.onclick=()=>{
-    const receipts=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.receipt);
+    const receipts=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.receiptId||e.receipt);
     if(!receipts.length){ toast('No receipts attached yet'); return; }
-    let saved=0; receipts.forEach(e=>{ if(saveReceiptToDevice(e)) saved++; });
-    toast(`Saved ${saved} receipt${saved>1?'s':''} to device storage`);
+    (async()=>{ let saved=0;
+      for(const e of receipts){ const rd=receiptDataFor(e)||await receiptVaultGet(e.receiptId); if(rd&&saveReceiptToDevice(e,rd)) saved++; }
+      toast(`Saved ${saved} receipt${saved>1?'s':''} to device storage`);
+    })();
   };
   const dd=$('#delDemo'); if(dd) dd.onclick=deleteDemo;
-  $('#delAll').onclick=()=>{ if(confirm(s.confirmDeleteAll)){ state=defaultState(); view='home'; saveState(); render(); } };
+  $('#delAll').onclick=async ()=>{ if(confirm(s.confirmDeleteAll)){ state=defaultState(); view='home'; await receiptVaultClear(); saveState(); render(); } };
 }
 function b64encode(buf){ const u=new Uint8Array(buf); let out=''; for(let i=0;i<u.length;i+=32768) out+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(out); }
 function b64decode(str){ return Uint8Array.from(atob(str),c=>c.charCodeAt(0)); }
@@ -1750,16 +1890,17 @@ async function decryptBackup(payload, passphrase){
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
-function receiptFileName(entry){
-  const mime=(String(entry.receipt).match(/^data:([^;]+)/)||[])[1]||'image/jpeg';
+function receiptFileName(entry,data){
+  const mime=(String(data||receiptDataFor(entry)).match(/^data:([^;]+)/)||[])[1]||'image/jpeg';
   const ext=mime==='application/pdf'?'pdf':mime==='image/png'?'png':'jpg';
   const label=String(entry.label||'receipt').replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'-')||'receipt';
   return {name:`${entry.date||todayIso()}-${label}-Rs${entry.amount||0}.${ext}`,mime};
 }
-function saveReceiptToDevice(entry){
-  if(!entry||!entry.receipt) return '';
-  const {name,mime}=receiptFileName(entry);
-  const base64=String(entry.receipt).split(',')[1]||'';
+function saveReceiptToDevice(entry,data){
+  const rd=data||receiptDataFor(entry);
+  if(!entry||!rd) return '';
+  const {name,mime}=receiptFileName(entry,rd);
+  const base64=String(rd).split(',')[1]||'';
   if(window.AndroidBridge && AndroidBridge.saveReceipt){
     return AndroidBridge.saveReceipt(name,mime,base64)||'';
   }
@@ -1814,6 +1955,105 @@ function makeStatementPdf(rows,from,to,grand){
   pdf+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offs.map(o=>String(o).padStart(10,'0')+' 00000 n ').join('\n')+'\ntrailer << /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return pdf;
 }
+function downloadBinary(name, base64, type){
+  if(window.AndroidBridge && AndroidBridge.saveBinary){
+    const where=AndroidBridge.saveBinary(name,type,base64);
+    if(where){ toast('Saved in '+where); return; }
+  }
+  if(window.AndroidBridge && AndroidBridge.saveReceipt){
+    const where=AndroidBridge.saveReceipt(name,type,base64);
+    if(where){ toast('Saved in '+where); return; }
+  }
+  const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function makeImagePdf(jpegPages){
+  // Minimal PDF with one full-page JPEG per page. Canvas rendering keeps
+  // Devanagari shaping correct where the built-in Helvetica PDF font cannot.
+  const enc=new TextEncoder(); const chunks=[]; let len=0;
+  const push=x=>{ const b=typeof x==='string'?enc.encode(x):x; chunks.push(b); len+=b.length; };
+  const offsets=[];
+  push('%PDF-1.4\n');
+  const pageIds=jpegPages.map((_,i)=>3+i*3);
+  const objs=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+jpegPages.length+' >>'
+  ];
+  jpegPages.forEach((jpg,i)=>{
+    const pageId=3+i*3, contentId=pageId+1, imageId=pageId+2;
+    objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents '+contentId+' 0 R /Resources << /XObject << /Im'+i+' '+imageId+' 0 R >> >> >>');
+    const stream='q 595 0 0 842 0 0 cm /Im'+i+' Do Q\n';
+    objs.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+    objs.push({dict:'<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>',bytes:jpg});
+  });
+  objs.forEach((obj,i)=>{
+    offsets[i]=len; push((i+1)+' 0 obj\n');
+    if(typeof obj==='string') push(obj+'\n');
+    else { push(obj.dict+'\nstream\n'); push(obj.bytes); push('\nendstream\n'); }
+    push('endobj\n');
+  });
+  const xref=len;
+  push('xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n');
+  offsets.forEach(o=>push(String(o).padStart(10,'0')+' 00000 n \n'));
+  push('trailer << /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  const out=new Uint8Array(len); let at=0;
+  chunks.forEach(c=>{ out.set(c,at); at+=c.length; });
+  return b64encode(out);
+}
+async function makeNepaliStatementPdf(rows,from,to,grand){
+  const per=26, pages=[];
+  for(let i=0;i<Math.max(1,rows.length);i+=per) pages.push(rows.slice(i,i+per));
+  const jpegPages=[];
+  for(let pi=0;pi<pages.length;pi++){
+    const canvas=document.createElement('canvas'); canvas.width=1240; canvas.height=1754;
+    const x=canvas.getContext('2d');
+    x.fillStyle='#fffaf2'; x.fillRect(0,0,1240,1754);
+    x.fillStyle='#ea580c'; x.fillRect(0,0,1240,170);
+    x.fillStyle='#fff'; x.font='bold 54px sans-serif'; x.fillText('Aaja Kati?',70,78);
+    x.font='30px sans-serif'; x.fillText(state.settings.lang==='ne'?'खर्च विवरण':'Expense Statement',70,128);
+    x.font='26px sans-serif'; x.textAlign='right';
+    x.fillText(from+'  →  '+to,1170,78); x.fillText(todayIso(),1170,128); x.textAlign='left';
+    let y=245;
+    x.fillStyle='#7c2d12'; x.font='bold 27px sans-serif';
+    x.fillText(state.settings.lang==='ne'?'मिति':'Date',70,y);
+    x.fillText(state.settings.lang==='ne'?'विवरण':'Item',330,y);
+    x.textAlign='right'; x.fillText(state.settings.lang==='ne'?'रकम (रु)':'Amount (Rs)',1170,y); x.textAlign='left';
+    y+=28; x.strokeStyle='#fed7aa'; x.beginPath(); x.moveTo(70,y); x.lineTo(1170,y); x.stroke(); y+=52;
+    let cur='';
+    pages[pi].forEach(e=>{
+      if(e.date!==cur){ cur=e.date; x.fillStyle='#fff1e6'; x.fillRect(55,y-36,1130,48);
+        x.fillStyle='#ea580c'; x.font='bold 27px sans-serif';
+        x.fillText(fmtBs(cur,state.settings.lang)+'  ('+cur+')',70,y); y+=52; }
+      x.fillStyle='#292524'; x.font='27px sans-serif';
+      x.fillText(cur.slice(5),70,y);
+      x.fillText(String(e.label||'-').slice(0,42),330,y);
+      x.textAlign='right'; x.font='bold 27px sans-serif';
+      x.fillText((e.kind==='extra_in'?'+':'−')+' '+fmtRs(e.amount),1170,y); x.textAlign='left';
+      y+=48;
+    });
+    if(pi===pages.length-1){
+      y+=18; x.fillStyle='#ea580c'; x.fillRect(55,y-42,1130,68);
+      x.fillStyle='#fff'; x.font='bold 32px sans-serif';
+      x.fillText(state.settings.lang==='ne'?'जम्मा खर्च':'TOTAL EXPENSES',70,y);
+      x.textAlign='right'; x.fillText('Rs '+fmtRs(grand),1170,y); x.textAlign='left';
+    }
+    x.fillStyle='#78716c'; x.font='24px sans-serif';
+    x.fillText('Created by Ravi Yadav (github.com/08raviyadav) · '+(pi+1)+' / '+pages.length,70,1695);
+    const dataUrl=canvas.toDataURL('image/jpeg',0.88);
+    jpegPages.push(Uint8Array.from(atob(dataUrl.split(',')[1]),c=>c.charCodeAt(0)));
+  }
+  return makeImagePdf(jpegPages);
+}
+async function downloadStatementPdf(name,rows,from,to,grand){
+  const needsUnicode=state.settings.lang==='ne'||rows.some(e=>/[^\x00-\x7F]/.test(e.label||''));
+  if(needsUnicode && typeof document!=='undefined'){
+    downloadBinary(name,await makeNepaliStatementPdf(rows,from,to,grand),'application/pdf');
+  } else {
+    download(name,makeStatementPdf(rows,from,to,grand),'application/pdf');
+  }
+}
 function download(name, content, type){
   if(window.AndroidBridge && AndroidBridge.saveFile){ AndroidBridge.saveFile(name,content,type); return; }
   const a=document.createElement('a');
@@ -1825,7 +2065,7 @@ function endCycleAndStartNew(){
   cycle.closedAt=new Date().toISOString();
   const carry=cycle.fixed.filter(f=>f.recurring!==false).map(f=>({name:f.name,amount:f.amount,prepaid:f.prepaid||null}));
   state.activeCycleId=null; saveState();
-  renderOnboarding({initial:'',start:todayIso(),end:endOfBsMonth(todayIso()),fixed:carry});
+  renderOnboarding({initial:'',initialAccountId:cycle.initialAccountId||'bank',start:todayIso(),end:endOfBsMonth(todayIso()),fixed:carry});
   $('#bottomNav').innerHTML='';
 }
 
@@ -1943,7 +2183,7 @@ function openEntryModal(opts){
       ${opts.kind==='daily'&&isFamily()?`<label class="receipt-btn" for="eReceipt">Upload receipt PDF / photo</label>`:''}
       <input autocomplete="off" id="eReceipt" type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png" hidden>
       <p class="muted" id="receiptStatus"></p>
-      <div id="receiptPreview">${opts.receipt?`${opts.receipt.startsWith('data:application/pdf')?'<p class="muted">Receipt PDF attached</p>':`<img class="receipt-full" src="${opts.receipt}" alt="Receipt photo">`}<button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`:''}</div>
+      <div id="receiptPreview">${(opts.receipt||receiptCache.get(opts.receiptId))?`${(opts.receipt||receiptCache.get(opts.receiptId)).startsWith('data:application/pdf')?'<p class="muted">Receipt PDF attached</p>':`<img class="receipt-full" src="${opts.receipt||receiptCache.get(opts.receiptId)}" alt="Receipt photo">`}<button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`:''}</div>
       <p id="eError" class="muted" role="alert"></p>
       <div class="row" style="margin-top:14px">
         <button class="btn secondary" type="button" id="eCancel">${esc(s.cancel)}</button>
@@ -1958,7 +2198,7 @@ function openEntryModal(opts){
       if(!$('#eAmount').value) $('#eAmount').value=past.originalAmount||past.amount; } };
   $('#eCancel').onclick=closeModal;
   const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus(); } };
-  let receiptData=opts.receipt||null;
+  let receiptData=opts.receipt||receiptCache.get(opts.receiptId)||null;
   const bindReceiptRemove=()=>{ const r=$('#receiptRemove'); if(r) r.onclick=()=>{ receiptData=null; $('#receiptPreview').innerHTML=''; $('#eReceipt').value=''; }; };
   bindReceiptRemove();
   const applyReceiptParsed=parsed=>{
@@ -1971,7 +2211,10 @@ function openEntryModal(opts){
     if(opts.kind==='daily' && parsed.categoryKey){
       const cat=activeCycle().fixed.find(f=>f.name.toLowerCase().includes(parsed.categoryKey))
         || activeCycle().fixed.find(f=>parsed.categoryKey==='mess'&&/mess|food/i.test(f.name))
-        || activeCycle().fixed.find(f=>parsed.categoryKey==='hostel'&&/hostel|rent/i.test(f.name));
+        || activeCycle().fixed.find(f=>parsed.categoryKey==='hostel'&&/hostel|rent/i.test(f.name))
+        || activeCycle().fixed.find(f=>parsed.categoryKey==='groceries'&&/grocer|tarkari|kirana/i.test(f.name))
+        || activeCycle().fixed.find(f=>parsed.categoryKey==='household'&&/household|ghar/i.test(f.name))
+        || activeCycle().fixed.find(f=>parsed.categoryKey==='health'&&/medical|health|pharmacy/i.test(f.name));
       if(cat){ $('#eCategory').value=cat.id; catName=cat.name; }
     }
     bindConversion('eAmount','eCurrency');
@@ -1995,7 +2238,7 @@ function openEntryModal(opts){
         receiptData=await compressReceipt(file);
         $('#receiptPreview').innerHTML=`<img class="receipt-full" src="${receiptData}" alt="Receipt photo"><button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`;
         bindReceiptRemove();
-        const text=await ocrReceiptImage(file);
+        const text=await ocrReceiptImage(file,receiptData);
         applyReceiptParsed(parseReceiptText(text,state.accounts));
       }
     }catch(err){ $('#receiptStatus').textContent='Receipt attached, but it could not be read — please fill amount/category manually.'; }
@@ -2016,7 +2259,9 @@ function openEntryModal(opts){
       if(!cat){ cat={id:uid(),name,amount,recurring:false}; cycle.fixed.push(cat); }
       entryCategoryId=cat.id;
     }
-    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receipt:receiptData};
+    const receiptId=receiptData?(receiptData===(opts.receipt||receiptCache.get(opts.receiptId))&&opts.receiptId?opts.receiptId:uid()):null;
+    if(receiptData&&receiptId) receiptVaultPut(receiptId,receiptData);
+    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receiptId,receipt:undefined};
     if(opts.editingId){
       (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t) Object.assign(t,data); else cycle.entries.push({id:uid(),...data});})();
     } else {
@@ -2026,11 +2271,12 @@ function openEntryModal(opts){
         if(p && p.id!=='other') p.amount=amount;
       }
     }
+    if(data.label&&(data.categoryId||data.member)){ state.cycles.forEach(c=>c.entries.forEach(x=>{ if(x.label&&x.label.toLowerCase()===data.label.toLowerCase()){ if(data.categoryId) x.categoryId=data.categoryId; if(data.member) x.member=data.member; } })); }
     saveState(); closeModal(); render();
     let msg=s.saved;
-    if(receiptData && receiptData!==opts.receipt){
-      const savedEntry=cycle.entries.find(x=>x.receipt===receiptData);
-      const where=saveReceiptToDevice(savedEntry);
+    if(receiptData && receiptData!==(opts.receipt||receiptCache.get(opts.receiptId))){
+      const savedEntry=cycle.entries.find(x=>x.receiptId===receiptId);
+      const where=saveReceiptToDevice(savedEntry,receiptData);
       if(where) msg='Saved · receipt in '+where;
     }
     toast(msg); }catch(err){ $('#eError').textContent='Save failed: '+(err&&err.message||err); } };
@@ -2090,6 +2336,7 @@ function openEditCycleModal(){
   openModal(`<h2>${esc(s.editCycle)}</h2>
     <form id="cycleForm">
       <label for="cAmount">${esc(s.amountReceived)}</label><input autocomplete="off" id="cAmount" type="number" inputmode="numeric" min="0" value="${cycle.initial||''}">
+      <label for="cInitialAccount">Money received in</label><select id="cInitialAccount"><option value="">No account</option>${accountOptions(cycle.initialAccountId||'')}</select>
       <label for="cStart">${esc(s.startDate)}</label><input autocomplete="off" id="cStart" type="date" required value="${cycle.start}">
       <label for="cEnd">${esc(s.endDate)}</label><input autocomplete="off" id="cEnd" type="date" required value="${cycle.end}">
       <p id="cError" class="muted" role="alert"></p>
@@ -2104,7 +2351,7 @@ function openEditCycleModal(){
     const initial=parseInt($('#cAmount').value,10)||0, start=$('#cStart').value, end=$('#cEnd').value;
     if(initial<0){ $('#cError').textContent=s.invalidAmount; return; }
     if(diffDays(end,start)<0){ $('#cError').textContent=s.invalidDates; return; }
-    Object.assign(cycle,{initial,expenseOnly:initial===0,start,end});
+    Object.assign(cycle,{initial,initialAccountId:initial>0?($('#cInitialAccount').value||null):null,expenseOnly:initial===0,start,end});
     saveState(); closeModal(); render(); toast(s.saved);
   };
 }
@@ -2120,8 +2367,8 @@ function toast(msg, actionLabel, actionFn){
 // ---------- Init ----------
 if(typeof document!=='undefined'){
   loadState();
-  window.__aajaDownloadBackup=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=372; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
+  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=390; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
@@ -2141,5 +2388,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
