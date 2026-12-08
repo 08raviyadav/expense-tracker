@@ -1014,7 +1014,7 @@ function renderHome(){
         <span class="big-label">${esc(heroLabel)}</span>
         <span class="big-number ${heroAmount<0?'negative':''}"><span class="rs">Rs</span> ${heroAmount<0?'−':''}${fmtRs(heroAmount)}</span>
       </button>
-      <div class="glass-hero-sub">${expenseOnly?'Expense-only mode · no income added':s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday))}</div>
+      <div class="glass-hero-sub">${expenseOnly?'Expense-only mode · no income added':s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday))+(c.poolLeft>0&&c.todayLimit>0&&c.spentToday>c.todayLimit?' · ⚠ over today\'s limit':'')}</div>
       <div class="glass-hero-stats">
         <button type="button" id="spentCycleTap"><small>Spent this cycle ›</small><strong>Rs ${fmtRs(spentCycle)}</strong></button>
         <button type="button" id="avgDayTap"><small>${expenseOnly?'Average / day ›':'Pool left'}</small><strong>Rs ${fmtRs(expenseOnly?Math.round(spentCycle/elapsedDays):Math.max(0,c.poolLeft))}</strong></button>
@@ -1188,7 +1188,7 @@ function renderMoney(){
         <span><b>Rs ${bal[a.id]<0?'−':''}${fmtRs(bal[a.id])}</b>
         <button type="button" data-edit-account="${a.id}" aria-label="${esc(s.edit)}" style="background:none;border:0;color:var(--muted)">✎</button></span></div>`).join('')}
       <div class="kv"><span><b>${esc(s.totalBalance)}</b></span><b>Rs ${total<0?'−':''}${fmtRs(total)}</b></div>
-      <div class="row" style="margin-top:12px"><button class="btn secondary" id="addAccountBtn" type="button">+ ${esc(s.addAccount)}</button>
+      <div class="row" style="margin-top:12px"><button class="btn secondary" id="addAccountBtn" type="button">+ ${esc(s.addAccount)}</button><button class="btn secondary" id="reconcileBtn" type="button">Count cash</button>
       <button class="btn" id="addTransferBtn" type="button">⇄ ${esc(s.transfer)}</button></div>
     </section>
     <section class="card" data-panel="money:accounts"><h2>${esc(s.transfer)}</h2>
@@ -1217,6 +1217,15 @@ function renderMoney(){
       <button class="btn secondary block" id="addUdharoBtn" type="button" style="margin-top:12px">+ ${esc(s.addUdharo)}</button>
     </section>`;
   $('#addAccountBtn').onclick=()=>openAccountModal(null);
+  const rb=$('#reconcileBtn'); if(rb) rb.onclick=()=>{ const bal=accountBalances(); const cash=state.accounts.find(a=>a.id==='cash')||state.accounts[0]; if(!cash)return;
+    openModal(`<h2>Count your cash</h2><p class="muted">App says ${esc(cash.name)} has Rs ${fmtRs(bal[cash.id]||0)}. Count actual money and enter it.</p>
+    <div class="amount-hero"><span class="amount-cur">Rs</span><input id="rcAmount" type="number" inputmode="numeric" placeholder="Actual cash"></div>
+    <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="rcCancel">Cancel</button><button class="btn" type="button" id="rcSave">Fix balance</button></div>`);
+    $('#rcCancel').onclick=closeModal;
+    $('#rcSave').onclick=()=>{ const actual=parseInt($('#rcAmount').value,10); if(isNaN(actual))return; const diff=actual-(bal[cash.id]||0);
+      if(diff!==0){ const cycle=activeCycle(); if(cycle) cycle.entries.push({id:uid(),kind:diff>0?'extra_in':'daily',label:diff>0?'Cash found (count fix)':'Unaccounted cash (count fix)',amount:Math.abs(diff),currency:'NPR',originalAmount:Math.abs(diff),date:todayIso(),categoryId:null,accountId:cash.id}); }
+      saveState(); closeModal(); render(); toast(diff===0?'Balance already correct':'Balance fixed by Rs '+fmtRs(Math.abs(diff))); };
+  };
   $('#addTransferBtn').onclick=()=>openTransferModal();
   $('#addUdharoBtn').onclick=()=>openUdharoModal();
   $('#addEventBtn').onclick=()=>openEventModal();
@@ -1702,7 +1711,7 @@ function openEntryModal(opts){
         <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>Rs</option><option value="INR" ${opts.currency==='INR'?'selected':''}>₹</option></select>
         <input id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
       </div>
-      <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
+      <input id="eLabel" type="text" list="merchantList" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off"><datalist id="merchantList">${[...new Set(state.cycles.flatMap(c=>c.entries).map(e=>e.label).filter(Boolean))].slice(-40).map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
       <div class="form-grid">
         ${opts.kind==='daily'?`<div><label for="eCategory">Category</label>
         <select id="eCategory"><option value="">Daily expense</option>
@@ -1730,6 +1739,10 @@ function openEntryModal(opts){
     </form>`);
   const upd=()=>{ $('#eDateBs').textContent='· '+fmtBs($('#eDate').value,state.settings.lang); };
   $('#eDate').onchange=upd; upd(); bindConversion('eAmount','eCurrency');
+  $('#eLabel').onchange=()=>{ const past=state.cycles.flatMap(c=>c.entries).filter(e=>e.label&&e.label.toLowerCase()===$('#eLabel').value.trim().toLowerCase()).pop();
+    if(past){ if(past.categoryId && [...$('#eCategory').options].some(o=>o.value===past.categoryId)) $('#eCategory').value=past.categoryId;
+      if(past.accountId) $('#eAccount').value=past.accountId;
+      if(!$('#eAmount').value) $('#eAmount').value=past.originalAmount||past.amount; } };
   $('#eCancel').onclick=closeModal;
   const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus(); } };
   let receiptData=opts.receipt||null;

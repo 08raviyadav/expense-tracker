@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.3.1",
-    "code": 331,
+    "version": "3.3.2",
+    "code": 332,
     "minNativeCode": 8,
-    "notes": "Gemini audit fixes",
+    "notes": "Merchant memory, count cash, over-limit warning",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "25861780a70bc896f0453fbea2baa688e2383512eab7b1569b58c505088ce0d5"
+        "sha256": "cc8862055daa07b88562a0f2d486a545a87523c6ff7aee6bb063893b14526987"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
     "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
   },
-  "signature": "PJKTp0Rg5RBLhELZP6R7aVBNZllzQ+N4c08tsfvOlkBJm6X8LUq2hoTvUAt1KkIXRl4cAHR2FKKliAIvjp5x5eiCFevhXYT8hCnufAfFrTBrHDcZt0KbQgNIMKGyRdsodmvCXlsejq2OxY14wT2gUUHZDsBrKuY9uEfJI52dcC7UcMJ/TyujvXlXhqLdFjQFmZ6f2+48jL0Mdn6EEZaoKXfHKHxRkFPk5p/TkbC2NcU/YODi0F2i8WRM2qJ3Qt/39HP4CXlBeGCTVuD0JzhnyaX58q+NWUmIiTYcxtkBgC+EAlkRuhh8THlzQpgxeI2RYO04celCFr2wTAYF/hFFLrnmTYt8Epiow75G1xPfsZTpk4mSBGttkB79vLHj+qq1hchV9zfGFf8+EmA4RQ2WVTb1VJmcxqQig0ubiRy9tfkMRCeFZTgc67dk570eSLBf9ZbYvZyS9a4A4sQDTGH42kDMD3los8A7uiGGFiN0Ggburc/W+Fe3VaT2VUTwNM+7"
+  "signature": "BR6jvyoexR87HrXvO07d/hQQsYOQibCKcaUkTnTQzl+7LePnxAcqW6cqpxMvNdC+vuuMXhYYW7Sw9HkHSUeQqn0upLq/YoN75GW6k8YF2aQMZ2ODZHwjDNiiXcjvdHlL9J0t8XZfYCG4Pcg4XpSWUDjPgy0eN0k3KD0Yb9YVZtIJFsC5CyVPFZJyB4jPPQCIhvu1br4Fy7VZCqluTJmi3DuzsCMwQmt4Q/wT4MjsJHhWSausQYY1of1AKU6Ui3NwftodpvouVaOzJhqstQGK2dhh2FPjQ7W3Xjcwt1Mw4cLHpsA/HABsv7Wk0q/UMyc030l9zg8tsc/lY1f5aa3AEGbMMRmh34lyTyy5u1gKunLZcpyP7QCnQ4u0/zYFwwEwa7zAqjoq+8PL1KYEHag7IbrdiJGsP/pV83sNapa089giiIJSOhIGf1rtGuOGLJ5As24YCQiNl9Bc5tsrIuFgl2K1W1i/gfsSaaLbtwZ1VLxQ2FoQyFTiZUuceAVGmNGd"
 }
