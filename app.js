@@ -231,7 +231,7 @@ function migrateState(p){
   if(p.version!==3) return null;
   p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[];
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
-  p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; });
+  p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; }); });
   return p;
 }
 let state = defaultState();
@@ -335,7 +335,7 @@ function searchTransactions(st, query){
   return out.sort((a,b)=>b.date.localeCompare(a.date));
 }
 function monthlyAnalytics(cycle){
-  const byCategory={}, byAccount={}; let income=0, spent=0;
+  const byCategory={}, byAccount={}; let income=cycle.initial||0, spent=0;
   (cycle.entries||[]).forEach(e=>{
     if(e.kind==='extra_in') income+=e.amount;
     if(e.kind==='daily'){ spent+=e.amount;
@@ -863,6 +863,7 @@ function renderOnboarding(prefill){
 }
 
 function startDemo(){
+  try{ localStorage.setItem('aaja-kati-pre-demo', JSON.stringify(state)); }catch(e){}
   state.cycles = state.cycles.filter(c=>!c.demo); state.transfers=[]; state.udharo=[]; state.events=[]; state.subscriptions=(state.subscriptions||[]).filter(x=>!x.demo);
   const today = todayIso(), s = t();
   // Spec worked example: 20,000 in, 11,000 fixed, 2,560 spent in first 7 days
@@ -889,6 +890,7 @@ function startDemo(){
   saveState(); render();
 }
 function deleteDemo(){
+  try{ const pre=localStorage.getItem('aaja-kati-pre-demo'); if(pre){ const m=migrateState(JSON.parse(pre)); if(m){ state=m; localStorage.removeItem('aaja-kati-pre-demo'); view='home'; saveState(); render(); return; } } }catch(e){}
   state.cycles = state.cycles.filter(c=>!c.demo);
   state.events = state.events.filter(ev=>ev.id!=='demo-marriage');
   state.subscriptions=(state.subscriptions||[]).filter(x=>!x.demo);
@@ -1012,7 +1014,7 @@ function renderHome(){
         <span class="big-label">${esc(heroLabel)}</span>
         <span class="big-number ${heroAmount<0?'negative':''}"><span class="rs">Rs</span> ${heroAmount<0?'−':''}${fmtRs(heroAmount)}</span>
       </button>
-      <div class="glass-hero-sub">${expenseOnly?'Expense-only mode · no income added':esc(s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday)))}</div>
+      <div class="glass-hero-sub">${expenseOnly?'Expense-only mode · no income added':s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday))}</div>
       <div class="glass-hero-stats">
         <button type="button" id="spentCycleTap"><small>Spent this cycle ›</small><strong>Rs ${fmtRs(spentCycle)}</strong></button>
         <button type="button" id="avgDayTap"><small>${expenseOnly?'Average / day ›':'Pool left'}</small><strong>Rs ${fmtRs(expenseOnly?Math.round(spentCycle/elapsedDays):Math.max(0,c.poolLeft))}</strong></button>
@@ -1058,17 +1060,17 @@ function entryRow(e){
 }
 function bindEntryButtons(){
   document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=()=>{
-    const e=activeCycle().entries.find(x=>x.id===b.dataset.receipt);
+    const e=state.cycles.flatMap(c=>c.entries).find(x=>x.id===b.dataset.receipt);
     if(e&&e.receipt) openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${String(e.receipt).startsWith('data:application/pdf')?`<object class="receipt-full" data="${e.receipt}" type="application/pdf" style="height:60vh"></object><p><a href="${e.receipt}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${e.receipt}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
     const sd=$('#receiptSaveDevice'); if(sd) sd.onclick=()=>{ const where=saveReceiptToDevice(e); toast(where?'Receipt saved in '+where:'Could not save receipt'); };
     const c=$('#receiptClose'); if(c) c.onclick=closeModal;
   });
   document.querySelectorAll('[data-edit-entry]').forEach(b=>b.onclick=()=>{
-    const e = activeCycle().entries.find(x=>x.id===b.dataset.editEntry);
+    const e = state.cycles.flatMap(c=>c.entries).find(x=>x.id===b.dataset.editEntry);
     if(e) openEntryModal({...e, editingId:e.id});
   });
   document.querySelectorAll('[data-del-entry]').forEach(b=>b.onclick=()=>{
-    const cycle = activeCycle();
+    const cycle = state.cycles.find(c=>c.entries.some(x=>x.id===b.dataset.delEntry)) || activeCycle();
     const idx = cycle.entries.findIndex(x=>x.id===b.dataset.delEntry);
     if(idx<0) return;
     const [removed] = cycle.entries.splice(idx,1);
@@ -1519,7 +1521,7 @@ function renderSettings(){
   }catch(e){ toast(s.importFail); } };
   $('#expCsv').onclick=()=>{
     const rows=[['date_bs','date_ad','kind','label','category','currency','original_amount','amount_npr']];
-    state.cycles.forEach(c=>c.entries.forEach(e=>{ const cat=c.fixed.find(f=>f.id===e.categoryId); rows.push([fmtBs(e.date,'en'),e.date,e.kind,'"'+String(e.label||'').replace(/"/g,'""')+'"','"'+String(cat?cat.name:'').replace(/"/g,'""')+'"',e.currency||'NPR',e.originalAmount??e.amount,e.amount]); }));
+    state.cycles.forEach(c=>c.entries.forEach(e=>{ const cat=c.fixed.find(f=>f.id===e.categoryId); rows.push([fmtBs(e.date,'en'),e.date,e.kind,'"'+String(e.label||'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"','"'+String(cat?cat.name:'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',e.currency||'NPR',e.originalAmount??e.amount,e.amount]); }));
     download('aaja-kati.csv', rows.map(r=>r.join(',')).join('\n'), 'text/csv');
   };
   $('#expEncrypted').onclick=async ()=>{
@@ -1550,7 +1552,7 @@ function renderSettings(){
   const dd=$('#delDemo'); if(dd) dd.onclick=deleteDemo;
   $('#delAll').onclick=()=>{ if(confirm(s.confirmDeleteAll)){ state=defaultState(); view='home'; saveState(); render(); } };
 }
-function b64encode(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function b64encode(buf){ const u=new Uint8Array(buf); let out=''; for(let i=0;i<u.length;i+=32768) out+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(out); }
 function b64decode(str){ return Uint8Array.from(atob(str),c=>c.charCodeAt(0)); }
 async function backupKey(passphrase, salt){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
@@ -1825,7 +1827,7 @@ function openFixedModal(fixed){
         <label for="fStart">Paid / start date</label><input id="fStart" type="date" value="${fixed&&fixed.prepaid?fixed.prepaid.start:todayIso()}">
         <label for="fAccount">${esc(s.account)}</label><select id="fAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions(fixed&&fixed.prepaid?fixed.prepaid.accountId:'cash')}</select>
       </div>
-      <label for="fAmount" id="fAmountLabel">${fixed&&fixed.prepaid?'Total paid':'Amount'}</label><input id="fAmount" type="number" inputmode="numeric" min="1" required value="${fixed?(fixed.prepaid?fixed.prepaid.total:(fixed.currency==='INR'?fixed.originalAmount:fixed.amount)):''}">
+      <label for="fAmount" id="fAmountLabel">${fixed&&fixed.prepaid?'Total paid':'Amount'}</label><input id="fAmount" type="number" inputmode="numeric" min="1" required value="${fixed?(fixed.prepaid?(fixed.currency==='INR'&&fixed.originalAmount?fixed.originalAmount:fixed.prepaid.total):(fixed.currency==='INR'?fixed.originalAmount:fixed.amount)):''}">
       <p class="muted" id="fMonthlyHint"></p>
       <div class="row" style="margin-top:16px">
         <button class="btn secondary" type="button" id="fCancel">${esc(s.cancel)}</button>
