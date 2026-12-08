@@ -154,8 +154,8 @@ test('Charts: 12-month BS series includes spending and event advances', ()=>{
     events:[{items:[{payments:[{amount:12000,date:'2026-12-06'}]}]}]};
   const series=monthlySeries(st,'2026-12-06');
   assert.strictEqual(series.length,12);
-  assert.strictEqual(series[11].label,'Mangsir'); assert.strictEqual(series[11].total,12300);
-  assert.strictEqual(series[10].label,'Kartik'); assert.strictEqual(series[10].total,1000);
+  assert.strictEqual(series[0].label,'Baisakh'); assert.strictEqual(series[7].label,'Mangsir'); assert.strictEqual(series[7].total,12300);
+  assert.strictEqual(series[6].label,'Kartik'); assert.strictEqual(series[6].total,1000);
   assert.deepStrictEqual(dailySeries(st.cycles[0]).map(d=>d.total),[1000,300]);
 });
 
@@ -229,7 +229,7 @@ test('History monthly series: prepaid category does not crash and counts once', 
     {entries:[],fixed:[{name:'Gym',amount:834,prepaid}]}
   ],events:[]};
   const series=monthlySeries(st,'2026-12-06');
-  assert.strictEqual(series[11].total,2800);
+  assert.strictEqual(series[7].total,2800);
 });
 
 const {parseChatExpenses} = require('../app.js');
