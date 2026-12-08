@@ -936,10 +936,16 @@ function openSpendList(title, entries){
   openModal(`<h2>${esc(title)}</h2><p class="muted">${list.length} item(s) · Total Rs ${fmtRs(total)}</p>
   ${groups.length?groups.map((g,i)=>{const cat=g.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===g.categoryId):null;
     return `<div class="kv"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b>${g.items.length>1?`<br><button type="button" class="btn small secondary" data-spend-group="${i}">Dates ›</button>`:''}</span></div>
-    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><b>Rs ${fmtRs(e.amount)}</b></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
+    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b> <button type="button" data-del-spend="${e.id}" aria-label="Delete">✕</button></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
   document.querySelectorAll('[data-spend-group]').forEach(b=>b.onclick=()=>{
     const d=$('#spendGroup'+b.dataset.spendGroup); d.hidden=!d.hidden; b.textContent=d.hidden?'Dates ›':'Hide dates';
+  });
+  document.querySelectorAll('[data-del-spend]').forEach(b=>b.onclick=()=>{
+    const cycle=activeCycle(); const i=cycle.entries.findIndex(e=>e.id===b.dataset.delSpend); if(i<0)return;
+    const [r]=cycle.entries.splice(i,1); saveState(); render();
+    openSpendList(title,cycle.entries.filter(e=>list.some(x=>x.id===e.id)));
+    toast('Deleted','Undo',()=>{cycle.entries.splice(i,0,r);saveState();render();});
   });
   $('#spendListClose').onclick=closeModal;
 }
@@ -1184,7 +1190,7 @@ function renderMoney(){
         :`<div class="empty">—</div>`}
     </section>
     <section class="card" data-panel="money:bills"><h2>Subscriptions & bills due</h2>
-      ${state.subscriptions.length?`<p class="muted">About Rs ${fmtRs(state.subscriptions.reduce((a,x)=>a+subscriptionStatus(x).monthly,0))} / month</p>`+state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);const acc=state.accounts.find(a=>a.id===sub.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(sub.name)}</strong><span class="${st.overdue?'neg':''}">Rs ${fmtRs(sub.amount)}</span></div><div class="cat-sub"><span>${st.overdue?`Overdue by ${Math.abs(st.days)} day(s)`:st.days===0?'Due today':`Due in ${st.days} day(s)`} · ${esc(fmtBs(sub.nextDue,state.settings.lang))}${sub.everyMonths>1?` · every ${sub.everyMonths} months`:''}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" class="btn small" data-pay-sub="${sub.id}">Mark paid</button><button type="button" data-edit-sub="${sub.id}" aria-label="${esc(s.edit)}">✎</button><button type="button" data-del-sub="${sub.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join(''):`<div class="empty">No subscriptions yet — add internet, gym, recharge, Netflix…</div>`}
+      ${state.subscriptions.length?`<p class="muted">About Rs ${fmtRs(state.subscriptions.reduce((a,x)=>a+subscriptionStatus(x).monthly,0))} / month</p>`+state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);const acc=state.accounts.find(a=>a.id===sub.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(sub.name)}</strong><span class="${st.overdue?'neg':''}">Rs ${fmtRs(sub.amount)}</span></div><div class="cat-sub"><span>${st.overdue?`Overdue by ${Math.abs(st.days)} day(s)`:st.days===0?'Due today':`Due in ${st.days} day(s)`} · ${esc(fmtBs(sub.nextDue,state.settings.lang))}${sub.everyMonths>1?` · every ${sub.everyMonths} months`:''}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" class="btn small" data-pay-sub="${sub.id}" ${sub.lastPaid===todayIso()?'disabled':''}>${sub.lastPaid===todayIso()?'Paid today':'Mark paid'}</button><button type="button" data-edit-sub="${sub.id}" aria-label="${esc(s.edit)}">✎</button><button type="button" data-del-sub="${sub.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join(''):`<div class="empty">No subscriptions yet — add internet, gym, recharge, Netflix…</div>`}
       <button class="btn secondary block" id="addSubBtn" type="button" style="margin-top:12px">+ Add subscription / bill</button>
     </section>
     <section class="card" data-panel="money:events"><h2>${esc(s.events)}</h2>${eventRows(true)}
@@ -1209,8 +1215,24 @@ function renderMoney(){
   document.querySelectorAll('[data-del-sub]').forEach(b=>b.onclick=()=>{const i=state.subscriptions.findIndex(x=>x.id===b.dataset.delSub); if(i<0)return; const [r]=state.subscriptions.splice(i,1); saveState(); render(); toast(s.deleted,s.undo,()=>{state.subscriptions.splice(i,0,r);saveState();render();});});
   document.querySelectorAll('[data-pay-sub]').forEach(b=>b.onclick=()=>{
     const sub=state.subscriptions.find(x=>x.id===b.dataset.paySub); const cycle=activeCycle(); if(!sub||!cycle)return;
-    cycle.entries.push({id:uid(),kind:'daily',label:sub.name,amount:sub.amount,currency:'NPR',originalAmount:sub.amount,date:todayIso(),categoryId:sub.categoryId||null,accountId:sub.accountId||null});
-    Object.assign(sub,advanceSubscription(sub)); saveState(); render(); toast(s.saved);
+    if(sub.lastPaid===todayIso()){ toast('Already marked paid today'); return; }
+    const doPay=()=>{
+      const prev={...sub};
+      const entry={id:uid(),kind:'daily',label:sub.name,amount:sub.amount,currency:'NPR',originalAmount:sub.amount,date:todayIso(),categoryId:sub.categoryId||null,accountId:sub.accountId||null};
+      cycle.entries.push(entry);
+      Object.assign(sub,advanceSubscription(sub)); saveState(); render();
+      toast('Marked paid',s.undo,()=>{
+        const i=cycle.entries.findIndex(e=>e.id===entry.id); if(i>=0)cycle.entries.splice(i,1);
+        Object.assign(sub,prev); saveState(); render();
+      });
+    };
+    const st=subscriptionStatus(sub);
+    if(st.days>7){
+      openModal(`<h2>Mark paid early?</h2><p class="muted">${esc(sub.name)} Rs ${fmtRs(sub.amount)} is due in ${st.days} day(s). Marking paid adds Rs ${fmtRs(sub.amount)} expense today.</p>
+      <div class="row"><button class="btn secondary" type="button" id="payCancel">Cancel</button><button class="btn" type="button" id="payConfirm">Mark paid</button></div>`);
+      $('#payCancel').onclick=closeModal;
+      $('#payConfirm').onclick=()=>{closeModal();doPay();};
+    } else doPay();
   });
   bindEventButtons();
   document.querySelectorAll('[data-edit-account]').forEach(b=>b.onclick=()=>{
