@@ -899,13 +899,28 @@ function bindCategoryButtons(cycle){
     toast(t().deleted,t().undo,()=>{ cycle.fixed.splice(idx,0,removed); saveState(); render(); });
   });
 }
+function groupSpendEntries(entries){
+  const groups=new Map();
+  entries.filter(e=>e.kind==='daily').forEach(e=>{
+    const key=String(e.label||'—').trim().toLowerCase();
+    if(!groups.has(key)) groups.set(key,{label:e.label||'—',categoryId:e.categoryId||null,member:e.member||null,items:[],total:0,latest:e.date});
+    const g=groups.get(key); g.items.push(e); g.total+=e.amount; if(e.date>g.latest)g.latest=e.date;
+  });
+  groups.forEach(g=>g.items.sort((a,b)=>b.date.localeCompare(a.date)));
+  return [...groups.values()].sort((a,b)=>b.latest.localeCompare(a.latest)||b.total-a.total);
+}
 function openSpendList(title, entries){
-  const list=entries.filter(e=>e.kind==='daily').slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const list=entries.filter(e=>e.kind==='daily');
+  const groups=groupSpendEntries(list);
   const total=list.reduce((a,e)=>a+e.amount,0);
   openModal(`<h2>${esc(title)}</h2><p class="muted">${list.length} item(s) · Total Rs ${fmtRs(total)}</p>
-  ${list.length?list.map(e=>{const cat=e.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===e.categoryId):null;
-    return `<div class="kv"><span>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}<br><small class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</small></span><b>Rs ${fmtRs(e.amount)}</b></div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
+  ${groups.length?groups.map((g,i)=>{const cat=g.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===g.categoryId):null;
+    return `<div class="kv"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b>${g.items.length>1?`<br><button type="button" class="btn small secondary" data-spend-group="${i}">Dates ›</button>`:''}</span></div>
+    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><b>Rs ${fmtRs(e.amount)}</b></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
+  document.querySelectorAll('[data-spend-group]').forEach(b=>b.onclick=()=>{
+    const d=$('#spendGroup'+b.dataset.spendGroup); d.hidden=!d.hidden; b.textContent=d.hidden?'Dates ›':'Hide dates';
+  });
   $('#spendListClose').onclick=closeModal;
 }
 function renderHome(){
@@ -1802,5 +1817,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
