@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.4.1",
-    "code": 341,
+    "version": "3.4.2",
+    "code": 342,
     "minNativeCode": 8,
-    "notes": "Basket checkout, budget impact, bug fixes",
+    "notes": "Shopping checklist plus bill total",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "014ed74a06f234d550a38644eae24a313f4c510a7f1e648f0a15f9371ac5f5d3"
+        "sha256": "9529a69c304bd6dea7d9d205cec2150126c50bacf27198f868184d8dc22699a2"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
     "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
   },
-  "signature": "KRANT3JyuP6Q3WK/KBUr+UutDM5ihTyXi/bxsACl5tOf9Bw8oo8taqlrEV0Pr5+ej5rIXxI9xn0lXXzcFnFckAIWbhpSNO6srAj0vlhQmD7oadieV0cbTHo+mIWZrNcwKQYlmXaIVy6JmAtDUYsXwgSiEpwLRIHM5jOSRpIXai/bB05+U2XyWVnS3XfVxe/YBD2YgzlKwB8P7Ff7120w90Y9+p6MOViCqcfizgzAYpcNDp5E3a/U4nbS9HAA6RTqYdL6RiWibce9ej2aj8a0C+ZJfKamEqtyHZgKfj4ZOzkQIfRZtQcVs1EOeRnB4woiltWFZmKm4w2a0fFdqYLEdDlgZ/BT4QT6ph4gxNpVCA0cGB29MXP6bu8u4W+G/kGU6xCJ7KdBLpF9jk2RHDBKV8lM9yYByQQwaA9Vf0mtyq0e9avXxVQOdJG71O54PudN6wCUYbWm1++FicbgyQQNDokJ55IAybnEvE9fjQcILu2cUruRK7o7fu++cIe7aaKi"
+  "signature": "RTN6Y5sxE3rZ3GaiLGVm2ZAoRlN4i6lBleGDUNC0fbsugJ/0QAC0cilIhPVj9Y4AaGYaxLLRWBaJ660nmcrE3z9Md4oL6cHtxswjjUrcIEcmvyNmvrE+u/81NGWikEUV4pMBrKx26Stzzx9KdXf4Aj2Dv+4ZRh9AySHnmwSlieSHF+Wj+j0TtRTetaFZVN7pI8KycJAjWNTAWrnQznvw40/tEGiGWNiahCIWorH+pyKDX/bxlNjK/lB2N1vst24g+TxVUL25J59cJAg6hp6rUfCJYMBWkY5cF6UR5j1XRAgZciJvFWOm9xKD5zV2ABM8Y1OVFpXx0My2iAQemZEadLCVe8B4YuAPaeNGAITGiYbMDzEC2/I8J2ENYnc9/jxXPKQbKoiVDm7ld9r+tKizEtU0m8WUl30G3EK444IapsDSm6ff4JBkA3OZEGPZJ5ab6WGYIs/EzVWEVB/gSGFTFsXFaDze37K/1x6CplLXsozc+3R7MWLDu+9suBiDz164"
 }

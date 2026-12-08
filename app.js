@@ -1187,22 +1187,20 @@ function priceHike(cat){ if(!cat||!cat.history||cat.history.length<2) return '';
 function shoppingPanel(){
   state.shopping=state.shopping||{items:[]}; state.itemCatalog=state.itemCatalog||[];
   const items=state.shopping.items, open=items.filter(i=>!i.bought), bought=items.filter(i=>i.bought);
-  const est=open.reduce((a,i)=>a+(i.estPrice||0),0), spent=bought.reduce((a,i)=>a+(i.actualPrice||0),0);
-  const chips=[...state.itemCatalog].sort((a,b)=>(b.buyCount||0)-(a.buyCount||0)).map(c=>[c.name,c.lastQty||1,c.unit||'pcs'])
-    .concat(STARTER_GROCERIES).filter((v,i,a)=>a.findIndex(x=>x[0].toLowerCase()===v[0].toLowerCase())===i).slice(0,10);
-  const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="width:34px;height:34px;border-radius:50%;border:2px solid var(--accent);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700">${i.bought?'✓':''}</button>
+  const est=open.reduce((a,i)=>a+(i.estPrice||0),0);
+  const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="width:38px;height:38px;border-radius:50%;border:2px solid var(--accent);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
     <div><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
-    <div class="muted">${i.qty} ${esc(i.unit)}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
-    <div class="amt">${i.bought?'Rs '+fmtRs(i.actualPrice||0):(i.estPrice?'~Rs '+fmtRs(i.estPrice):'')}</div>
+    <div class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     <button type="button" data-shop-del="${i.id}" aria-label="Delete">✕</button></div>`; };
-  return `<section class="card" data-panel="money:list"><h2>Shopping list</h2>
-    <p class="muted">${open.length?`Estimated <b>Rs ${fmtRs(est)}</b> · ${open.length} item(s) left`:'Add dal, chini, masala… tick when bought, expense logs itself.'}${bought.length?` · Bought Rs ${fmtRs(spent)}`:''}${(()=>{const cyc=activeCycle(); if(!cyc||!est) return ''; const g=categoryStats(cyc).find(c=>/grocer|tarkari|kirana|household/i.test(c.name)); const comp=compute(cyc,todayIso()); return g&&g.budget?` · ${esc(g.name)} left Rs ${fmtRs(g.remaining)}${est>g.remaining?' ⚠ over budget':''}`:(comp.todayLimit&&est>comp.todayLimit?' · ⚠ more than today\'s limit':'');})()}</p>
-    <form id="shopAddForm" class="row"><input id="shopAdd" type="text" placeholder="Masoor Dal 2kg · Masala 2 pkt 120" autocomplete="off" style="flex:3"><button class="btn" type="submit" style="flex:1">Add</button></form>
-    <div class="chips" style="margin:10px 0">${chips.map(c=>`<button type="button" class="chip" data-shop-chip="${esc(c[0])}|${c[1]}|${esc(c[2])}">${esc(c[0])}</button>`).join('')}</div>
-    ${open.map(row).join('')||'<div class="empty">List is empty</div>'}
-    ${bought.length?`<h3 style="margin:16px 0 4px">Bought · Rs ${fmtRs(spent)}</h3>${bought.map(row).join('')}
-    <div class="row" style="margin-top:12px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
-    ${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Basket checkout · ${open.length} items · ~Rs ${fmtRs(est)}</button>`: '' }<button class="btn secondary block" type="button" id="shopCopy" style="margin-top:12px">Copy list for WhatsApp</button>
+  return `<section class="card" data-panel="money:list">
+    <div style="background:linear-gradient(135deg,#ea580c,#f97316);border-radius:22px;padding:18px;color:#fff;margin-bottom:14px">
+      <div style="opacity:.85">Kirana bill · ${open.length} items left</div>
+      <div style="font-size:36px;font-weight:800">~Rs ${fmtRs(est)}</div>
+      <div style="opacity:.85">Tick items as you buy · log one bill at end</div></div>
+    ${items.map(row).join('')||'<div class="empty">List is empty — add dal, chini, masala below</div>'}
+    <form id="shopAddForm" class="row" style="margin-top:12px"><input id="shopAdd" type="text" placeholder="+ Dal 2kg · Masala 2 pkt 120" autocomplete="off" style="flex:3"><button class="btn" type="submit" style="flex:1">Add</button></form>
+    ${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
+    ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
   </section>`;
 }
 function addShoppingItem(name,qty,unit,estPrice){
