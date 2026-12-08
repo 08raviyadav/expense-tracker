@@ -1190,7 +1190,7 @@ function renderMoney(){
         :`<div class="empty">—</div>`}
     </section>
     <section class="card" data-panel="money:bills"><h2>Subscriptions & bills due</h2>
-      ${state.subscriptions.length?`<p class="muted">About Rs ${fmtRs(state.subscriptions.reduce((a,x)=>a+subscriptionStatus(x).monthly,0))} / month</p>`+state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);const acc=state.accounts.find(a=>a.id===sub.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(sub.name)}</strong><span class="${st.overdue?'neg':''}">Rs ${fmtRs(sub.amount)}</span></div><div class="cat-sub"><span>${st.overdue?`Overdue by ${Math.abs(st.days)} day(s)`:st.days===0?'Due today':`Due in ${st.days} day(s)`} · ${esc(fmtBs(sub.nextDue,state.settings.lang))}${sub.everyMonths>1?` · every ${sub.everyMonths} months`:''}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" class="btn small" data-pay-sub="${sub.id}" ${sub.lastPaid===todayIso()?'disabled':''}>${sub.lastPaid===todayIso()?'Paid today':'Mark paid'}</button><button type="button" data-edit-sub="${sub.id}" aria-label="${esc(s.edit)}">✎</button><button type="button" data-del-sub="${sub.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join(''):`<div class="empty">No subscriptions yet — add internet, gym, recharge, Netflix…</div>`}
+      ${state.subscriptions.length?`<p class="muted">About Rs ${fmtRs(state.subscriptions.reduce((a,x)=>a+subscriptionStatus(x).monthly,0))} / month</p>`+state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);const acc=state.accounts.find(a=>a.id===sub.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(sub.name)}</strong><span class="${st.overdue?'neg':''}">Rs ${fmtRs(sub.amount)}</span></div><div class="cat-sub"><span>${st.overdue?`Overdue by ${Math.abs(st.days)} day(s)`:st.days===0?'Due today':`Due in ${st.days} day(s)`} · ${esc(fmtBs(sub.nextDue,state.settings.lang))}${sub.everyMonths>1?` · every ${sub.everyMonths} months`:''}${acc?` · ${esc(acc.name)}`:''}${sub.lastPaid?` · Paid ${esc(fmtBs(sub.lastPaid,state.settings.lang))}`:''}</span><span class="cat-actions"><button type="button" class="btn small" data-pay-sub="${sub.id}" ${sub.lastPaid===todayIso()?'disabled':''}>${sub.lastPaid===todayIso()?'Paid today':'Mark paid'}</button><button type="button" data-edit-sub="${sub.id}" aria-label="${esc(s.edit)}">✎</button><button type="button" data-del-sub="${sub.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join(''):`<div class="empty">No subscriptions yet — add internet, gym, recharge, Netflix…</div>`}
       <button class="btn secondary block" id="addSubBtn" type="button" style="margin-top:12px">+ Add subscription / bill</button>
     </section>
     <section class="card" data-panel="money:events"><h2>${esc(s.events)}</h2>${eventRows(true)}
@@ -1645,6 +1645,8 @@ function openSubscriptionModal(sub){
     <label for="subName">${esc(s.name)}</label><input id="subName" required value="${esc(sub?sub.name:'')}" placeholder="e.g. Internet, Gym, Netflix">
     <label for="subAmount">${esc(s.amount)} (Rs)</label><input id="subAmount" type="number" inputmode="numeric" min="1" required value="${sub?sub.amount:''}">
     <label for="subEvery">Repeats</label><select id="subEvery">${[1,2,3,6,12].map(m=>`<option value="${m}" ${sub&&sub.everyMonths===m?'selected':''}>${m===1?'Every month':'Every '+m+' months'}</option>`).join('')}</select>
+    <label for="subLastPaid">Already paid on (optional)</label><input id="subLastPaid" type="date" value="${sub&&sub.lastPaid?sub.lastPaid:''}">
+    <p class="muted">Reminder only — no expense is added. Next due date is counted from this date.</p>
     <label for="subDue">Next due date <span class="muted" id="subDueBs"></span></label><input id="subDue" type="date" required value="${sub?sub.nextDue:todayIso()}">
     <label for="subAccount">${esc(s.account)}</label><select id="subAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions(sub?sub.accountId:'cash')}</select>
     <label for="subCategory">${esc(s.category)}</label><select id="subCategory"><option value="">${esc(s.dailyExpense)}</option>${cycle.fixed.map(f=>`<option value="${f.id}" ${sub&&sub.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
@@ -1654,7 +1656,9 @@ function openSubscriptionModal(sub){
   $('#subForm').onsubmit=e=>{e.preventDefault();
     const data={name:$('#subName').value.trim(),amount:parseInt($('#subAmount').value,10)||0,
       everyMonths:parseInt($('#subEvery').value,10)||1,nextDue:$('#subDue').value||todayIso(),
-      accountId:$('#subAccount').value||null,categoryId:$('#subCategory').value||null};
+      accountId:$('#subAccount').value||null,categoryId:$('#subCategory').value||null,
+      lastPaid:$('#subLastPaid').value||null};
+    if(data.lastPaid) data.nextDue=addBsMonths(data.lastPaid,data.everyMonths);
     if(!data.name||data.amount<=0)return;
     if(sub) Object.assign(sub,data); else state.subscriptions.push({id:uid(),...data});
     saveState(); closeModal(); render(); toast(s.saved);};

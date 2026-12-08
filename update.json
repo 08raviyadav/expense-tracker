@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.1.5",
-    "code": 315,
+    "version": "3.1.6",
+    "code": 316,
     "minNativeCode": 8,
-    "notes": "Clean compact Events section layout",
+    "notes": "Already paid reminder only for bills no expense added",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "4aa9f77864ec0a9d6dba4823ecc19eef51235fc7433085fe55533342cd3a71cb"
+        "sha256": "bc7384e1e4f6a306a68a584d5a4d57448f2d3a0683e692136cfdbb5105c4fd30"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "SF4xbxsqhQpXdoXSdrsp4JoT3oi+fnHcoH1nmL9lH+fmB9qb/p2Oxeix53GN+7uXMcGjDtQUl6Rg6fEAtyHg8Pmyg6M6EX2Niq+HNYcrx6UvQ9V21BImHgvdpr+0vrY5OXb7pctXAPglHG0TtHcZ9U0LA1OaMcNv+cBmfA3F6H4h5OxbMVbiJ/ilnuaT6Yo0HiTmPV/+pDO6FlrcHirEYzwDviQSlvmcWFVocBNrHULmqXZedzkM2JlUFoJMY4web7cpa3+PtjSshsNa4XZjGB8YRwapKXdU/5reav0158tLmPLElrnEdaY7FvaGlKc/5rRTv7+GxFd2Vi6Z4e9ogn3WUlOKE/fIzYu6IFqbgMXBEDpamkMPdYT+Me6X6CSfA4P+2RCijrjeY6CL6DL8bk2kcp33qKj2+khZ9owDMJXVdU8yen0SQUF5oxh38KD0dXoaDfEPNkBtrUJ4aIJu54md4iHITgG0bAy1NbDrpVHkXeG1Ff1UnsgflLdLZS/V"
+  "signature": "nOo0YXmnq7sysXleUT8yvZXCStzLXsT+Q+0hjQ6GHMTbNalL5a+VeILRmJ4aPK7UIkuuP+Kmrz7vhMv/2s4pPCxkoXuaNss/oyN+652ejPQr7XggsFvdVTne+FEcen5mM50+jNNB3lEvkE2Np14096Oj7HBBkooQ/Du91HsTyoGG5oWIqVmJEytuFLm/U00E8tlxL0nIe6htoCHrf2IWaq/TgRdJGcxr5ccViGckzgFU74RUqQRL1mOW7RwESTx77L/Jq+GhOHMQotH54gedtsas0mukSW1jzyzC3COoqn2bjIYpvF+1oGEvCSvWL6j594HMk3FbPqtWC4UjDUjVJA6RB9Zgr9IPxopYv2FgvNHRTrqG2MVWiyzz3A/WBGavBAq5GV3sqRersWilrlcr5m5kfjc8ghCJ2LcjrinTiYeEn7nfGOKjVG6TE3hA5eumKoalv93HmkNsgc+ru02dtDSQi47MLe9rlrExj2yDqbtRawonKSekbbCaFRpUopFU"
 }
