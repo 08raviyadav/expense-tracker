@@ -281,11 +281,11 @@ function activeCycle(){ return state.cycles.find(c=>c.id===state.activeCycleId) 
 function accountBalances(st){
   st=st||state;
   const bal={}; (st.accounts||[]).forEach(a=>bal[a.id]=a.openingBalance||0);
-  (st.cycles||[]).forEach(c=>(c.entries||[]).forEach(e=>{
+  (st.cycles||[]).forEach(c=>{ if(c.initialAccountId&&bal[c.initialAccountId]!==undefined) bal[c.initialAccountId]+=c.initial||0; (c.entries||[]).forEach(e=>{
     if(!e.accountId || bal[e.accountId]===undefined) return;
     if(e.kind==='extra_in') bal[e.accountId]+=e.amount;
     else if(e.kind==='daily') bal[e.accountId]-=e.amount;
-  }));
+  }); });
   (st.transfers||[]).forEach(tr=>{
     if(bal[tr.fromAccountId]!==undefined) bal[tr.fromAccountId]-=tr.amount+(tr.fee||0);
     if(bal[tr.toAccountId]!==undefined) bal[tr.toAccountId]+=tr.amount;
@@ -996,9 +996,10 @@ function openQuickSheet(){
   });
   $('#extraBtn').onclick=()=>openEntryModal({kind:'extra_in',label:'',amount:''});
 }
-function checkPendingTxns(){ try{ if(!window.AndroidBridge||!AndroidBridge.getPendingTxns) return; const raw=AndroidBridge.getPendingTxns(); if(!raw) return;
-  const first=raw.split('\n---\n')[0]; const parsed=parsePaymentMessage(first,state.accounts);
-  if(parsed&&parsed.amount) openEntryModal(parsed); }catch(e){} }
+function checkPendingTxns(){ try{ if(window.AndroidBridge&&AndroidBridge.getPendingTxns){ const raw=AndroidBridge.getPendingTxns(); if(raw){ state.pendingTxns=(state.pendingTxns||[]).concat(raw.split('\n---\n')); saveState(); } }
+  if(state.pendingTxns&&state.pendingTxns.length&&!document.querySelector('#pendingPill')){ const b=document.createElement('button'); b.id='pendingPill'; b.className='btn block'; b.textContent='🔔 '+state.pendingTxns.length+' transaction alert(s) — review'; b.style.margin='10px 0';
+    b.onclick=()=>{ const first=state.pendingTxns.shift(); saveState(); const parsed=parsePaymentMessage(first,state.accounts); if(parsed&&parsed.amount) openEntryModal(parsed); else render(); };
+    const app=$('#app'); if(app) app.prepend(b); } }catch(e){} }
 function renderHome(){ setTimeout(checkPendingTxns,600);
   const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
   const lang=state.settings.lang;
@@ -1063,7 +1064,7 @@ function entryRow(e){
     <div class="amt ${e.kind==='extra_in'?'in':''}">${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}</div>
 </div>`;
 }
-function longPress(el,fn){ let timer; el.addEventListener('pointerdown',()=>{timer=setTimeout(fn,550);}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(timer))); }
+function longPress(el,fn){ let timer,sx=0,sy=0; el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;timer=setTimeout(fn,550);}); el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)clearTimeout(timer);}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(timer))); }
 function bindEntryButtons(){
   document.querySelectorAll('[data-entry-row]').forEach(el=>longPress(el,()=>{
     const e=state.cycles.flatMap(c=>c.entries).find(x=>x.id===el.dataset.entryRow); if(!e)return;
