@@ -95,3 +95,37 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 button.pie-leg{width:100%;background:none;border:0;color:inherit;text-align:left;padding:8px;border-radius:12px}
 button.pie-leg.selected{background:var(--surface2)}
 .pie-items{margin-top:8px;border-top:1px solid var(--border);padding-top:6px}
+
+/* Minimal liquid glass */
+body{background:
+ radial-gradient(420px 320px at 8% 0%,rgba(234,88,12,.28),transparent 65%),
+ radial-gradient(380px 300px at 100% 22%,rgba(251,146,60,.22),transparent 65%),
+ radial-gradient(360px 320px at 0% 88%,rgba(219,39,119,.10),transparent 65%),
+ var(--bg);background-attachment:fixed}
+.topbar{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.55)}
+.card,.stat{background:color-mix(in srgb,var(--surface) 62%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 32px rgba(120,60,10,.12),inset 0 1px 0 rgba(255,255,255,.75)}
+[data-theme=dark] .card,[data-theme=dark] .stat{border-color:rgba(255,255,255,.16)}
+.bottom-nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:28px;padding:7px;background:color-mix(in srgb,var(--surface) 58%,transparent);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.65);box-shadow:0 16px 40px rgba(60,30,5,.20),inset 0 1px 0 rgba(255,255,255,.8)}
+.bottom-nav button{border-radius:21px;transition:transform .15s}
+.bottom-nav button:active{transform:scale(.94)}
+.modal{background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.65)}
+.glass-hero{margin-top:6px;padding:20px;border-radius:30px;color:#fff;background:linear-gradient(145deg,rgba(251,146,60,.92),rgba(234,88,12,.88));backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 20px 44px rgba(194,65,12,.30),inset 0 1px 0 rgba(255,255,255,.65)}
+.glass-hero .date-line{color:rgba(255,255,255,.85)}
+.glass-hero .big-label{color:rgba(255,255,255,.85);margin-top:12px}
+.glass-hero .big-number{color:#fff;font-size:clamp(52px,15vw,72px)}
+.glass-hero-sub{color:rgba(255,255,255,.9)}
+.glass-hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.glass-hero-stats button{text-align:left;color:#fff;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.45);border-radius:18px;padding:11px 13px;backdrop-filter:blur(12px);transition:transform .15s}
+.glass-hero-stats button:active{transform:scale(.96)}
+.glass-hero-stats small{display:block;color:rgba(255,255,255,.82);font-weight:650}
+.glass-hero-stats strong{font-size:18px}
+.glass-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.glass-action{display:grid;justify-items:center;gap:7px;padding:14px 4px;border-radius:22px;color:var(--text);font-weight:750;background:color-mix(in srgb,var(--surface) 60%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:0 10px 26px rgba(120,60,10,.12),inset 0 1px 0 rgba(255,255,255,.75);transition:transform .15s}
+.glass-action:active{transform:scale(.93)}
+.glass-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--surface2);color:var(--orange)}
+.glass-icon svg{width:26px;height:26px}
+.glass-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.glass-tile{text-align:left;padding:14px;border-radius:20px;color:var(--text);background:color-mix(in srgb,var(--surface) 60%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:0 10px 26px rgba(120,60,10,.10),inset 0 1px 0 rgba(255,255,255,.75);transition:transform .15s}
+.glass-tile:active{transform:scale(.96)}
+.glass-tile small{display:block;color:var(--muted);font-weight:700}
+.glass-tile strong{font-size:16px}

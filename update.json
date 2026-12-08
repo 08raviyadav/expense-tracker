@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.0.5",
-    "code": 305,
+    "version": "3.1.0",
+    "code": 310,
     "minNativeCode": 8,
-    "notes": "Clean dashboard History, tap pie slice for category items",
+    "notes": "Minimal liquid glass Home, fits one screen",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "193659d6e2d10e7478c3ebed616fe1a2451a752f38e242c94b716a26bd4f8a07"
+        "sha256": "3067ace52a49408b998cd17f22c83275b1eccb25a0f1a7ac066ba851c39c8071"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "7b3ff69d355b6c835038ef2e3f977b955f471af583c69f820ab9b19b84bcd3cd"
+        "sha256": "b5348ae16909c2a9755ea397e07c58e7551cb14a40db6e9facf2db16da41d677"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "Wgn/6n2XDOWzZ3C302fjmpn18OVWHSSMGAAN3XFdkimIk2aqsy9Mgf1Vmb72MqJCI3jXAzoG5Yz/gTqwwfQUvPGK3G8jystjxwNZmeDbcpcKQFC1bmhlcyxl4aeduzZV2ZSXf9YS4CST0pXSDYMHrwgD6/uBWCZ+sYMUqZN96X+aX9HWRL7o+ctt9Krytb9Aa9dhAJpJEfXIl/QpCdz0zpk78HMm5drm2VS/ywYxfkJcb3hTc1yoIgCMzpleT+L05wX4F8TUF3uYOlgCLINKweb58BCqt9GbpLhH0JJoTivY0vQdXmerDjDka/yGftL6Uqv6QS0IaXPYt/v5aPWUvCyjZb914pw83bkkLfMitAmofcFupUcfv2afCUKYM/Ph+uAsStgUNV33uiHjKq9OzsqFYy548c+dkBR05bgmXoWjxrPJRy7JbciH/zNmrLIHuba1iZQ7tlLElfEbQd+woWXc+6d0udNRm6dUqRK2SljKWpgPUmLuJ9QR3XYSEwis"
+  "signature": "Xy3TvBxSQYV/MV/nLs8zmRB74WCXicSHI17UlGYqihfqKohpeWnSEV2lTHGZx/nVTB58OP+SsPdjT9ryAIhLyNtnUAfcB3R7LEih4R5uHYC777EEK5yRYR3fJJA3P3ClTC+tEsj6lEROLh81rPIlu2CFy0xJoDJqRb6EIcrWdmVy1KBlkrSxZqN/268K3zUgzYYVt3euA6URpEuCe03/gAVqAtVwypHpMDYKKWoJe2mXDjqGHl78uxNORsIgJUuiBtqGcrXUuT2O/VCLbWiqAqioXhBZpR2dX8oYe9D9PZD7M/yn81moTwNzolfBACM8fm7ZBlw0Ae0BxdYOkfC5hIcu0QV8ozUu/yoh7g/ID12+uImYuXOERU+Xy69fH9kNWS+a69Ez9lZnZz2W7OVAUcMdVOUq/AVJriopoGVayGFWOy83AAoIi0IVHpCZJ3wdueJalPOzD5j4/kxCZ0I0/gJM9kSj1RTWyikWs8zZgpSLnLRVphDWnxGIP0tlagvf"
 }

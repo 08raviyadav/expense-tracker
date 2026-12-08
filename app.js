@@ -938,101 +938,95 @@ function openSpendList(title, entries){
   });
   $('#spendListClose').onclick=closeModal;
 }
-function renderHome(){
-  const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
-  const lang=state.settings.lang;
-  const todayEntries = cycle.entries.filter(e=>e.date===today).slice().reverse();
-  const showReminder = state.settings.reminder && !todayEntries.some(e=>e.kind==='daily') &&
-    new Date().toTimeString().slice(0,5) >= state.settings.reminderTime;
-  const poolPct = c.totalReceived>0 ? Math.max(0,Math.min(100, Math.round(c.poolLeft/Math.max(1,c.totalReceived-c.fixedTotal)*100))) : 0;
-  const expenseOnly = cycle.expenseOnly || c.totalReceived===0;
-  const spentCycle = cycle.entries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
-  const spentTodayActual = todayEntries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
-  const elapsedDays = Math.max(1, diffDays(today,cycle.start)+1);
-  $('#app').innerHTML = `
-    <section class="hero">
-      <div class="date-line">${esc(fmtBs(today,lang))} <span class="ad">· ${esc(fmtAd(today))}</span></div>
-      ${expenseOnly?`
-      <button type="button" class="tap-hero" id="spentTodayTap" aria-label="See today's spending list">
-      <span class="big-label">Spent today ›</span>
-      <span class="big-number"><span class="rs">Rs</span> ${fmtRs(spentTodayActual)}</span></button>
-      <div class="limit-line">Expense-only mode · no income added</div>
-      <div class="stats">
-        <button type="button" class="stat tap-stat" id="spentCycleTap"><small>Spent this cycle ›</small><strong>Rs ${fmtRs(spentCycle)}</strong></button>
-        <button type="button" class="stat tap-stat" id="avgDayTap"><small>Average / day ›</small><strong>Rs ${fmtRs(Math.round(spentCycle/elapsedDays))}</strong></button>
-      </div>`:`
-      <div class="big-label">${esc(c.poolLeft<=0 ? s.paisaSakiyo : (isFamily()?'Household safe to spend today':s.remainingToday))}</div>
-      <div class="big-number ${c.remainingToday<0?'negative':''}"><span class="rs">Rs</span> ${c.remainingToday<0?'−':''}${fmtRs(c.remainingToday)}</div>
-      <div class="limit-line">${s.limitLine(fmtRs(c.todayLimit), fmtRs(c.spentToday))}</div>
-      <div class="progress" aria-hidden="true"><div class="${(c.poolLeft<=0||c.remainingToday<0)?'over':''}" style="width:${poolPct}%"></div></div>
-      <div class="stats">
-        <div class="stat"><small>${esc(s.poolLeft)}</small><strong>Rs ${c.poolLeft<0?'−':''}${fmtRs(c.poolLeft)}</strong></div>
-        <div class="stat"><small>${esc(s.daysLeft)}</small><strong>${c.daysLeft}</strong></div>
-      </div>`}
-      ${c.pastEnd?`<div class="notice">${esc(s.pastEnd)}<div style="margin-top:10px"><button class="btn small" id="endStartBtn" type="button">${esc(s.endStart)}</button></div></div>`:''}
-      ${showReminder?`<div class="notice">${esc(s.reminderBanner)}</div>`:''}
-    </section>
-    <section class="card"><h2>Tell your expense</h2>
-      <p class="muted">Type like chat — items, amounts and categories are separated for you.</p>
-      <textarea id="chatExpense" rows="2" placeholder="Bought gas cylinder Rs 2060 and ate sandwich and espresso Rs 375"></textarea>
-      <button class="btn block" id="chatExpenseBtn" type="button" style="margin-top:10px">Add from chat</button>
-      <button class="btn secondary block" id="scanReceiptBtn2" type="button" style="margin-top:10px">Upload / scan receipt (PDF / photo)</button>
-      <button class="btn secondary block" id="eventAdvanceBtn" type="button" style="margin-top:10px">Marriage / event advances (vehicle, tent, band baja…)</button>
-      <p class="muted" id="chatExpenseError" role="alert"></p>
-    </section>
-    <section class="card"><h2>${esc(s.quickAdd)}</h2>
-      <div class="chips">${activePresets().slice().sort((a,b)=>cycle.entries.filter(e=>e.label===b.labelEn).length-cycle.entries.filter(e=>e.label===a.labelEn).length).map(p=>`<button type="button" class="chip" data-preset="${p.id}">${esc(lang==='ne'?p.labelNe:p.labelEn)}${p.amount?` <small>Rs ${fmtRs(p.amount)}</small>`:''}</button>`).join('')}</div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn secondary" id="extraBtn" type="button">+ ${esc(s.extraIn)}</button>
-        <button class="btn secondary" id="pasteMsgBtn" type="button">Paste bank / wallet message</button>
-        <button class="btn secondary" id="scanReceiptBtn" type="button">Scan receipt (PDF / photo)</button>
-      </div>
-    </section>
-    ${isFamily()?`<section class="card"><h2>Bills checklist</h2>
-      ${state.subscriptions.length?state.subscriptions.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(sub=>{const st=subscriptionStatus(sub);return `<div class="kv"><span>${st.overdue?'🔴':st.days===0?'🟠':'⚪'} ${esc(sub.name)} · Rs ${fmtRs(sub.amount)}<br><small class="muted">${st.overdue?'Overdue':st.days===0?'Due today':'Due in '+st.days+' day(s)'} · ${esc(fmtBs(sub.nextDue,lang))}</small></span><button type="button" class="btn small" data-pay-sub="${sub.id}">Mark paid</button></div>`;}).join(''):'<div class="empty">No bills yet — add rent, electricity, internet, school fees in Money → Subscriptions & bills due.</div>'}
-      <button class="btn secondary block" id="billsMoneyBtn" type="button" style="margin-top:12px">Manage bills</button>
-    </section>`:''}
-    <section class="card"><h2>${esc(s.accounts)}</h2>${accountRows()}
-      <div class="row" style="margin-top:12px"><button class="btn secondary" id="transferHomeBtn" type="button">⇄ ${esc(s.transfer)}</button>
-      <button class="btn secondary" id="moneyHomeBtn" type="button">${esc(s.money)} →</button></div>
-    </section>
-    ${state.events.length?`<section class="card"><h2>${esc(s.events)}</h2>${eventRows(false)}</section>`:''}
-    <section class="card"><h2>${esc(s.fixed)}</h2>${categoryRows(cycle,false)}
-      <button class="btn secondary block" id="addCatHomeBtn" type="button" style="margin-top:12px">+ ${esc(s.addFixed)}</button>
-    </section>
-    <section class="card"><h2>${esc(s.todayEntries)}</h2>
-      ${todayEntries.length ? todayEntries.map(e=>entryRow(e)).join('') : `<div class="empty">${esc(s.noToday)}</div>`}
-    </section>`;
-  const stTap=$('#spentTodayTap'); if(stTap) stTap.onclick=()=>openSpendList('Spent today', todayEntries);
-  const scTap=$('#spentCycleTap'); if(scTap) scTap.onclick=()=>openSpendList('Spent this cycle', cycle.entries);
-  const avgTap=$('#avgDayTap'); if(avgTap) avgTap.onclick=()=>openSpendList('Spent this cycle', cycle.entries);
+function glassIcon(kind){
+  const paths={
+    chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z" fill="currentColor"/><circle cx="8.5" cy="11.5" r="1.3" fill="#fff"/><circle cx="12.5" cy="11.5" r="1.3" fill="#fff"/><circle cx="16.5" cy="11.5" r="1.3" fill="#fff"/>',
+    receipt:'<path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z" fill="currentColor"/><path d="M9 7h6M9 11h6M9 15h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+    bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>',
+    heart:'<path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.2A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z" fill="currentColor"/>'
+  };
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[kind]||paths.bolt}</svg>`;
+}
+function openChatSheet(cycle,today){
+  openModal(`<h2>Tell your expense</h2>
+    <p class="muted">Type like chat — items, amounts and categories are separated for you.</p>
+    <textarea id="chatExpense" rows="3" placeholder="Bought gas cylinder Rs 2060 and ate sandwich and espresso Rs 375"></textarea>
+    <p class="muted" id="chatExpenseError" role="alert"></p>
+    <button class="btn block" id="chatExpenseBtn" type="button">Add from chat</button>
+    <button class="btn secondary block" id="chatPasteBtn" type="button" style="margin-top:10px">Paste bank / wallet message</button>`);
   $('#chatExpenseBtn').onclick=()=>{
     const items=parseChatExpenses($('#chatExpense').value,state.accounts,cycle.fixed,today);
     if(!items.length){ $('#chatExpenseError').textContent='Write item + amount, e.g. “Sandwich and espresso Rs 375”.'; return; }
     openChatPreview(items);
   };
-  $('#chatExpense').addEventListener('keydown',e=>{
-    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) $('#chatExpenseBtn').click();
-  });
+  $('#chatPasteBtn').onclick=openPasteMessageModal;
+}
+function openQuickSheet(){
+  const cycle=activeCycle();
+  openModal(`<h2>Quick add</h2>
+    <div class="chips">${activePresets().slice().sort((a,b)=>cycle.entries.filter(e=>e.label===b.labelEn).length-cycle.entries.filter(e=>e.label===a.labelEn).length).map(p=>`<button type="button" class="chip" data-preset="${p.id}">${esc(state.settings.lang==='ne'?p.labelNe:p.labelEn)}${p.amount?` <small>Rs ${fmtRs(p.amount)}</small>`:''}</button>`).join('')}</div>
+    <button class="btn secondary block" id="extraBtn" type="button" style="margin-top:16px">+ Money added</button>`);
   document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
-    const p = activePresets().find(x=>x.id===b.dataset.preset);
-    openEntryModal({kind:'daily', label: lang==='ne'?p.labelNe:p.labelEn, amount:p.amount||'', presetId:p.id});
+    const p=activePresets().find(x=>x.id===b.dataset.preset);
+    if(p) openEntryModal({kind:'daily',label:state.settings.lang==='ne'?p.labelNe:p.labelEn,amount:p.amount||'',presetId:p.id});
   });
-  $('#extraBtn').onclick = ()=>openEntryModal({kind:'extra_in',label:'',amount:''});
-  $('#pasteMsgBtn').onclick = openPasteMessageModal;
-  $('#scanReceiptBtn').onclick = ()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
-  $('#scanReceiptBtn2').onclick = ()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
-  $('#eventAdvanceBtn').onclick = ()=>{ if(state.events.length){ view='money'; render(); } else openEventModal(); };
-  $('#addCatHomeBtn').onclick = ()=>openFixedModal(null);
-  $('#transferHomeBtn').onclick = ()=>openTransferModal();
-  $('#moneyHomeBtn').onclick = ()=>{ view='money'; render(); };
-  const bm=$('#billsMoneyBtn'); if(bm) bm.onclick=()=>{ view='money'; render(); };
-  document.querySelectorAll('[data-pay-sub]').forEach(b=>b.onclick=()=>{
-    const sub=state.subscriptions.find(x=>x.id===b.dataset.paySub); if(!sub) return;
-    advanceSubscription(state,sub,today); saveState(); render(); toast('Bill marked paid');
-  });
-  bindCategoryButtons(cycle); bindEventButtons();
-  const es = $('#endStartBtn'); if(es) es.onclick = endCycleAndStartNew;
+  $('#extraBtn').onclick=()=>openEntryModal({kind:'extra_in',label:'',amount:''});
+}
+function renderHome(){
+  const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
+  const lang=state.settings.lang;
+  const todayEntries=cycle.entries.filter(e=>e.date===today).slice().reverse();
+  const expenseOnly=cycle.expenseOnly||c.totalReceived===0;
+  const spentCycle=cycle.entries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
+  const spentTodayActual=todayEntries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
+  const elapsedDays=Math.max(1,diffDays(today,cycle.start)+1);
+  const recent=cycle.entries.filter(e=>e.kind==='daily').slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  const nextEvent=state.events.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const evStats=nextEvent?eventStats(nextEvent):null;
+  const billsDue=state.subscriptions.filter(x=>subscriptionStatus(x).days<=7).length;
+  const heroLabel=expenseOnly?'Spent today ›':(c.poolLeft<=0?s.paisaSakiyo:(isFamily()?'Household safe to spend today':s.remainingToday));
+  const heroAmount=expenseOnly?spentTodayActual:c.remainingToday;
+  $('#app').innerHTML=`
+    <section class="glass-hero">
+      <div class="date-line">${esc(fmtBs(today,lang))} <span class="ad">· ${esc(fmtAd(today))}</span></div>
+      <button type="button" class="tap-hero" id="spentTodayTap">
+        <span class="big-label">${esc(heroLabel)}</span>
+        <span class="big-number ${heroAmount<0?'negative':''}"><span class="rs">Rs</span> ${heroAmount<0?'−':''}${fmtRs(heroAmount)}</span>
+      </button>
+      <div class="glass-hero-sub">${expenseOnly?'Expense-only mode · no income added':esc(s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday)))}</div>
+      <div class="glass-hero-stats">
+        <button type="button" id="spentCycleTap"><small>Spent this cycle ›</small><strong>Rs ${fmtRs(spentCycle)}</strong></button>
+        <button type="button" id="avgDayTap"><small>${expenseOnly?'Average / day ›':'Pool left'}</small><strong>Rs ${fmtRs(expenseOnly?Math.round(spentCycle/elapsedDays):Math.max(0,c.poolLeft))}</strong></button>
+      </div>
+      ${c.pastEnd?`<div class="notice">${esc(s.pastEnd)}<div style="margin-top:10px"><button class="btn small" id="endStartBtn" type="button">${esc(s.endStart)}</button></div></div>`:''}
+    </section>
+    <section class="glass-actions">
+      <button type="button" class="glass-action" id="actChat"><span class="glass-icon">${glassIcon('chat')}</span>Chat</button>
+      <button type="button" class="glass-action" id="actReceipt"><span class="glass-icon">${glassIcon('receipt')}</span>Receipt</button>
+      <button type="button" class="glass-action" id="actQuick"><span class="glass-icon">${glassIcon('bolt')}</span>Quick</button>
+      <button type="button" class="glass-action" id="actEvent"><span class="glass-icon">${glassIcon('heart')}</span>Event</button>
+    </section>
+    <section class="glass-tiles">
+      <button type="button" class="glass-tile" id="tileBills"><small>Bills</small><strong>${billsDue?billsDue+' due soon':'None due'}</strong></button>
+      <button type="button" class="glass-tile" id="tileEvent"><small>${nextEvent?esc(nextEvent.name):'Event'}</small><strong>${evStats?evStats.daysLeft+' days · Rs '+fmtRs(evStats.remaining)+' left':'Add event'}</strong></button>
+      <button type="button" class="glass-tile" id="tileAccounts"><small>Accounts</small><strong>${state.accounts.filter(a=>!a.archived).length} accounts ›</strong></button>
+      <button type="button" class="glass-tile" id="tileCats"><small>Categories</small><strong>${cycle.fixed.length} budgets ›</strong></button>
+    </section>
+    <section class="card glass-card"><h2>Recent</h2>
+      ${recent.length?recent.map(e=>entryRow(e)).join(''):`<div class="empty">${esc(s.noToday)}</div>`}
+    </section>`;
+  $('#spentTodayTap').onclick=()=>openSpendList('Spent today',todayEntries);
+  $('#spentCycleTap').onclick=()=>openSpendList('Spent this cycle',cycle.entries);
+  $('#avgDayTap').onclick=()=>openSpendList('Spent this cycle',cycle.entries);
+  const es=$('#endStartBtn'); if(es) es.onclick=()=>endCycleAndStartNew();
+  $('#actChat').onclick=()=>openChatSheet(cycle,today);
+  $('#actReceipt').onclick=()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
+  $('#actQuick').onclick=openQuickSheet;
+  $('#actEvent').onclick=()=>{ if(state.events.length){view='money';render();} else openEventModal(); };
+  $('#tileBills').onclick=()=>{view='money';render();};
+  $('#tileAccounts').onclick=()=>{view='money';render();};
+  $('#tileEvent').onclick=()=>{ if(state.events.length){view='money';render();} else openEventModal(); };
+  $('#tileCats').onclick=()=>{view='cycle';render();};
   bindEntryButtons();
 }
 function entryRow(e){
