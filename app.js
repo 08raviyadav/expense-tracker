@@ -715,10 +715,13 @@ function openChatPreview(items){
       </select>
       <input type="text" data-chat-newcat="${i}" placeholder="Write new category name" autocomplete="off" hidden>
       ${it.prepaidMonths?`<div class="row"><label style="flex:1">Prepaid months<input type="number" min="2" max="24" data-chat-months="${i}" value="${it.prepaidMonths}"></label><p class="muted" style="flex:1">Rs ${fmtRs(Math.ceil(it.amount/it.prepaidMonths))}/month · starts ${esc(fmtBs(it.date,state.settings.lang))}</p></div>`:''}
+      <div class="form-grid">
       <select data-chat-account="${i}" aria-label="Account">
         <option value="">No account</option>
         ${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${it.accountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
       </select>
+      ${isFamily()?`<select data-chat-member="${i}" aria-label="For whom"><option value="">For whom? No tag</option>${MEMBERS.map(m=>`<option value="${m}">${m}</option>`).join('')}</select>`:'<span></span>'}
+      </div>
     </div>`;
   }).join('');
   openModal(`<h2>Add these expenses?</h2>
@@ -766,6 +769,7 @@ function openChatPreview(items){
         label:document.querySelector(`[data-chat-label="${i}"]`).value.trim()||it.label,
         amount:toNpr(originalAmount,currency),originalAmount,currency,date:it.date,
         categoryId:it.kind==='daily'?categoryId:null,
+        member:(document.querySelector(`[data-chat-member="${i}"]`)||{}).value||null,
         accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
       cycle.entries.push(entry); added.push(entry);
     });

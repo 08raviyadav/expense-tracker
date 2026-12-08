@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.2.8",
-    "code": 328,
+    "version": "3.2.9",
+    "code": 329,
     "minNativeCode": 8,
-    "notes": "Fix dead Save and Cancel buttons",
+    "notes": "Member tag in chat preview",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "d7d36c22823814746c0a322ff08f1945542e39e7b34568f57506c178e94c9ad9"
+        "sha256": "874a23fc316de63a3b13e9991a8f9cff6a389838ae5961116dc151b6d4ecf5ad"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
     "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
   },
-  "signature": "hzrSyp8Xln8/oG4RKlDCRnNIteT9Ob2iJgZ4ECCR9YKuYu6YIt/h3JV6Tye3D5wO3VmNWoXHX9/nbmbl3ZUjJmPhpmMUWIWTHBgLgxxXZ5Wt5nGM4XTNKHbnm1gDVmIjxhpbn/sUt0PpVuovVvD8dpK9NxT7sgkcDeCrEK/OJ7ekV+ynxdKPcwaeJtkOk6Ii6mwDGJNmonRSa9LDz9BkZOVQIrBPSMqx/efilsFZEksIzQIX9KDtnODP6d7MeAutTX6kx8hWXM037bCVpfXt8ZOhhegQ2X7OC/gMAad91M7YurL2OCTDswnTEjeHaSd4o0UblDfnl51S7i6lLFRcaxNSnMUwMnQZbaKCGe5QlneA7xg0a3sj2nPAzW4RAplrDAujFOChAkc3lbGWJuE/nkBdNz9GKt50DuGAFZ/W9e16wKOd0RnIjdobnYDkxTmQkfpy/3uACP+9jX9X7x4kjYPBCnblRUyKIwU/+mCr/8hYJ1VROqgydFNOGrfQX4RR"
+  "signature": "Htd4glsuctVHG4G3RsUrcnj0TMiv6elcw1Vbf8ZgA37GQ+Xvt70sTCCwu3HgwKK4D0SMIudlB4oUepFXpLUzbQAXgCShFVwin9ogSDrzJgVAfhm0rQ/QvhnM0dSg8MzayzYVM7E/8rUgTivLoYYznOH4CM5+A3B4V8ED2GwYpOvL/vJg6VVPUZJn0xUgTTABdP+7mK7FnhelXzJYPlcGAmf4tDMVZHsAivjILk6hy4qcnjREWnhVGMeS+jJdijGqVXy/Y7CqOm84PZG4+DXyOnJwPgQNSh6vg4IL5CDTwNA88ETsGQxKx/db9i/S8AWltwDi+sfXwHb2Vv27BUFM8IedgPUrr0a6U1DH48agYtgNaEJAMamc9gHd9ha7dBTaNESWlBH18ZnuzyfL/OGjnYroXMzWbUYTOJO/U5+J0doVj3H0lCIqsXlhZJqpGxNF2QD9wiAbAney7QOcUHFNMHqDIS7PAlYmHmGF4isShTvSdoU7waAH3oj/oYplKAUX"
 }
