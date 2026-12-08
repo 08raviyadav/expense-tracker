@@ -1923,7 +1923,7 @@ function openEntryModal(opts){
         <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>Rs</option><option value="INR" ${opts.currency==='INR'?'selected':''}>₹</option></select>
         <input id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
       </div>
-      <input id="eLabel" type="text" list="merchantList" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off"><datalist id="merchantList">${[...new Set(state.cycles.flatMap(c=>c.entries).map(e=>e.label).filter(Boolean))].slice(-40).map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+      <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
       <div class="form-grid">
         ${opts.kind==='daily'?`<div><label for="eCategory">Category</label>
         <select id="eCategory"><option value="">Daily expense</option>

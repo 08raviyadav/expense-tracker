@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.6.6",
-    "code": 366,
+    "version": "3.6.7",
+    "code": 367,
     "minNativeCode": 12,
-    "notes": "Premium shopping form alignment",
+    "notes": "Remove datalist overlay bug",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "9baf0eacaf62ca898bcfc2247e1e1e0476854dfa9387cf6e5de07aaa7eef8557"
+        "sha256": "cdcf8fe663f03e80e50d02513a1b6cdbc174098204477537c9d8ecd1ea3eebbd"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "4eabc1460a7d37b9d6b5c9a5de0c72236a1d8330da0732c1a4c1299f9d15a226"
+        "sha256": "aec05d91891c9d93ebe47645051fa6f4a6c91cf30c934e9b2f01d7e270fe97ee"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
     "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
   },
-  "signature": "QM0rwyVDCBFbTR2ACsWblm0xEvAEOyRWYUHr/zhG4EDF0EyDnygw+7wNNa1MjCgZXBpb0zhjuHjXKTDo4/V97A+RWxqVUpnoJtlSSUiIFxMlTSO/tb2eO5TRsysTWiET6cCcwNBaAz7VLT5LMUk+gVOFFmQI7O4Ebdq6VNAXm6kIRlHhTJhIqOasd9C0JZgyPmJ3KdJUe//SKQghRT6A1tjisxhRKs+Pg+YVhwSRVmx3IdeKGb5y5FBZwKRDDG05hitIv88lv+bMzauArcQ6PiirdPl1wkNEGzMtZBFgNqwOjdxDqSabXpqznB8HazIcHkeFnZEjzm8z8/3q4nSvuSsn7QAwDK2hxdWNh1Xp5Z3C3NSfTXUBn7GIzah7XUT8QsKo7gymuCsJ/QdIfAHM9knngkZKhNkrGKTkz1eLd5hXAgNcjdK2d0PzVUcEHVluBiTW4IYidtN4zwf3JMb9VdiWB9CZZZyua99hazjst4zJaaxDVNNl2SBsUPlazwlT"
+  "signature": "oN7YAWW/wPHwq0ZHYSm7/Pf+70slV9Xst8hKcjrbmkU8yzMVzSFjVTROIgQsfcIaDQTtqQuYbNCbiD7wErDMNv3D6XcWIRFKopF2IPSR7S9oLb0epFte4RqTMwsUpjbmVrhTFvoMmYs8KW5HvJJU+plQhC5G1BRNtKhvyDEcecJ/d1rIhOp/kQhf6iYWnThSbnkK2Hpxe5Vkq2MhZDD5IxyGD3z3n8z3GmVBMAB00sdkZZFqLX59ZULBaxon8/1E5gi4f/hncGlpUzuIInq2cCgoxGe42KIMPgi9Y3oMnU5CFCakKlTiDCjnMeYXY+NtZWci3wt6cVhpj7yY6NQC7uWgfPUOCMrRf1xCM8g56ZQxlBFpvduUW4XGh5gKmL+7d5MvWohtzgct9EheDCvtPAv4t257no3uwUutZpaZyOxjDS91BwQfWjWeHvZhyd8dmQqkOxKOWvfjX4XIoQt5TZEfAo7cBEs5c+5KVTyBv66npenVNraILIvTLG3eWcTZ"
 }
