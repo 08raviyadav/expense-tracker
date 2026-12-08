@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.6.3",
-    "code": 363,
+    "version": "3.6.4",
+    "code": 364,
     "minNativeCode": 12,
-    "notes": "Pending alerts pill, long-press scroll guard",
+    "notes": "Premium shopping rows",
     "files": [
       {
         "path": "index.html",
@@ -14,7 +14,7 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "915c7050c8a25c7f29cd5ad9abf934595e7e371b405f478a215235488aa28869"
+        "sha256": "05c6b9b68cca9d28b77d14adcb696ceaa256b9ba101c4ee3f43fc6605d206680"
       },
       {
         "path": "app.js",
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
     "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
   },
-  "signature": "Lz/ZVynw99YuajQoKhT2Cqo3xO78aFsR8mL7rHyHMk5jY/KHvPXKZmDQvcEN2ar99cP0r/uUVabwvNDUTocK6+9PmFQkaZ8uaTrXiysjCNziR2WmjaNFxAbflpvyoLpRsQmkmm7U3hT/ytiU7Vm6WlQeP/O8x9qB9RsRDoh5oFU/oohtbOrVReGcVcsf8wpodSQ0O2WazkORbJ9e0AwPb2Rdx619ewyPBzn3Afx6nneFFOIW/ppQJK9W1/E4JKnkPUPY7jvFCXAlgSBH/NYqGjZMJ6LgKA6eRy6yfisfKiPLpVcGsX4hTXIDfeF2y2H6MEtdLgDSku9YiYhlnfFXsPd+WjKpQeA1EFBegX/PK56w44uGwRDyJqoNO5q4kxDVyUZbj0IdVsxsLH2LWcNJE7HVBdYlBTcXtRVUM6TYG+f9yEZXJC2+vtJoe3TpTnmx05lKMmz/JFSyHznYycwRGrgrbQ+faO+eHqz2gWamIpCbUYe+zxsaerqWT1m0eMWa"
+  "signature": "R/MLdpJJTtMIIYuuD7jk60khYM5jVHWNLuGS2JNdxUyKYLlQ8oSpupY4ixAY/oNETImK6fWKs57sG6DpVcb3xmYu9/dzTnu/PEeegQlD07qHiB9uztawWTTZd1wAFlX8Zm10OIHfcWRMzRuXd9oX/mzJcCV5el8F5yP7oblubaPc8ftShELmrrwiNLWyHwqhEFLcWD1pQ62iD07tQ9PkzL7ofyIOHUPvqeOESi5XDm4P6z3ktaohNt9d6OqknHDOtwcyhQwjfgVq9rUllqKj7oWVOT9ePHgEWJ2S/qVZCzN/3uZra589sHIKqv1BdNuPAlPtPhhJhmZ7vGzggCC7/j301NGdOusSEGNbd2U2yGd/gbGs4yiNTy2l9jDHelC7lEJqAu8BLaDIMRAFPMyLqwW/aDFe2rCT1dvJGiGBn1UDaAEvl2r++J2FJz1bIZr/vfRsWWIs7VsnGg6SOmGZ71UEevu+GqM8LLguzkNa+Jq0457cAUt/MVWn/Uc5X+kN"
 }
