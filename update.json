@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.7.0",
-    "code": 370,
+    "version": "3.7.1",
+    "code": 371,
     "minNativeCode": 12,
-    "notes": "Gear SVG and update dot fix",
+    "notes": "Autocomplete off, keyboard modal",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "e22d8eb3717ee2cc11c7392034e2a4138022771fbbd7f6c4f2f8ca1d6b4d8092"
+        "sha256": "93f175546344950ace4ed46b67e857f35abc1ccf709fb4b628024bfc70282254"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.1/AajaKati-1.1.1.apk",
     "sha256": "56bfe1380d35a577ec6a75e2000d306370d1944fb3e6d6a05bdd150c113e1a3d"
   },
-  "signature": "kKEem66s1zXQHDjUJNaltVvOMslfJCKxeZc3+edKg5AMxt2YR4GH78gFs5A/2aX9/m8YFzZ6RYr7TLyO7V0qw0Nen/oL11BEluJ9IEKjpKx8ww5E5ylzo6IQkA3nAudR0ZTAP38p8zvpfkEZOWm3gvq94XTcGAodOKixeGNYpFvRyd1v/HwrkSgvavq2FBV3VMrjf0KXOQSGPNuRRcDXCy+X29e8ivd7N1nY++2qCpmN+CwO/uCP9OKLaSjCq8WSXFS3gog8NdoSwv2OWVS916+7l1DJC6fsHXThQikidBOHFlVEp0PoRFUKUp5dRvt5tDAIGdn96MUnNk5UlSM4J2VFjBJWjQIwM0YIa6OukAua29SE31ctVwKuBghfzfVFni4eB1KjDlGy4wxytn9RIoSkDqZ7QxkX6HdxTwtBT3uKL4LC2Q2SN9rpeOUTUQ1OMFLBU+baPoA9b9lOhPtCcJ/0FBZXl22FBVC2GZbbVH1tQDEAWId4eVJ5yP4/QMFc"
+  "signature": "RTLKinp0Ii5XmmWqkmaupYnTvpcsoPypcAegBjIVySTrGLPXsya+WnK837kavGV3zr9veEoqNw/XfwJTPw3XhvpdRrou0YyB9qwMHXxr+8ovw56k8i8d7Jd6mNkAAe9+yKxydb/xaVjSD+JRxieoKyTYVRQco4zaXLqhsZIHWZnyyzYVNI8wmfMtLjm8Fhgc8tbuzoNzTfUykitNmo8kREomk6Bnq5tsLUM6wdl+jrawtiQd0Q7p4bg1FTGdT1DekCNlkWCpzyWFvDcDX8F2RDecjF2tNjMCMkIqG04v1SVC4kYQGZIuGCtZl6kKBQxCBlpyq3H9r3fsHAFvyvB0yrNScf/TicHe34Wz5H8kNZlRnvzYhNPWvk92Tj4QQZx4kp0DNGB15cnovksHwBGi6S3iwh/Iki34N61u0s7tJ75yLwxhb4CY+q8rOPRjHcfGF6BTnYFSrfwp0KlqnJnf3wKq99HaVIEeuwE29NKPG/t/Zv0qeVw89QbK7Vra69Ip"
 }

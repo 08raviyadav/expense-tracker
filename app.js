@@ -703,9 +703,9 @@ function openChatPreview(items){
     const createOpt=(!it.categoryId&&it.categoryName)
       ?`<option value="create:${esc(it.categoryName)}" selected>Create category: ${esc(it.categoryName)}</option>`:'';
     return `<div class="chat-item">
-      <input type="text" data-chat-label="${i}" value="${esc(it.label)}" aria-label="Item">
+      <input autocomplete="off" type="text" data-chat-label="${i}" value="${esc(it.label)}" aria-label="Item">
       <div class="row">
-        <input type="number" inputmode="numeric" min="1" data-chat-amount="${i}" value="${it.originalAmount}" aria-label="Amount">
+        <input autocomplete="off" type="number" inputmode="numeric" min="1" data-chat-amount="${i}" value="${it.originalAmount}" aria-label="Amount">
         <select data-chat-currency="${i}" aria-label="Currency">
           <option value="NPR" ${it.currency==='NPR'?'selected':''}>Rs</option>
           <option value="INR" ${it.currency==='INR'?'selected':''}>₹ INR</option>
@@ -716,7 +716,7 @@ function openChatPreview(items){
         ${cycle.fixed.map(f=>`<option value="${f.id}" ${it.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}
       </select>
       <input type="text" data-chat-newcat="${i}" placeholder="Write new category name" autocomplete="off" hidden>
-      ${it.prepaidMonths?`<div class="row"><label style="flex:1">Prepaid months<input type="number" min="2" max="24" data-chat-months="${i}" value="${it.prepaidMonths}"></label><p class="muted" style="flex:1">Rs ${fmtRs(Math.ceil(it.amount/it.prepaidMonths))}/month · starts ${esc(fmtBs(it.date,state.settings.lang))}</p></div>`:''}
+      ${it.prepaidMonths?`<div class="row"><label style="flex:1">Prepaid months<input autocomplete="off" type="number" min="2" max="24" data-chat-months="${i}" value="${it.prepaidMonths}"></label><p class="muted" style="flex:1">Rs ${fmtRs(Math.ceil(it.amount/it.prepaidMonths))}/month · starts ${esc(fmtBs(it.date,state.settings.lang))}</p></div>`:''}
       <div class="form-grid">
       <select data-chat-account="${i}" aria-label="Account">
         <option value="">No account</option>
@@ -816,14 +816,14 @@ function renderOnboarding(prefill){
       <label for="onbMode">Mode</label>
       <select id="onbMode"><option value="student" ${state.settings.mode!=='family'?'selected':''}>Student / Lok Sewa</option><option value="family" ${state.settings.mode==='family'?'selected':''}>Family / household</option></select>
       <label for="onbAmount">${esc(s.amountReceived)} <span class="muted">(optional — leave blank to track expenses only)</span></label>
-      <input id="onbAmount" type="number" inputmode="numeric" min="0" placeholder="20000 or leave blank" value="${prefill?prefill.initial:''}">
+      <input autocomplete="off" id="onbAmount" type="number" inputmode="numeric" min="0" placeholder="20000 or leave blank" value="${prefill?prefill.initial:''}">
       <label for="onbStart">${esc(s.startDate)} <span class="muted" id="onbStartBs"></span></label>
-      <input id="onbStart" type="date" required value="${prefill?prefill.start:today}">
+      <input autocomplete="off" id="onbStart" type="date" required value="${prefill?prefill.start:today}">
       <label for="onbEnd">${esc(s.endDate)} <span class="muted" id="onbEndBs"></span></label>
-      <input id="onbEnd" type="date" required value="${prefill?prefill.end:endOfBsMonth(today)}">
+      <input autocomplete="off" id="onbEnd" type="date" required value="${prefill?prefill.end:endOfBsMonth(today)}">
       <h3 style="margin-top:20px">${esc(s.fixedTitle)}</h3>
       <p class="muted">${esc(s.monthlyHint)}</p>
-      ${fixed.map((f,i)=>`<label for="fx${i}">${esc(f.name)}</label><input id="fx${i}" data-fixed-name="${esc(f.name)}" ${f.prepaid?`data-prepaid="${esc(JSON.stringify(f.prepaid))}"`:''} type="number" inputmode="numeric" min="0" placeholder="0" value="${f.amount||''}">`).join('')}
+      ${fixed.map((f,i)=>`<label for="fx${i}">${esc(f.name)}</label><input autocomplete="off" id="fx${i}" data-fixed-name="${esc(f.name)}" ${f.prepaid?`data-prepaid="${esc(JSON.stringify(f.prepaid))}"`:''} type="number" inputmode="numeric" min="0" placeholder="0" value="${f.amount||''}">`).join('')}
       <div id="customFixedRows"></div>
       <button class="btn secondary block" id="addCategoryBtn" type="button" style="margin-top:12px">${esc(s.addCategory)}</button>
       <p id="onbError" class="muted" role="alert"></p>
@@ -841,8 +841,8 @@ function renderOnboarding(prefill){
   $('#addCategoryBtn').onclick = ()=>{
     const row=document.createElement('div'); row.className='custom-fixed-row';
     row.innerHTML=`<label>${esc(s.categoryName)}</label>
-      <div class="row"><input type="text" data-custom-name placeholder="e.g. Gym" style="flex:1">
-      <input type="number" inputmode="numeric" min="0" placeholder="0" data-custom-amount style="flex:1"></div>`;
+      <div class="row"><input autocomplete="off" type="text" data-custom-name placeholder="e.g. Gym" style="flex:1">
+      <input autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="0" data-custom-amount style="flex:1"></div>`;
     $('#customFixedRows').appendChild(row); row.querySelector('[data-custom-name]').focus();
   };
   $('#onbForm').onsubmit = e=>{
@@ -1135,7 +1135,7 @@ function renderHistory(){
       ${monthlySeries(state).filter(m=>m.total>0).map(m=>`<div class="row-between"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year}</span><strong>Rs ${fmtRs(m.total)}</strong></div>`).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
-    <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="form-grid" style="margin-top:12px"><div><label>From</label><input id="histFrom" type="date"></div><div><label>To</label><input id="histTo" type="date"></div></div>
+    <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="form-grid" style="margin-top:12px"><div><label>From</label><input autocomplete="off" id="histFrom" type="date"></div><div><label>To</label><input autocomplete="off" id="histTo" type="date"></div></div>
     <div class="row" style="margin-top:8px"><button type="button" class="btn" id="histView" style="flex:2">View range</button><button type="button" class="btn secondary" id="histYesterday" style="flex:1">Yesterday</button><button type="button" class="btn secondary" id="histToday" style="flex:1">Today</button></div>
     <input id="searchBox" type="search" placeholder="${esc(s.search)}" autocomplete="off" style="margin-top:12px">
       <div id="searchResults"></div></section><div id="historyList" data-panel="hist:entries">` + (days.length ? days.map(day=>{
@@ -1148,7 +1148,7 @@ function renderHistory(){
   });
   document.querySelectorAll('[data-member-filter]').forEach(b=>b.onclick=()=>{ memberFilter=b.dataset.memberFilter; renderHistory(); });
   $('#stmtBtn').onclick=()=>{ openModal(`<h2>Expense statement</h2>
-    <div class="form-grid"><div><label>From</label><input id="stFrom" type="date" value="${addDays(todayIso(),-29)}"></div><div><label>To</label><input id="stTo" type="date" value="${todayIso()}"></div></div>
+    <div class="form-grid"><div><label>From</label><input autocomplete="off" id="stFrom" type="date" value="${addDays(todayIso(),-29)}"></div><div><label>To</label><input autocomplete="off" id="stTo" type="date" value="${todayIso()}"></div></div>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="stCancel">Cancel</button><button class="btn" type="button" id="stGen">Generate PDF</button></div>`);
     $('#stCancel').onclick=closeModal;
     $('#stGen').onclick=()=>{ const from=$('#stFrom').value,to=$('#stTo').value; if(!from||!to)return;
@@ -1250,10 +1250,10 @@ function shoppingPanel(){
     <form id="shopAddForm" style="margin-top:12px">
       <input id="shopAdd" type="text" placeholder="Item name · e.g. Arhar dal" autocomplete="off">
       <div class="form-grid" style="margin-top:8px">
-        <input id="shopQty" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" aria-label="Quantity">
+        <input autocomplete="off" id="shopQty" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" aria-label="Quantity">
         <select id="shopUnit" aria-label="Unit"><option value="kg">kg</option><option value="g">gram</option><option value="pcs" selected>pcs</option><option value="pkt">pkt</option><option value="L">litre</option><option value="ml">ml</option><option value="dozen">dozen</option></select>
       </div>
-      <div class="row" style="margin-top:8px"><input id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
+      <div class="row" style="margin-top:8px"><input autocomplete="off" id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
     </form>
     ${items.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopPdf" style="flex:1">Shopping PDF</button><button class="btn secondary" type="button" id="shopCopy" style="flex:1">Copy list</button></div>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
     ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
@@ -1305,7 +1305,7 @@ function bindShopping(){
     const cycle=activeCycle(); const cat=catalogItem(item.name);
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
-      <div class="amount-hero"><span class="amount-cur">Rs</span><input id="shopPaid" type="number" inputmode="numeric" min="1" value="${item.estPrice||''}" placeholder="Paid amount"></div>
+      <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${item.estPrice||''}" placeholder="Paid amount"></div>
       <div class="form-grid"><select id="shopCat"><option value="">Daily expense</option>${cycle?cycle.fixed.map(f=>`<option value="${f.id}" ${/grocer|tarkari|kirana|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select>
       <select id="shopAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
       ${isFamily()?`<select id="shopMember" style="margin-top:10px"><option value="">For whom? No tag</option>${MEMBERS.map(m=>`<option ${m==='Home'?'selected':''}>${m}</option>`).join('')}</select>`:''}
@@ -1327,7 +1327,7 @@ function bindShopping(){
     download('aaja-kati-shopping-'+todayIso()+'.pdf', makeStatementPdf(rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)), 'application/pdf'); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const open=state.shopping.items.filter(i=>!i.bought); const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
-    <div class="amount-hero"><span class="amount-cur">Rs</span><input id="bkTotal" type="number" inputmode="numeric" min="1" value="${est||''}" placeholder="Bill total"></div>
+    <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${est||''}" placeholder="Bill total"></div>
     <select id="bkAcc" style="margin-top:10px">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
     $('#bkCancel').onclick=closeModal;
@@ -1383,7 +1383,7 @@ function renderMoney(){
   $('#addAccountBtn').onclick=()=>openAccountModal(null);
   const rb=$('#reconcileBtn'); if(rb) rb.onclick=()=>{ const bal=accountBalances(); const cash=state.accounts.find(a=>a.id==='cash')||state.accounts[0]; if(!cash)return;
     openModal(`<h2>Count your cash</h2><p class="muted">App says ${esc(cash.name)} has Rs ${(bal[cash.id]||0)<0?'−':''}${fmtRs(bal[cash.id]||0)}. Count actual money and enter it.</p>
-    <div class="amount-hero"><span class="amount-cur">Rs</span><input id="rcAmount" type="number" inputmode="numeric" placeholder="Actual cash"></div>
+    <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="rcAmount" type="number" inputmode="numeric" placeholder="Actual cash"></div>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="rcCancel">Cancel</button><button class="btn" type="button" id="rcSave">Fix balance</button></div>`);
     $('#rcCancel').onclick=closeModal;
     $('#rcSave').onclick=()=>{ const actual=parseInt($('#rcAmount').value,10); if(isNaN(actual))return; const diff=actual-(bal[cash.id]||0);
@@ -1494,8 +1494,8 @@ function bindEventButtons(){
 function openEventModal(){
   const s=t();
   openModal(`<h2>${esc(s.addEvent)}</h2><form id="evForm">
-    <label for="evName">${esc(s.eventName)}</label><input id="evName" required placeholder="e.g. Marriage">
-    <label for="evDate">${esc(s.eventDate)}</label><input id="evDate" type="date" required>
+    <label for="evName">${esc(s.eventName)}</label><input autocomplete="off" id="evName" required placeholder="e.g. Marriage">
+    <label for="evDate">${esc(s.eventDate)}</label><input autocomplete="off" id="evDate" type="date" required>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="evCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   $('#evCancel').onclick=closeModal;
@@ -1507,12 +1507,12 @@ function openEventModal(){
 function openEventItemModal(ev,existing){
   const s=t(), today=todayIso();
   openModal(`<h2>${esc(s.addItem)} — ${esc(ev.name)}</h2><form id="eiForm">
-    <label for="eiName">${esc(s.itemName)}</label><input id="eiName" required placeholder="e.g. Band baja" value="${esc(existing?existing.name:'')}">
+    <label for="eiName">${esc(s.itemName)}</label><input autocomplete="off" id="eiName" required placeholder="e.g. Band baja" value="${esc(existing?existing.name:'')}">
     <div class="chips">${['Band baja','Tent + DJ','Vehicle / bus','Catering','Videography','Car booking','Bride / bridal','Photography','Makeup','Clothes','Jewellery'].map(n=>`<button type="button" class="chip" data-item-chip="${n}">${n}</button>`).join('')}</div>
-    <label for="eiTotal">${esc(s.totalAmount)} (Rs) — leave 0 if not decided yet</label><input id="eiTotal" type="number" inputmode="numeric" min="0" value="${existing?existing.total:0}">
-    <label for="eiAdvance">${esc(s.advancePaid)} (Rs)</label><input id="eiAdvance" type="number" inputmode="numeric" min="0" value="0">
+    <label for="eiTotal">${esc(s.totalAmount)} (Rs) — leave 0 if not decided yet</label><input autocomplete="off" id="eiTotal" type="number" inputmode="numeric" min="0" value="${existing?existing.total:0}">
+    <label for="eiAdvance">${esc(s.advancePaid)} (Rs)</label><input autocomplete="off" id="eiAdvance" type="number" inputmode="numeric" min="0" value="0">
     <label for="eiAccount">${esc(s.account)}</label><select id="eiAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions('cash')}</select>
-    <label for="eiDate">${esc(s.date)}</label><input id="eiDate" type="date" required value="${today}">
+    <label for="eiDate">${esc(s.date)}</label><input autocomplete="off" id="eiDate" type="date" required value="${today}">
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="eiCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   $('#eiCancel').onclick=closeModal;
@@ -1531,9 +1531,9 @@ function openEventPayModal(ev,it){
   const s=t(), today=todayIso(), remaining=Math.max(0,it.total-(it.payments||[]).reduce((a,p)=>a+p.amount,0));
   openModal(`<h2>${esc(s.payAdvance)} — ${esc(it.name)}</h2><form id="epForm">
     <p class="muted">${esc(s.stillToPay)} Rs ${fmtRs(remaining)}</p>
-    <label for="epAmount">${esc(s.amount)} (Rs)</label><input id="epAmount" type="number" inputmode="numeric" min="1" max="${remaining}" required>
+    <label for="epAmount">${esc(s.amount)} (Rs)</label><input autocomplete="off" id="epAmount" type="number" inputmode="numeric" min="1" max="${remaining}" required>
     <label for="epAccount">${esc(s.account)}</label><select id="epAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions('cash')}</select>
-    <label for="epDate">${esc(s.date)}</label><input id="epDate" type="date" required value="${today}">
+    <label for="epDate">${esc(s.date)}</label><input autocomplete="off" id="epDate" type="date" required value="${today}">
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="epCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   $('#epCancel').onclick=closeModal;
@@ -1546,10 +1546,10 @@ function openEventPayModal(ev,it){
 function openAccountModal(acc){
   const s=t();
   openModal(`<h2>${esc(acc?s.edit:s.addAccount)}</h2><form id="accForm">
-    <label for="aName">${esc(s.name)}</label><input id="aName" required value="${esc(acc?acc.name:'')}" placeholder="e.g. IME Pay">
+    <label for="aName">${esc(s.name)}</label><input autocomplete="off" id="aName" required value="${esc(acc?acc.name:'')}" placeholder="e.g. IME Pay">
     <label for="aOpening">${esc(s.openingBalance)} (Rs)</label>
-    <input id="aOpening" type="number" inputmode="numeric" value="${acc?acc.openingBalance:0}">
-    ${acc?`<div class="switch-row"><span>${esc(s.archive)}</span><input type="checkbox" id="aArchived" ${acc.archived?'checked':''}></div>`:''}
+    <input autocomplete="off" id="aOpening" type="number" inputmode="numeric" value="${acc?acc.openingBalance:0}">
+    ${acc?`<div class="switch-row"><span>${esc(s.archive)}</span><input autocomplete="off" type="checkbox" id="aArchived" ${acc.archived?'checked':''}></div>`:''}
     <div class="row" style="margin-top:16px"><button class="btn secondary" type="button" id="aCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   $('#aCancel').onclick=closeModal;
@@ -1566,9 +1566,9 @@ function openTransferModal(){
     <label for="trFrom">${esc(s.from)}</label><select id="trFrom">${accountOptions('bank')}</select>
     <label for="trTo">${esc(s.to)}</label><select id="trTo">${accountOptions('cash')}</select>
     ${currencyField('trCurrency','NPR')}
-    <label for="trAmount">${esc(s.amount)}</label><input id="trAmount" type="number" inputmode="numeric" min="1" required>
-    <label for="trLabel">${esc(s.label)}</label><input id="trLabel" placeholder="e.g. ATM withdrawal">
-    <label for="trDate">${esc(s.date)}</label><input id="trDate" type="date" required value="${today}">
+    <label for="trAmount">${esc(s.amount)}</label><input autocomplete="off" id="trAmount" type="number" inputmode="numeric" min="1" required>
+    <label for="trLabel">${esc(s.label)}</label><input autocomplete="off" id="trLabel" placeholder="e.g. ATM withdrawal">
+    <label for="trDate">${esc(s.date)}</label><input autocomplete="off" id="trDate" type="date" required value="${today}">
     <p id="trError" class="muted" role="alert"></p>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="trCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
@@ -1585,14 +1585,14 @@ function openTransferModal(){
 function openUdharoModal(){
   const s=t(), today=todayIso();
   openModal(`<h2>${esc(s.addUdharo)}</h2><form id="uForm">
-    <label for="uPerson">${esc(s.person)}</label><input id="uPerson" required>
+    <label for="uPerson">${esc(s.person)}</label><input autocomplete="off" id="uPerson" required>
     <label for="uDir">${esc(s.udharo)}</label><select id="uDir">
       <option value="lent">${esc(s.lent)}</option><option value="borrowed">${esc(s.borrowed)}</option></select>
     <label for="uAccount">${esc(s.account)}</label><select id="uAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions('cash')}</select>
     ${currencyField('uCurrency','NPR')}
-    <label for="uAmount">${esc(s.amount)}</label><input id="uAmount" type="number" inputmode="numeric" min="1" required>
-    <label for="uDate">${esc(s.date)}</label><input id="uDate" type="date" required value="${today}">
-    <label for="uDue">${esc(s.dueDate)}</label><input id="uDue" type="date">
+    <label for="uAmount">${esc(s.amount)}</label><input autocomplete="off" id="uAmount" type="number" inputmode="numeric" min="1" required>
+    <label for="uDate">${esc(s.date)}</label><input autocomplete="off" id="uDate" type="date" required value="${today}">
+    <label for="uDue">${esc(s.dueDate)}</label><input autocomplete="off" id="uDue" type="date">
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="uCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   $('#uCancel').onclick=closeModal; bindConversion('uAmount','uCurrency');
@@ -1610,8 +1610,8 @@ function openRepayModal(u){
   openModal(`<h2>${esc(s.repay)} — ${esc(u.person)}</h2><form id="rForm">
     <p class="muted">${esc(s.remaining)} Rs ${fmtRs(out)}</p>
     <label for="rAccount">${esc(s.account)}</label><select id="rAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions(u.accountId||'cash')}</select>
-    <label for="rAmount">${esc(s.amount)} (Rs)</label><input id="rAmount" type="number" inputmode="numeric" min="1" max="${out}" required value="${out}">
-    <label for="rDate">${esc(s.date)}</label><input id="rDate" type="date" required value="${today}">
+    <label for="rAmount">${esc(s.amount)} (Rs)</label><input autocomplete="off" id="rAmount" type="number" inputmode="numeric" min="1" max="${out}" required value="${out}">
+    <label for="rDate">${esc(s.date)}</label><input autocomplete="off" id="rDate" type="date" required value="${today}">
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="rCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   $('#rCancel').onclick=closeModal;
@@ -1630,11 +1630,11 @@ function renderSettings(){
         <div class="pill-toggle" id="langSel"><button type="button" data-v="en" class="${st.lang==='en'?'on':''}">English</button><button type="button" data-v="ne" class="${st.lang==='ne'?'on':''}">नेपाली</button></div></div>
       <div class="switch-row"><span>Mode</span>
         <div class="pill-toggle" id="modeSel"><button type="button" data-v="student" class="${st.mode!=='family'?'on':''}">Student</button><button type="button" data-v="family" class="${st.mode==='family'?'on':''}">Family</button></div></div>
-      <div class="switch-row"><span>${esc(s.theme)}</span><input type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
+      <div class="switch-row"><span>${esc(s.theme)}</span><input autocomplete="off" type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
       <div class="switch-row"><span>Bank/wallet notification reader</span><button type="button" class="btn small secondary" id="notifAccess">Enable</button></div>
       <div class="switch-row"><span>Accent colour</span><div style="display:flex;gap:8px">${[['#ea580c','Orange'],['#16a34a','Green'],['#2563eb','Blue'],['#db2777','Pink'],['#0f766e','Teal'],['#292524','Black']].map(([c,n])=>`<button type="button" data-accent="${c}" aria-label="${n}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${(st.accent||'#ea580c')===c?'var(--text)':'transparent'}"></button>`).join('')}</div></div>
-      <div class="switch-row"><span>${esc(s.reminder)}</span><input type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
-      <div class="switch-row"><span>${esc(s.reminderTime)}</span><input type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
+      <div class="switch-row"><span>${esc(s.reminder)}</span><input autocomplete="off" type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
+      <div class="switch-row"><span>${esc(s.reminderTime)}</span><input autocomplete="off" type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
     </section>
     <section class="card" data-panel="set:updates"><h2>App updates</h2>
       <p class="muted" id="updateInfo">Basic updates download over the air (OTA) inside the app. Feature updates download the APK file and open Android installer. Updates are signature-checked; your hisab is never sent anywhere.</p>
@@ -1647,7 +1647,7 @@ function renderSettings(){
     <section class="card" data-panel="set:backup"><h2>${esc(s.backup)}</h2>
       <div class="row"><button class="btn secondary" id="expJson" type="button">${esc(s.exportJson)}</button>
       <button class="btn secondary" id="expCsv" type="button">${esc(s.exportCsv)}</button></div>
-      <label for="impFile">${esc(s.importJson)}</label><input type="file" id="impFile" accept="application/json,.json">
+      <label for="impFile">${esc(s.importJson)}</label><input autocomplete="off" type="file" id="impFile" accept="application/json,.json">
       <h3 style="margin-top:18px">${esc(s.encryptedBackup)}</h3>
       <label for="backupPass">${esc(s.passphrase)}</label>
       <input id="backupPass" type="password" autocomplete="new-password">
@@ -1832,7 +1832,7 @@ function endCycleAndStartNew(){
 // ---------- Modals & toast ----------
 typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDefault(),true);
 function openModal(html){ document.body.classList.add('modal-open');
-  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m) m.style.maxHeight=(visualViewport.height-8)+'px'; }); }
+  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m){m.style.maxHeight=(visualViewport.height-8)+'px'; m.scrollTop=0;} const b=document.querySelector('.modal-back'); if(b) b.style.height=visualViewport.height+'px'; }); }
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
@@ -1876,15 +1876,15 @@ function openSubscriptionModal(sub){
   const s=t(), cycle=activeCycle();
   openModal(`<h2>${sub?esc(s.edit):'Add subscription / bill'}</h2><form id="subForm" class="entry-form">
     <div class="amount-row"><select aria-label="Currency" disabled><option>Rs</option></select>
-    <input id="subAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${sub?sub.amount:''}" aria-label="Amount"></div>
-    <input id="subName" required value="${esc(sub?sub.name:'')}" placeholder="What bill? e.g. Internet, Gym, Netflix" style="margin-top:12px;font-size:17px">
+    <input autocomplete="off" id="subAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${sub?sub.amount:''}" aria-label="Amount"></div>
+    <input autocomplete="off" id="subName" required value="${esc(sub?sub.name:'')}" placeholder="What bill? e.g. Internet, Gym, Netflix" style="margin-top:12px;font-size:17px">
     <div class="form-grid">
       <div><label for="subEvery">Repeats</label><select id="subEvery">${[1,2,3,6,12].map(m=>`<option value="${m}" ${sub&&sub.everyMonths===m?'selected':''}>${m===1?'Every month':'Every '+m+' months'}</option>`).join('')}</select></div>
       <div><label for="subAccount">Account</label><select id="subAccount"><option value="">No account</option>${accountOptions(sub?sub.accountId:'cash')}</select></div>
     </div>
     <div class="form-grid">
-      <div><label for="subLastPaid">Already paid on</label><input id="subLastPaid" type="date" value="${sub&&sub.lastPaid?sub.lastPaid:''}"></div>
-      <div><label for="subDue">Next due <span class="muted" id="subDueBs"></span></label><input id="subDue" type="date" required value="${sub?sub.nextDue:todayIso()}"></div>
+      <div><label for="subLastPaid">Already paid on</label><input autocomplete="off" id="subLastPaid" type="date" value="${sub&&sub.lastPaid?sub.lastPaid:''}"></div>
+      <div><label for="subDue">Next due <span class="muted" id="subDueBs"></span></label><input autocomplete="off" id="subDue" type="date" required value="${sub?sub.nextDue:todayIso()}"></div>
     </div>
     <p class="muted" style="margin:8px 0 0;font-size:13px">Already paid = reminder only, no expense added.</p>
     <label for="subCategory">Category</label><select id="subCategory"><option value="">Daily expense</option>${cycle.fixed.map(f=>`<option value="${f.id}" ${sub&&sub.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
@@ -1922,7 +1922,7 @@ function openEntryModal(opts){
     <form id="entryForm" class="entry-form">
       <div class="amount-row">
         <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>Rs</option><option value="INR" ${opts.currency==='INR'?'selected':''}>₹</option></select>
-        <input id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
+        <input autocomplete="off" id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
       </div>
       <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
       <div class="form-grid">
@@ -1936,12 +1936,12 @@ function openEntryModal(opts){
       ${opts.kind==='daily'?`<input id="eNewCategory" type="text" placeholder="Write new category name" autocomplete="off" hidden>`:''}
       <div class="form-grid">
         <div><label for="eDate">Date <span class="muted" id="eDateBs"></span></label>
-        <input id="eDate" type="date" required value="${opts.date||today}"></div>
+        <input autocomplete="off" id="eDate" type="date" required value="${opts.date||today}"></div>
         ${opts.kind==='daily'&&isFamily()?`<div><label for="eMember">For whom?</label>
         <select id="eMember"><option value="">No tag</option>${MEMBERS.map(m=>`<option value="${m}" ${opts.member===m?'selected':''}>${m}</option>`).join('')}</select></div>`:`<div><label>Receipt</label><label class="receipt-btn" for="eReceipt">Upload PDF / photo</label></div>`}
       </div>
       ${opts.kind==='daily'&&isFamily()?`<label class="receipt-btn" for="eReceipt">Upload receipt PDF / photo</label>`:''}
-      <input id="eReceipt" type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png" hidden>
+      <input autocomplete="off" id="eReceipt" type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png" hidden>
       <p class="muted" id="receiptStatus"></p>
       <div id="receiptPreview">${opts.receipt?`${opts.receipt.startsWith('data:application/pdf')?'<p class="muted">Receipt PDF attached</p>':`<img class="receipt-full" src="${opts.receipt}" alt="Receipt photo">`}<button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`:''}</div>
       <p id="eError" class="muted" role="alert"></p>
@@ -2041,19 +2041,19 @@ function openFixedModal(fixed){
   openModal(`<h2>${esc(fixed?s.edit:s.addFixed)}</h2>
     <form id="fixedForm">
       <div class="chips" style="margin:0 0 6px">${monthlyCategories().map(c=>`<button type="button" class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-      <label for="fName">${esc(s.categoryName)}</label><input id="fName" type="text" required value="${esc(fixed?fixed.name:'')}" placeholder="e.g. Gym">
+      <label for="fName">${esc(s.categoryName)}</label><input autocomplete="off" id="fName" type="text" required value="${esc(fixed?fixed.name:'')}" placeholder="e.g. Gym">
       ${currencyField('fCurrency', fixed?fixed.currency:'NPR')}
-      <div class="switch-row"><span>${esc(s.recurring)}</span><input type="checkbox" id="fRecurring" ${!fixed||fixed.recurring!==false?'checked':''}></div>
+      <div class="switch-row"><span>${esc(s.recurring)}</span><input autocomplete="off" type="checkbox" id="fRecurring" ${!fixed||fixed.recurring!==false?'checked':''}></div>
       <label for="fPayType">Payment type</label>
       <select id="fPayType"><option value="monthly" ${fixed&&fixed.prepaid?'':'selected'}>Monthly budget</option>
       <option value="prepaid" ${fixed&&fixed.prepaid?'selected':''}>Prepaid — paid for many months (e.g. Gym Rs 2,500 / 3 months)</option></select>
       <div id="fPrepaidFields" ${fixed&&fixed.prepaid?'':'hidden'}>
         <label for="fMonths">Months covered</label>
         <select id="fMonths">${[2,3,4,6,9,12].map(m=>`<option value="${m}" ${fixed&&fixed.prepaid&&fixed.prepaid.months===m?'selected':''}>${m} months</option>`).join('')}</select>
-        <label for="fStart">Paid / start date</label><input id="fStart" type="date" value="${fixed&&fixed.prepaid?fixed.prepaid.start:todayIso()}">
+        <label for="fStart">Paid / start date</label><input autocomplete="off" id="fStart" type="date" value="${fixed&&fixed.prepaid?fixed.prepaid.start:todayIso()}">
         <label for="fAccount">${esc(s.account)}</label><select id="fAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions(fixed&&fixed.prepaid?fixed.prepaid.accountId:'cash')}</select>
       </div>
-      <label for="fAmount" id="fAmountLabel">${fixed&&fixed.prepaid?'Total paid':'Amount'}</label><input id="fAmount" type="number" inputmode="numeric" min="1" required value="${fixed?(fixed.prepaid?(fixed.currency==='INR'&&fixed.originalAmount?fixed.originalAmount:fixed.prepaid.total):(fixed.currency==='INR'?fixed.originalAmount:fixed.amount)):''}">
+      <label for="fAmount" id="fAmountLabel">${fixed&&fixed.prepaid?'Total paid':'Amount'}</label><input autocomplete="off" id="fAmount" type="number" inputmode="numeric" min="1" required value="${fixed?(fixed.prepaid?(fixed.currency==='INR'&&fixed.originalAmount?fixed.originalAmount:fixed.prepaid.total):(fixed.currency==='INR'?fixed.originalAmount:fixed.amount)):''}">
       <p class="muted" id="fMonthlyHint"></p>
       <div class="row" style="margin-top:16px">
         <button class="btn secondary" type="button" id="fCancel">${esc(s.cancel)}</button>
@@ -2089,9 +2089,9 @@ function openEditCycleModal(){
   const s=t(), cycle=activeCycle();
   openModal(`<h2>${esc(s.editCycle)}</h2>
     <form id="cycleForm">
-      <label for="cAmount">${esc(s.amountReceived)}</label><input id="cAmount" type="number" inputmode="numeric" min="0" value="${cycle.initial||''}">
-      <label for="cStart">${esc(s.startDate)}</label><input id="cStart" type="date" required value="${cycle.start}">
-      <label for="cEnd">${esc(s.endDate)}</label><input id="cEnd" type="date" required value="${cycle.end}">
+      <label for="cAmount">${esc(s.amountReceived)}</label><input autocomplete="off" id="cAmount" type="number" inputmode="numeric" min="0" value="${cycle.initial||''}">
+      <label for="cStart">${esc(s.startDate)}</label><input autocomplete="off" id="cStart" type="date" required value="${cycle.start}">
+      <label for="cEnd">${esc(s.endDate)}</label><input autocomplete="off" id="cEnd" type="date" required value="${cycle.end}">
       <p id="cError" class="muted" role="alert"></p>
       <div class="row" style="margin-top:14px">
         <button class="btn secondary" type="button" id="cCancel">${esc(s.cancel)}</button>
@@ -2121,7 +2121,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=370; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=371; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
