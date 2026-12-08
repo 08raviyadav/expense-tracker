@@ -619,7 +619,7 @@ const CHAT_CATEGORIES=[
   ['recharge','Mobile recharge',['recharge','ntc','ncell','topup','top-up']],
   ['gym','Gym',['gym','fitness']],
   ['hostel','Hostel / room rent',['hostel','room rent','rent','landlord']],
-  ['transport','Transport / bus pass',['bus','taxi','pathao','indrive','transport','petrol','diesel','fuel']],
+  ['transport','Transport',['bus','taxi','pathao','indrive','transport','petrol','diesel','fuel','car','driving','licence','license','vehicle','bike','scooter','parking']],
   ['books','Books / notes',['book','notes','stationery','photocopy','printing']],
   ['form','Exam form reserve',['exam form','form fee','lok sewa form','application fee']],
   ['health','Health',['pharmacy','medicine','hospital','clinic','medical']],
@@ -694,6 +694,11 @@ function parseChatExpenses(text, accounts, categories, today){
   });
   return out;
 }
+function suggestedCategoryOptions(cycle){
+  return ['Transport','Health','Education','Clothing','Entertainment','Other']
+    .filter(n=>!cycle.fixed.some(f=>f.name.toLowerCase()===n.toLowerCase()))
+    .map(n=>`<option value="create:${n}">+ Create category: ${n}</option>`).join('');
+}
 function openChatPreview(items){
   const cycle=activeCycle();
   const rows=items.map((it,i)=>{
@@ -709,7 +714,7 @@ function openChatPreview(items){
         </select>
       </div>
       <select data-chat-category="${i}" aria-label="Category">
-        <option value="">Daily expense (no category)</option>${createOpt}
+        <option value="">Daily expense (no category)</option>${createOpt}${suggestedCategoryOptions(cycle)}
         ${cycle.fixed.map(f=>`<option value="${f.id}" ${it.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}
       </select>
       ${it.prepaidMonths?`<div class="row"><label style="flex:1">Prepaid months<input type="number" min="2" max="24" data-chat-months="${i}" value="${it.prepaidMonths}"></label><p class="muted" style="flex:1">Rs ${fmtRs(Math.ceil(it.amount/it.prepaidMonths))}/month · starts ${esc(fmtBs(it.date,state.settings.lang))}</p></div>`:''}
@@ -1649,7 +1654,7 @@ function openEntryModal(opts){
       <input id="eLabel" type="text" value="${esc(opts.label||'')}" autocomplete="off">
       ${opts.kind==='daily'?`<label for="eCategory">${esc(s.category)}</label>
       <select id="eCategory"><option value="">${esc(s.dailyExpense)}</option>
-      ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>`:''}
+      ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}${suggestedCategoryOptions(activeCycle())}</select>`:''}
       ${opts.kind==='daily'?`<label for="eMember">For whom?</label>
       <select id="eMember"><option value="">No tag</option>${MEMBERS.map(m=>`<option value="${m}" ${opts.member===m?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <label for="eAccount">${esc(s.account)}</label>
@@ -1724,7 +1729,14 @@ function openEntryModal(opts){
     const currency=$('#eCurrency').value;
     const amount=toNpr(originalAmount,currency); // all totals stay in NPR
     const cycle=activeCycle();
-    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:opts.kind==='daily'?($('#eCategory').value||null):null,member:opts.kind==='daily'?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receipt:receiptData};
+    let entryCategoryId=opts.kind==='daily'?($('#eCategory').value||null):null;
+    if(entryCategoryId&&entryCategoryId.startsWith('create:')){
+      const name=entryCategoryId.slice(7);
+      let cat=cycle.fixed.find(f=>f.name.toLowerCase()===name.toLowerCase());
+      if(!cat){ cat={id:uid(),name,amount,recurring:false}; cycle.fixed.push(cat); }
+      entryCategoryId=cat.id;
+    }
+    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receipt:receiptData};
     if(opts.editingId){
       Object.assign(cycle.entries.find(x=>x.id===opts.editingId), data);
     } else {
