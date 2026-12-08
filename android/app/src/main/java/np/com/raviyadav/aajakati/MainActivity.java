@@ -91,6 +91,8 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface public String getPendingTxns(){ android.content.SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE); String v=p.getString("pending",""); p.edit().remove("pending").apply(); return v; }
+        @JavascriptInterface public void openNotificationAccess(){ try{ startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }catch(Exception ignored){} }
         @JavascriptInterface public void saveFile(String name, String content, String type) {
             runOnUiThread(() -> {
                 pendingSaveName = name;
