@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.1.8",
-    "code": 318,
+    "version": "3.1.9",
+    "code": 319,
     "minNativeCode": 8,
-    "notes": "Receipt opens form first not file picker",
+    "notes": "Minimal glass expense form amount first",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "a2b2a9d5eda97b6ac9ed0bd6661b9d84fb4325829863626e40f7d2d49b46d419"
+        "sha256": "8a24dbf9888ce459c7f0c7b5e59c9fc6ad851f6256c7b7b60d39c2b06718bd56"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "8da71183433ea33904cd2205cd8bd5832364c180e467a8fc06d6cba4334276cf"
+        "sha256": "bf41570328929b378e0d12a32765afd43009949d4d840c5f8432a0ab561c9390"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "hsedwR/j19wKhlxpYgtaz2V24K0U1C+gVTOgzqGhqqWbC5e7Bvv1PUnaWWjfl9sjfGX8XjmL7d2lui2ARN6NRjnXH8mUim5qFpevy2GvkkUfiaL5hZJomVUhsvcxGDpBM0Dk43brkZPwnB8x4MTspjLEsS3ywGFcj0QaNHBCmmCA9+nytg0UVedXGFGNXDxdw0NFQwoZT4Lb7cLSm1zEVAwYgelQ4MaAbwm5Hjkl2Nt+V43q6XqTxS8LhLyDr2zgyVXWPI3+jTyrUKxEq3S8rGq4UIXffz5K4c2aV9VHWXD2t+qKKtnCVDhSTnhB52ZC4FSGVhLuzv7U7cFWdQaV1aVrLiSgazK3X9iZMjT48sXcCMZk4buJUpyVOPNSEq9D/4ZqxkuprjtlVx9dBthhszYMTyAcmaH8kvvjN/nUSFrHQzYjeLNEeHUjw+OHyQWwBQdPvIvUgWx9GK6yJMzcjwGqH5+jZjdUGOwpy7CEbP0W1tZfa5RrB5jMPn2iUZtT"
+  "signature": "ZSKVjrS3HIuZKFlYH/uLHUgIL3rFHTC8LpWrIt1xrV3lC1js2ksUcy+8F8VastwuFS6Nqg7Buewv/f06qG574hoZ1Jc1ho2KB9rAHlJPrLTIVqE3ayQSjcIzlw/avFCECFPZ1Om5cvZGaBqEX9iuh3/EASH2a56KoLd7F9BrqdwXFjOWnTyjNIdhYwXRmVk+oPH8ZRqrD+dz/GU4AFdburP5glD7LBdjs0tuH6yesbOpO/MoxTVdvHrQ73yJYD1iI4Hhq8LsxbDaJX/fmCmdM4q6jn6wafzjMAfTlaGZOmt4HcLsohJ1rKIdxB7Yi/XboEs4N+Nkv1JOUFTejlYEoJU8FMkwPgYoFqvh3EG90UUyf84Nc86vr77Pr1fNAN/ePHosYjOtfxFcDOB4rBKqU/wY/AyqVMcpbEB5Z4Ppv0suaK801FcJ1HEy8oYLwf4l1VPJXoLKwt/1LtyJS5xoBUb8TXAIwoNSQQeD7jRYWlrOny9BY4FQuwltzXP1bAUr"
 }

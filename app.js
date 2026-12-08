@@ -1684,26 +1684,30 @@ function compressReceipt(file){
 function openEntryModal(opts){
   const s=t(), today=todayIso();
   const shownAmount = opts.currency==='INR' ? (opts.originalAmount||'') : (opts.amount||'');
-  openModal(`<h2>${esc(opts.kind==='extra_in'?s.addExtra:s.addEntry)}</h2>
-    <form id="entryForm">
-      <label for="eLabel">${esc(s.label)}</label>
-      <input id="eLabel" type="text" value="${esc(opts.label||'')}" autocomplete="off">
-      ${opts.kind==='daily'?`<label for="eCategory">${esc(s.category)}</label>
-      <select id="eCategory"><option value="">${esc(s.dailyExpense)}</option>
-      ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}${suggestedCategoryOptions(activeCycle())}</select>
-      <input id="eNewCategory" type="text" placeholder="Write new category name" autocomplete="off" hidden>`:''}
-      ${opts.kind==='daily'?`<label for="eMember">For whom?</label>
-      <select id="eMember"><option value="">No tag</option>${MEMBERS.map(m=>`<option value="${m}" ${opts.member===m?'selected':''}>${m}</option>`).join('')}</select>`:''}
-      <label for="eAccount">${esc(s.account)}</label>
-      <select id="eAccount"><option value="">${esc(s.noAccount)}</option>
-      ${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${opts.accountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
-      ${currencyField('eCurrency', opts.currency)}
-      <label for="eAmount">${esc(s.amount)}</label>
-      <input id="eAmount" type="number" inputmode="numeric" min="1" required value="${shownAmount}">
-      <label for="eDate">${esc(s.date)} <span class="muted" id="eDateBs"></span></label>
-      <input id="eDate" type="date" required value="${opts.date||today}">
-      <label for="eReceipt">Receipt — PDF or photo (JPEG/PNG), read automatically</label>
-      <input id="eReceipt" type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png">
+  openModal(`<div class="sheet-grab"></div><h2 class="sheet-title">${esc(opts.kind==='extra_in'?s.addExtra:s.addEntry)}</h2>
+    <form id="entryForm" class="entry-form">
+      <div class="amount-row">
+        <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>Rs</option><option value="INR" ${opts.currency==='INR'?'selected':''}>₹</option></select>
+        <input id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
+      </div>
+      <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
+      <div class="form-grid">
+        ${opts.kind==='daily'?`<div><label for="eCategory">Category</label>
+        <select id="eCategory"><option value="">Daily expense</option>
+        ${sortedCategoriesByFrequency(activeCycle()).map(f=>`<option value="${f.id}" ${opts.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}${suggestedCategoryOptions(activeCycle())}</select></div>`:''}
+        <div><label for="eAccount">Account</label>
+        <select id="eAccount"><option value="">No account</option>
+        ${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${opts.accountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
+      </div>
+      ${opts.kind==='daily'?`<input id="eNewCategory" type="text" placeholder="Write new category name" autocomplete="off" hidden>`:''}
+      <div class="form-grid">
+        <div><label for="eDate">Date <span class="muted" id="eDateBs"></span></label>
+        <input id="eDate" type="date" required value="${opts.date||today}"></div>
+        ${opts.kind==='daily'&&isFamily()?`<div><label for="eMember">For whom?</label>
+        <select id="eMember"><option value="">No tag</option>${MEMBERS.map(m=>`<option value="${m}" ${opts.member===m?'selected':''}>${m}</option>`).join('')}</select></div>`:`<div><label>Receipt</label><label class="receipt-btn" for="eReceipt">Upload PDF / photo</label></div>`}
+      </div>
+      ${opts.kind==='daily'&&isFamily()?`<label class="receipt-btn" for="eReceipt">Upload receipt PDF / photo</label>`:''}
+      <input id="eReceipt" type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png" hidden>
       <p class="muted" id="receiptStatus"></p>
       <div id="receiptPreview">${opts.receipt?`${opts.receipt.startsWith('data:application/pdf')?'<p class="muted">Receipt PDF attached</p>':`<img class="receipt-full" src="${opts.receipt}" alt="Receipt photo">`}<button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`:''}</div>
       <p id="eError" class="muted" role="alert"></p>
@@ -1775,7 +1779,7 @@ function openEntryModal(opts){
       if(!cat){ cat={id:uid(),name,amount,recurring:false}; cycle.fixed.push(cat); }
       entryCategoryId=cat.id;
     }
-    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receipt:receiptData};
+    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receipt:receiptData};
     if(opts.editingId){
       Object.assign(cycle.entries.find(x=>x.id===opts.editingId), data);
     } else {

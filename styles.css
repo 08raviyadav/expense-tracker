@@ -155,3 +155,14 @@ button.pie-leg{padding:6px 8px}
 .event-actions{display:flex;align-items:center;gap:6px;flex:none}
 .event-actions button{background:none;border:0;color:var(--muted)}
 .event-actions .btn{padding:8px 16px;border-radius:999px}
+
+.sheet-grab{width:44px;height:5px;border-radius:99px;background:var(--border);margin:0 auto 14px}
+.sheet-title{margin:0 0 16px;font-size:24px}
+.entry-form label{margin:12px 0 5px;font-size:13.5px;color:var(--muted)}
+.entry-form input,.entry-form select{padding:12px 13px;border-radius:16px;background:color-mix(in srgb,var(--surface) 72%,transparent)}
+.amount-row{display:flex;gap:10px;align-items:stretch}
+.amount-row select{width:76px;flex:none;font-weight:800;color:var(--orange);text-align:center}
+.amount-row input{font-size:34px;font-weight:800;padding:10px 14px}
+#eLabel{margin-top:12px;font-size:17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.receipt-btn{display:block;text-align:center;padding:12px;border:1.5px dashed var(--border);border-radius:16px;color:var(--orange)!important;font-weight:750;cursor:pointer;background:color-mix(in srgb,var(--surface) 55%,transparent)}
