@@ -996,7 +996,10 @@ function openQuickSheet(){
   });
   $('#extraBtn').onclick=()=>openEntryModal({kind:'extra_in',label:'',amount:''});
 }
-function renderHome(){
+function checkPendingTxns(){ try{ if(!window.AndroidBridge||!AndroidBridge.getPendingTxns) return; const raw=AndroidBridge.getPendingTxns(); if(!raw) return;
+  const first=raw.split('\n---\n')[0]; const parsed=parsePaymentMessage(first,state.accounts);
+  if(parsed&&parsed.amount) openEntryModal(parsed); }catch(e){} }
+function renderHome(){ setTimeout(checkPendingTxns,600);
   const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
   const lang=state.settings.lang;
   const todayEntries=cycle.entries.filter(e=>e.date===today).slice().reverse();
@@ -1616,6 +1619,7 @@ function renderSettings(){
       <div class="switch-row"><span>Mode</span>
         <div class="pill-toggle" id="modeSel"><button type="button" data-v="student" class="${st.mode!=='family'?'on':''}">Student</button><button type="button" data-v="family" class="${st.mode==='family'?'on':''}">Family</button></div></div>
       <div class="switch-row"><span>${esc(s.theme)}</span><input type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
+      <div class="switch-row"><span>Bank/wallet notification reader</span><button type="button" class="btn small secondary" id="notifAccess">Enable</button></div>
       <div class="switch-row"><span>Accent colour</span><div style="display:flex;gap:8px">${[['#ea580c','Orange'],['#16a34a','Green'],['#2563eb','Blue'],['#db2777','Pink'],['#0f766e','Teal'],['#292524','Black']].map(([c,n])=>`<button type="button" data-accent="${c}" aria-label="${n}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${(st.accent||'#ea580c')===c?'var(--text)':'transparent'}"></button>`).join('')}</div></div>
       <div class="switch-row"><span>${esc(s.reminder)}</span><input type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminderTime)}</span><input type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
@@ -1647,6 +1651,7 @@ function renderSettings(){
   bindSeg('set','general');
   document.querySelectorAll('#langSel button').forEach(b=>b.onclick=()=>{ st.lang=b.dataset.v; saveState(); render(); });
   document.querySelectorAll('#modeSel button').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.v; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); });
+  const na=$('#notifAccess'); if(na) na.onclick=()=>{ if(window.AndroidBridge&&AndroidBridge.openNotificationAccess) AndroidBridge.openNotificationAccess(); else toast('Android app only'); };
   document.querySelectorAll('[data-accent]').forEach(b=>b.onclick=()=>{st.accent=b.dataset.accent;saveState();applyAccent();render();});
   $('#themeCb').onchange=e=>{ st.theme=e.target.checked?'dark':'light'; saveState(); render(); };
   $('#remCb').onchange=async e=>{

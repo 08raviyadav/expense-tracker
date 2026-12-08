@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.5.7",
-    "code": 357,
-    "minNativeCode": 8,
-    "notes": "History date range view",
+    "version": "3.5.8",
+    "code": 358,
+    "minNativeCode": 11,
+    "notes": "Notification reader",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "726887c3d830b5070292a5a7f1c8b6de0179484f7eec3283cf6aed469921c6f0"
+        "sha256": "bb1b5b68b1ab0fc8da3b88a91831abd7a0e61a7c1deb17611a85016b6b4e946f"
       }
     ]
   },
   "feature": {
-    "version": "1.0.9",
-    "code": 10,
-    "notes": "Fix dead Save and Cancel buttons",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
-    "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
+    "version": "1.1.0",
+    "code": 11,
+    "notes": "Bank wallet notification reader opt-in",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.1.0/AajaKati-1.1.0.apk",
+    "sha256": "bff3f5f268a29f78aceb11c1051a2b2a8849936f878aa3e4c415d7226a352412"
   },
-  "signature": "fhyV2GFJEOgrftfES3ihx+CzoiTgo84G6+xW6BYPIBjiTG/XlFlqb8hc+x5KPR6WNrW/8NbZdXbm+FXH4V2ZHkkggsacKymyFTSKjzHQ03jzmCG/1E5j27OBSv+yVFXoYXPo30NoApBShqWR8vvye/EbK52JOSwugguF/zrV7+Ri5/MUL3V9ntmNSn/HhD34JQa7gRpTdmo2Of3e394xXiJYTkgNB5+kB1dbwFyDHsgEkxoW7iKgGhoypsT4iI8mZwBfHdasGPB3zAGPijCxd99BC4aV/RrHfy+YYeW5ncmDLoNC6ZBSEmNklEsppVJHmLBxzALu8FOEJQvcuZ+RWzTq0+eKWrVTB7PFLMUy5Ia70NNuUwzB6f4XyVIXahL5OQa7pNPk6HnLFpmoadppvbIxmnsct4CqjVO5E1WU9BzBsHxABpJct656H7SF01D16/Zs19fm4fvf46bUEpMvtd2pb0Q4rDVW0ld6D0LZJ0BnXd1T/h5BVtbcaSc0shcA"
+  "signature": "Gs/Bd3ehWtImSeGFYQsTmMb5CiBgJNLRIFdnZaUXYQVZxEWYhswSF+xpqJyyhjod3x418OjrIC4nh5vNK7jOsxWgAjbc45/6F8xEc41kNddPT32SHnZCvo9wSoLNPlVGDyo9vVTDhHrtu4Q7H+vVr2XC38mkxaM29l1ockxcIpQ3t04AR41WTBgborzFnXEy6LQj2ptdB01xLa8GLt8wJkNRko5wbFz0blgs28smWQYSObQPMqjdjVhE7yffD562YIrLmqpxnPcx8JrzK+caMHM0wmSc4tKiF1i6tuz88OJRV/mel4XMBDVOm9hOGPeKlGVRqMChA8SvfuYVxCeajLEeL+5v+r09LFLt6r/w5+OLtMJIbPEwUICnHeWUlggw3IBoAPBc+Gf9nm8JhWh6UyxnWbQ1a+fI1olxk0f40Hf7lKSYeXBgH3qQvV4BlLkT14vZVVfxAJ29WDzNHPXm7I97CYqSIHrDmjkoszDrnHd/xYmJaoCgphNRCwzkDcqy"
 }
