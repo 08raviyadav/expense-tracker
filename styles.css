@@ -187,3 +187,7 @@ button.pie-leg{padding:6px 8px}
 .col-chart{padding:0 4px}
 .col-value{font-size:10.5px;white-space:nowrap}
 .row-between{display:flex;justify-content:space-between;padding:9px 2px;border-top:1px solid var(--border)}
+.entry{display:flex;align-items:center;gap:8px}
+.entry>div:first-of-type{flex:1;min-width:0}
+.entry .amt{margin-left:auto;min-width:96px;text-align:right;flex:none}
+.entry button{flex:none;width:30px;text-align:center}
