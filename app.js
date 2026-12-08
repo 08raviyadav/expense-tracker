@@ -799,7 +799,7 @@ function render(){
   } else banner.hidden = true;
   const nav = $('#bottomNav');
   if(!cycle){ nav.innerHTML=''; renderOnboarding(); return; }
-  nav.innerHTML = [['home',t().home],['list','List'],['history',t().history],['money',t().money],['cycle',t().cycle],['settings',t().settings]]
+  nav.innerHTML = [['home',t().home],['list','List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ view=b.dataset.view; render(); window.scrollTo(0,0); });
   ({home:renderHome,list:renderList,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
@@ -2001,6 +2001,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=()=>download('aaja-kati-backup.json', JSON.stringify(state,null,2), 'application/json');
+  $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
   // Evening reminder: notify once when opened after reminder time with nothing logged.
