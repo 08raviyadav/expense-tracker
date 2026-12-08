@@ -1188,8 +1188,8 @@ function shoppingPanel(){
   state.shopping=state.shopping||{items:[]}; state.itemCatalog=state.itemCatalog||[];
   const items=state.shopping.items, open=items.filter(i=>!i.bought), bought=items.filter(i=>i.bought);
   const est=open.reduce((a,i)=>a+(i.estPrice||0),0);
-  const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="width:38px;height:38px;border-radius:50%;border:2px solid var(--accent);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
-    <div><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
+  const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2px solid var(--accent);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
+    <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
     <div class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     <button type="button" data-shop-del="${i.id}" aria-label="Delete">✕</button></div>`; };
   return `<section class="card" data-panel="money:list">
@@ -1198,7 +1198,14 @@ function shoppingPanel(){
       <div style="font-size:36px;font-weight:800">~Rs ${fmtRs(est)}</div>
       <div style="opacity:.85">Tick items as you buy · log one bill at end</div></div>
     ${items.map(row).join('')||'<div class="empty">List is empty — add dal, chini, masala below</div>'}
-    <form id="shopAddForm" class="row" style="margin-top:12px"><input id="shopAdd" type="text" placeholder="+ Dal 2kg · Masala 2 pkt 120" autocomplete="off" style="flex:3"><button class="btn" type="submit" style="flex:1">Add</button></form>
+    <form id="shopAddForm" style="margin-top:12px">
+      <input id="shopAdd" type="text" placeholder="Item name · e.g. Arhar dal" autocomplete="off">
+      <div class="form-grid" style="margin-top:8px">
+        <input id="shopQty" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" aria-label="Quantity">
+        <select id="shopUnit" aria-label="Unit"><option value="kg">kg</option><option value="g">gram</option><option value="pcs" selected>pcs</option><option value="pkt">pkt</option><option value="L">litre</option><option value="ml">ml</option><option value="dozen">dozen</option></select>
+      </div>
+      <div class="row" style="margin-top:8px"><input id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
+    </form>
     ${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
     ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
   </section>`;
@@ -1215,9 +1222,7 @@ function addShoppingItem(name,qty,unit,estPrice){
 function bindShopping(){
   const form=$('#shopAddForm'); if(!form) return;
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
-    const m=txt.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(kg|g|l|ml|pkt|pcs|dozen)?\s*(?:rs\.?\s*)?(\d+)?$/i);
-    if(m&&m[1]) addShoppingItem(m[1].trim(),parseFloat(m[2]),(m[3]||'pcs').toLowerCase(),m[4]?parseInt(m[4],10):0);
-    else addShoppingItem(txt,1,'pcs',0); };
+    addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0); };
   document.querySelectorAll('[data-shop-chip]').forEach(b=>b.onclick=()=>{ const [n,q,u]=b.dataset.shopChip.split('|'); addShoppingItem(n,parseFloat(q),u,0); });
   document.querySelectorAll('[data-shop-del]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.findIndex(x=>x.id===b.dataset.shopDel); if(i<0)return; const [r]=state.shopping.items.splice(i,1); saveState(); render(); toast(t().deleted,t().undo,()=>{state.shopping.items.splice(i,0,r);saveState();render();}); });
   document.querySelectorAll('[data-shop-hist]').forEach(b=>b.onclick=()=>{ const cat=catalogItem(b.dataset.shopHist);

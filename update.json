@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.4.2",
-    "code": 342,
+    "version": "3.4.3",
+    "code": 343,
     "minNativeCode": 8,
-    "notes": "Shopping checklist plus bill total",
+    "notes": "Shopping add quantity unit amount",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "9529a69c304bd6dea7d9d205cec2150126c50bacf27198f868184d8dc22699a2"
+        "sha256": "2721dfae9639bcf343b2982b27c7f83aa4e547d408656978dc3e01b020a4673a"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.9/AajaKati-1.0.9.apk",
     "sha256": "b96cd1e5dfecc5921a91eedac52c93a0eca12499c33fa57b48a45fabff84a534"
   },
-  "signature": "RTN6Y5sxE3rZ3GaiLGVm2ZAoRlN4i6lBleGDUNC0fbsugJ/0QAC0cilIhPVj9Y4AaGYaxLLRWBaJ660nmcrE3z9Md4oL6cHtxswjjUrcIEcmvyNmvrE+u/81NGWikEUV4pMBrKx26Stzzx9KdXf4Aj2Dv+4ZRh9AySHnmwSlieSHF+Wj+j0TtRTetaFZVN7pI8KycJAjWNTAWrnQznvw40/tEGiGWNiahCIWorH+pyKDX/bxlNjK/lB2N1vst24g+TxVUL25J59cJAg6hp6rUfCJYMBWkY5cF6UR5j1XRAgZciJvFWOm9xKD5zV2ABM8Y1OVFpXx0My2iAQemZEadLCVe8B4YuAPaeNGAITGiYbMDzEC2/I8J2ENYnc9/jxXPKQbKoiVDm7ld9r+tKizEtU0m8WUl30G3EK444IapsDSm6ff4JBkA3OZEGPZJ5ab6WGYIs/EzVWEVB/gSGFTFsXFaDze37K/1x6CplLXsozc+3R7MWLDu+9suBiDz164"
+  "signature": "G4jF4KYx9Phum0aVzJVhg5hD9AtaMaO7fRSmJj0TEj1dK2XG28J5Vdxg5p2VQl53SGQK1PTeKYV/FPnxZsYBjI8Uj1lZP817rkYcpRvq+LgzrP/3gcPc9P61Egj++exA1Y6E38Jq8FUIi0mxhiY1eS85b1lsxD5ph5lLYMUCu6RapWBASDBT/aKDieX+VHAtojJ4WrYq694TSsSF5aPptenVbxXwyAiAAWORFoIvzCtndWMsncYrOSPBiNsNLLLi+ZRq5cOGu5cWVGFtK6dPZ8D3Ow9Ktob9cCeFA5U7g5wpxk1fHlp4HOTKxu5r1ns+vDqiMFWAS+UQNfQLLD1Gi9GeBIs1EooOR4P5j56SesAgvE3i1/jwTGklPgYv2RwYhQuZdFW6rd1/k8QoZ2SUl1/7mlKIbNYZduO1bUaMg+wBZZADLM9e9UHvRmQ8h6VkhutK2Nby+DUtew1GGTrovkwtPKRaVkcmA3eQ0814+BKiA07xreuvOTveOMdjveWw"
 }
