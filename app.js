@@ -1645,15 +1645,20 @@ function openPasteMessageModal(){
 }
 function openSubscriptionModal(sub){
   const s=t(), cycle=activeCycle();
-  openModal(`<h2>${sub?esc(s.edit):'Add subscription / bill'}</h2><form id="subForm">
-    <label for="subName">${esc(s.name)}</label><input id="subName" required value="${esc(sub?sub.name:'')}" placeholder="e.g. Internet, Gym, Netflix">
-    <label for="subAmount">${esc(s.amount)} (Rs)</label><input id="subAmount" type="number" inputmode="numeric" min="1" required value="${sub?sub.amount:''}">
-    <label for="subEvery">Repeats</label><select id="subEvery">${[1,2,3,6,12].map(m=>`<option value="${m}" ${sub&&sub.everyMonths===m?'selected':''}>${m===1?'Every month':'Every '+m+' months'}</option>`).join('')}</select>
-    <label for="subLastPaid">Already paid on (optional)</label><input id="subLastPaid" type="date" value="${sub&&sub.lastPaid?sub.lastPaid:''}">
-    <p class="muted">Reminder only — no expense is added. Next due date is counted from this date.</p>
-    <label for="subDue">Next due date <span class="muted" id="subDueBs"></span></label><input id="subDue" type="date" required value="${sub?sub.nextDue:todayIso()}">
-    <label for="subAccount">${esc(s.account)}</label><select id="subAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions(sub?sub.accountId:'cash')}</select>
-    <label for="subCategory">${esc(s.category)}</label><select id="subCategory"><option value="">${esc(s.dailyExpense)}</option>${cycle.fixed.map(f=>`<option value="${f.id}" ${sub&&sub.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
+  openModal(`<h2>${sub?esc(s.edit):'Add subscription / bill'}</h2><form id="subForm" class="entry-form">
+    <div class="amount-row"><select aria-label="Currency" disabled><option>Rs</option></select>
+    <input id="subAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${sub?sub.amount:''}" aria-label="Amount"></div>
+    <input id="subName" required value="${esc(sub?sub.name:'')}" placeholder="What bill? e.g. Internet, Gym, Netflix" style="margin-top:12px;font-size:17px">
+    <div class="form-grid">
+      <div><label for="subEvery">Repeats</label><select id="subEvery">${[1,2,3,6,12].map(m=>`<option value="${m}" ${sub&&sub.everyMonths===m?'selected':''}>${m===1?'Every month':'Every '+m+' months'}</option>`).join('')}</select></div>
+      <div><label for="subAccount">Account</label><select id="subAccount"><option value="">No account</option>${accountOptions(sub?sub.accountId:'cash')}</select></div>
+    </div>
+    <div class="form-grid">
+      <div><label for="subLastPaid">Already paid on</label><input id="subLastPaid" type="date" value="${sub&&sub.lastPaid?sub.lastPaid:''}"></div>
+      <div><label for="subDue">Next due <span class="muted" id="subDueBs"></span></label><input id="subDue" type="date" required value="${sub?sub.nextDue:todayIso()}"></div>
+    </div>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">Already paid = reminder only, no expense added.</p>
+    <label for="subCategory">Category</label><select id="subCategory"><option value="">Daily expense</option>${cycle.fixed.map(f=>`<option value="${f.id}" ${sub&&sub.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="subCancel">${esc(s.cancel)}</button><button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
   const upd=()=>{$('#subDueBs').textContent='· '+fmtBs($('#subDue').value,state.settings.lang);};
   $('#subDue').onchange=upd; upd(); $('#subCancel').onclick=closeModal;
