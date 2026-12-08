@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.1.9",
-    "code": 319,
+    "version": "3.2.0",
+    "code": 320,
     "minNativeCode": 8,
-    "notes": "Minimal glass expense form amount first",
+    "notes": "Minimal glass style for all forms",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "8a24dbf9888ce459c7f0c7b5e59c9fc6ad851f6256c7b7b60d39c2b06718bd56"
+        "sha256": "97ea117066ce69430444f523ecc6c0b92f6d21a8ca3519bb6b281dcab2874f2b"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "bf41570328929b378e0d12a32765afd43009949d4d840c5f8432a0ab561c9390"
+        "sha256": "cd14a52dfeeb55c4f00b72482b1abfe4727942b1577629e90408da0133a9201e"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "ZSKVjrS3HIuZKFlYH/uLHUgIL3rFHTC8LpWrIt1xrV3lC1js2ksUcy+8F8VastwuFS6Nqg7Buewv/f06qG574hoZ1Jc1ho2KB9rAHlJPrLTIVqE3ayQSjcIzlw/avFCECFPZ1Om5cvZGaBqEX9iuh3/EASH2a56KoLd7F9BrqdwXFjOWnTyjNIdhYwXRmVk+oPH8ZRqrD+dz/GU4AFdburP5glD7LBdjs0tuH6yesbOpO/MoxTVdvHrQ73yJYD1iI4Hhq8LsxbDaJX/fmCmdM4q6jn6wafzjMAfTlaGZOmt4HcLsohJ1rKIdxB7Yi/XboEs4N+Nkv1JOUFTejlYEoJU8FMkwPgYoFqvh3EG90UUyf84Nc86vr77Pr1fNAN/ePHosYjOtfxFcDOB4rBKqU/wY/AyqVMcpbEB5Z4Ppv0suaK801FcJ1HEy8oYLwf4l1VPJXoLKwt/1LtyJS5xoBUb8TXAIwoNSQQeD7jRYWlrOny9BY4FQuwltzXP1bAUr"
+  "signature": "SuqPsOvsOhOBRGTIdpXlmMqzCvyYcvOGcX7Isdfs+LoQ3chKXp99IC8wjiYTuHdcsmyv/zyI0dqtsoCaSp2gH56rpGY0lYU7Fwbki3gWop73GUJxgvvXR1+SbHer8PQO/o2snYBgKFnhRhvkfPAkCrZaHTJwrFR2aypjITIFJRVuV01o6ffm/PNpXtef3BKX9OMEraMTi2A7KtHSok6/7D9XouDpK0qJxuOyuRiWmpPDNh2SeCJVUhuXkqNRAdAl1wDOOQkxWLHUJ5WxXHkeH/l8S4Blr2BktgBHg1ydxDPJec4ilso6gI6ukT/ickp2q/zEf6lquGoILMy3M9gK+CSqdcl3WjFvyCO7lioCYT8tY1QVHaUfk3yZepr2kpHBFysmgL2tvf0P9teI9K0QOvszXixFjhdgi4tiEWzwi5yi8Tc/5dY8/nRh+F66iQUmAdI/0B7OL6tx+Kf0fBjo8Qaz8Kjb4XXiBguYxLz5CVrZCFRruDTs9C2DO1SU1ISS"
 }

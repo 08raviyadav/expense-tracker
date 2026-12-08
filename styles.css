@@ -166,3 +166,11 @@ button.pie-leg{padding:6px 8px}
 #eLabel{margin-top:12px;font-size:17px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .receipt-btn{display:block;text-align:center;padding:12px;border:1.5px dashed var(--border);border-radius:16px;color:var(--orange)!important;font-weight:750;cursor:pointer;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+
+/* All forms: same minimal glass style as expense form */
+.modal h2{margin:0 0 14px;font-size:24px}
+.modal label{margin:12px 0 5px;font-size:13.5px;color:var(--muted)}
+.modal input,.modal select,.modal textarea{padding:12px 13px;border-radius:16px;background:color-mix(in srgb,var(--surface) 72%,transparent)}
+.modal input[type=number]{font-size:20px;font-weight:750}
+.modal .switch-row{padding:10px 0}
+.modal .btn{border-radius:16px}

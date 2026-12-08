@@ -1604,7 +1604,7 @@ function endCycleAndStartNew(){
 
 // ---------- Modals & toast ----------
 function openModal(html){
-  $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
 function closeModal(){ $('#modalRoot').innerHTML=''; }
@@ -1684,7 +1684,7 @@ function compressReceipt(file){
 function openEntryModal(opts){
   const s=t(), today=todayIso();
   const shownAmount = opts.currency==='INR' ? (opts.originalAmount||'') : (opts.amount||'');
-  openModal(`<div class="sheet-grab"></div><h2 class="sheet-title">${esc(opts.kind==='extra_in'?s.addExtra:s.addEntry)}</h2>
+  openModal(`<h2 class="sheet-title">${esc(opts.kind==='extra_in'?s.addExtra:s.addEntry)}</h2>
     <form id="entryForm" class="entry-form">
       <div class="amount-row">
         <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>Rs</option><option value="INR" ${opts.currency==='INR'?'selected':''}>₹</option></select>
