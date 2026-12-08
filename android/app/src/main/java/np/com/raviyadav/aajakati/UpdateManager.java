@@ -42,8 +42,8 @@ import java.util.concurrent.Executors;
  * to Android's installer. User data is never sent anywhere. */
 public final class UpdateManager {
     static final String MANIFEST_URL = "https://aaja-kati.pages.dev/update.json";
-    static final int BUNDLED_BASIC_CODE = 315;
-    static final String BUNDLED_BASIC_VERSION = "3.1.5";
+    static final int BUNDLED_BASIC_CODE = 316;
+    static final String BUNDLED_BASIC_VERSION = "3.1.6";
     private static final String PUBLIC_KEY_B64 = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoygc0Q7vI3jSmU4BcIUlPpUU3l0/0rrNK7lygsBrr63UihfID5UUZKAwgBIJ3M3QIISRxcIOyhjgmEhmcwSXkkpICP0fuRFpDBm002p39HSMXK1Ppk8yE+WistY10tc6tdVTdwzGPAh2tBtp9Dqqtix9HYAB89rWRSDIoG/cAhYjEvLkuIBhllPdqqoMrgySuJG7gCBqHIQ+lv6l8nK6SWC/wtkbWPaXKtE7vsNkdoc7QT04VaiYrp4xmPxnYhG2Sxc9A2qY61MWtZ/PwztP97PzOAx7S9BIc3gsHzT+hHX0QId1bhF4S0e5Ah7XGheVBu204dNXQs09mDtS3t4sbesqabVUU41CSL2jwGj/5L4hKhd0tItlHYOc4k2zC/LlwDJ0h6Tn4zPmlFnWd9xsAk8SrfErtJq+c57GF9XLS7rYwTD5IAI5jhhoQFmDWoWVvxNr9VsrnP3L/PVdnnJ8dGEBqeOKUsFgNGx/1KyG5yq2M1L9YyFrv+SKYR3MrAjNAgMBAAE=";
     private static final Set<String> BASIC_FILES = new HashSet<>();
     static {
