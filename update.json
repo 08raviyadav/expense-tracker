@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.1.4",
-    "code": 314,
+    "version": "3.1.5",
+    "code": 315,
     "minNativeCode": 8,
-    "notes": "Prevent duplicate Mark paid and delete from spend list",
+    "notes": "Clean compact Events section layout",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "2103f64023ffc56edce3c6568bec7bc70a6a8b1b038e60eacc5f941379b9e5ac"
+        "sha256": "a2b2a9d5eda97b6ac9ed0bd6661b9d84fb4325829863626e40f7d2d49b46d419"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "8882fffccd19ab9d94eda7068cd93dafaffe8ed8bf4c13cdc42244fa8d0e0325"
+        "sha256": "4aa9f77864ec0a9d6dba4823ecc19eef51235fc7433085fe55533342cd3a71cb"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.0.7/AajaKati-1.0.7.apk",
     "sha256": "faee77d6c69516f9b2f48be6e779b5528efc831c27b6514bfa83b1466a674061"
   },
-  "signature": "fEQDa9EAKOUyTPEdO3JwxOFcIq5znHJpWi1F3UqQnkz2OWJAeHUyNUkkD8k/SGVOxwayaFApoem9ZcPTPvHsJ9vTDJbWappxsVfYBXd5phfJ2UFV3CQ1hxbLjTz9wvHLo/Qo8lMuVV7vIejy0f8aXHJD4IYN9yWO6N140FDSiaMcso5eVObS4wpXzbRfQKv6o7NGTJppmgGFWUWibTGeeAB5jVY8xsA0ATl+zBTYzUDABTfxqnFLsn9HMVBHCaBYjFKAABWD+Wwc227ra2myFTVyjVx3MHX736r3fAqhkN351/aSluGHW/QhrKn5YYUCN1IlXG0R7EARgbtEbTTTGiAHUnasA/X1GceER1csWE1XExbl+CyVvjmKJgZLCZmqpo3w7temjWi3vhSZAf7zhcG6zMeOdpe+klUkGI4g5+vFk6CiAjj0VkMELrcXnQWxIqkFVxDJ5js076TVuOFOZo5uqnU+Ie0bRGGunj02fWyLRCiwVGOlVk36M0TiW/KE"
+  "signature": "SF4xbxsqhQpXdoXSdrsp4JoT3oi+fnHcoH1nmL9lH+fmB9qb/p2Oxeix53GN+7uXMcGjDtQUl6Rg6fEAtyHg8Pmyg6M6EX2Niq+HNYcrx6UvQ9V21BImHgvdpr+0vrY5OXb7pctXAPglHG0TtHcZ9U0LA1OaMcNv+cBmfA3F6H4h5OxbMVbiJ/ilnuaT6Yo0HiTmPV/+pDO6FlrcHirEYzwDviQSlvmcWFVocBNrHULmqXZedzkM2JlUFoJMY4web7cpa3+PtjSshsNa4XZjGB8YRwapKXdU/5reav0158tLmPLElrnEdaY7FvaGlKc/5rRTv7+GxFd2Vi6Z4e9ogn3WUlOKE/fIzYu6IFqbgMXBEDpamkMPdYT+Me6X6CSfA4P+2RCijrjeY6CL6DL8bk2kcp33qKj2+khZ9owDMJXVdU8yen0SQUF5oxh38KD0dXoaDfEPNkBtrUJ4aIJu54md4iHITgG0bAy1NbDrpVHkXeG1Ff1UnsgflLdLZS/V"
 }

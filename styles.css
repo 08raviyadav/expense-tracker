@@ -140,3 +140,18 @@ h1{margin-bottom:2px}
 button.pie-leg{padding:6px 8px}
 .switch-row{padding:10px 0}
 .card{margin-top:12px}
+
+.event-card{padding:4px 0}
+.event-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.event-head strong{font-size:20px}
+.event-head span{color:var(--muted);font-size:14px;text-align:right}
+.event-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.event-stats div{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:10px 12px}
+.event-stats small{display:block;color:var(--muted);font-size:13px;font-weight:650}
+.event-stats b{font-size:17px}
+.event-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.event-item-main b{font-size:16px}
+.event-item-main small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.event-actions{display:flex;align-items:center;gap:6px;flex:none}
+.event-actions button{background:none;border:0;color:var(--muted)}
+.event-actions .btn{padding:8px 16px;border-radius:999px}

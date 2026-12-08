@@ -1254,18 +1254,24 @@ function eventRows(editable){
   const s=t();
   if(!state.events.length) return `<div class="empty">—</div>`;
   return state.events.map(ev=>{ const st=eventStats(ev);
-    return `<div class="cat-row"><div class="cat-head"><strong>${esc(ev.name)}</strong>
-      <span>${esc(fmtBs(ev.date,state.settings.lang))} · ${st.daysLeft} ${esc(s.daysToGo)}</span></div>
-      <div class="progress"><div style="width:${st.total?Math.min(100,Math.round(st.paid/st.total*100)):0}%"></div></div>
-      <div class="kv"><span>${esc(s.totalAmount)}</span><b>Rs ${fmtRs(st.total)}</b></div>
-      <div class="kv"><span>${esc(s.paidSoFar)}</span><b>Rs ${fmtRs(st.paid)}</b></div>
-      <div class="kv"><span>${esc(s.stillToPay)}</span><b>Rs ${fmtRs(st.remaining)}</b></div>
-      ${st.remaining>0?`<div class="kv"><span>${esc(s.savePerDay)} / ${esc(s.savePerMonth)}</span><b>Rs ${fmtRs(st.savePerDay)} / Rs ${fmtRs(st.savePerMonth)}</b></div>`:''}
-      ${st.items.map(it=>`<div class="cat-sub"><span><b>${esc(it.name)}</b><br>${it.total>0?`${esc(s.paidSoFar)} Rs ${fmtRs(it.paid)} / Rs ${fmtRs(it.total)} · ${esc(s.stillToPay)} Rs ${fmtRs(it.remaining)}`:'<span class="muted">Cost not added yet</span>'}</span>
-        ${editable?`<span class="cat-actions">${it.total>0&&it.remaining>0?`<button type="button" class="btn small" data-pay-item="${ev.id}:${it.id}">${esc(s.payAdvance)}</button>`:''}
+    const pct=st.total?Math.min(100,Math.round(st.paid/st.total*100)):0;
+    return `<div class="event-card">
+      <div class="event-head"><strong>${esc(ev.name)}</strong><span>${esc(fmtBs(ev.date,state.settings.lang))} · ${st.daysLeft} days</span></div>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <div class="event-stats">
+        <div><small>Total</small><b>Rs ${fmtRs(st.total)}</b></div>
+        <div><small>Paid · ${pct}%</small><b>Rs ${fmtRs(st.paid)}</b></div>
+        <div><small>Still to pay</small><b>Rs ${fmtRs(st.remaining)}</b></div>
+        <div><small>Save / day</small><b>Rs ${fmtRs(st.savePerDay)}</b></div>
+      </div>
+      ${st.items.map(it=>`<div class="event-item">
+        <div class="event-item-main"><b>${esc(it.name)}</b>
+        <small>${it.total>0?`Paid Rs ${fmtRs(it.paid)} of Rs ${fmtRs(it.total)} · Left Rs ${fmtRs(it.remaining)}`:'Cost not added yet'}</small></div>
+        ${editable?`<span class="event-actions">${it.total>0&&it.remaining>0?`<button type="button" class="btn small" data-pay-item="${ev.id}:${it.id}">Pay</button>`:''}
         <button type="button" data-edit-item="${ev.id}:${it.id}" aria-label="${esc(s.edit)}">✎</button>
-        <button type="button" data-del-item="${ev.id}:${it.id}" aria-label="${esc(s.delete)}">✕</button></span>`:''}</div>`).join('')}
-      ${editable?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" data-add-item="${ev.id}">+ ${esc(s.addItem)}</button>
+        <button type="button" data-del-item="${ev.id}:${it.id}" aria-label="${esc(s.delete)}">✕</button></span>`:''}
+      </div>`).join('')}
+      ${editable?`<div class="row" style="margin-top:12px"><button class="btn secondary" type="button" data-add-item="${ev.id}">+ Add item</button>
       <button class="btn secondary" type="button" data-del-event="${ev.id}">${esc(s.delete)}</button></div>`:''}
     </div>`;}).join('');
 }
