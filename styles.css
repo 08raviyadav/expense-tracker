@@ -86,3 +86,12 @@ textarea:focus{outline:3px solid color-mix(in srgb,var(--orange) 55%,transparent
 .tap-stat{text-align:left;color:inherit}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select{-webkit-user-select:text;user-select:text}
+
+.pie-center{position:relative;width:210px;margin:8px auto}
+.pie-svg{width:210px;height:210px;display:block}
+.pie-center-label{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.pie-center-label small{color:var(--muted)}
+.pie-pct{font-size:32px;color:var(--orange);line-height:1.1}
+button.pie-leg{width:100%;background:none;border:0;color:inherit;text-align:left;padding:8px;border-radius:12px}
+button.pie-leg.selected{background:var(--surface2)}
+.pie-items{margin-top:8px;border-top:1px solid var(--border);padding-top:6px}

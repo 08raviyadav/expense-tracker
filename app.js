@@ -237,6 +237,7 @@ function migrateState(p){
 let state = defaultState();
 let view = 'home';
 let memberFilter='';
+let selectedPieCategory='';
 function loadState(){
   try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const p=migrateState(JSON.parse(raw)); if(p) state=p; } }catch(e){}
   idbLoad();
@@ -386,12 +387,26 @@ function pieSegments(rows){
   let acc=0;
   return rows.map((r,i)=>{ const pct=r.value/total*100; const seg={label:r.label,value:r.value,pct:Math.round(pct),start:acc,end:acc+pct,color:PIE_COLORS[i%PIE_COLORS.length]}; acc+=pct; return seg; });
 }
-function pieChart(rows){
+function pieChart(rows, cycle){
   const segs=pieSegments(rows); if(!segs.length) return '<div class="empty">No spending yet</div>';
-  const grad=segs.map(x=>`${x.color} ${x.start.toFixed(2)}% ${x.end.toFixed(2)}%`).join(',');
   const total=rows.reduce((a,r)=>a+r.value,0);
-  return `<div class="pie-wrap"><div class="pie" style="background:conic-gradient(${grad})" role="img" aria-label="Spending pie chart"><div class="pie-hole"><small>Total</small><strong>Rs ${fmtRs(total)}</strong></div></div>
-  <div class="pie-legend">${segs.map(x=>`<div class="pie-leg"><span class="pie-dot" style="background:${x.color}"></span><span>${esc(x.label)}</span><b>${x.pct}% · Rs ${fmtRs(x.value)}</b></div>`).join('')}</div></div>`;
+  const sel=segs.find(x=>x.label===selectedPieCategory)||null;
+  const R=70, C=2*Math.PI*R;
+  const circles=segs.map(x=>{
+    const len=Math.max(0,(x.end-x.start)/100*C-2);
+    const off=-(x.start/100*C);
+    const dim=sel&&sel.label!==x.label;
+    return `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${x.color}" stroke-width="34" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${off}" transform="rotate(-90 90 90)" opacity="${dim?0.25:1}" data-pie-slice="${esc(x.label)}" style="cursor:pointer"><title>${esc(x.label)} ${x.pct}%</title></circle>`;
+  }).join('');
+  const items=sel&&cycle?groupSpendEntries((cycle.entries||[]).filter(e=>{
+    if(e.kind!=='daily') return false;
+    const cat=(cycle.fixed||[]).find(f=>f.id===e.categoryId);
+    return (cat?cat.name:'Daily')===sel.label;
+  })):[];
+  return `<div class="pie-center"><svg class="pie-svg" viewBox="0 0 180 180" role="img" aria-label="Spending pie chart">${circles}</svg>
+  <div class="pie-center-label">${sel?`<small>${esc(sel.label)}</small><strong class="pie-pct">${sel.pct}%</strong><b>Rs ${fmtRs(sel.value)}</b>`:`<small>Total</small><strong>Rs ${fmtRs(total)}</strong>`}</div></div>
+  <div class="pie-legend">${segs.map(x=>`<button type="button" class="pie-leg ${sel&&sel.label===x.label?'selected':''}" data-pie-slice="${esc(x.label)}"><span class="pie-dot" style="background:${x.color}"></span><span>${esc(x.label)}</span><b>${x.pct}% · Rs ${fmtRs(x.value)}</b></button>`).join('')}</div>
+  ${sel?`<div class="pie-items">${items.map(g=>`<div class="kv"><span>${esc(g.label)}${g.items.length>1?` ×${g.items.length}`:''}<br><small class="muted">${g.items.map(e=>esc(fmtBs(e.date,state.settings.lang))).join(' · ')}</small></span><b>Rs ${fmtRs(g.total)}</b></div>`).join('')}</div>`:''}`;
 }
 function categoryFrequency(cycle){
   const freq={};
@@ -1056,17 +1071,20 @@ function renderHistory(){
   const days=Object.keys(byDay).sort().reverse();
   $('#app').innerHTML = `<h1>${esc(s.history)}</h1>
     <section class="card"><h2>${esc(s.analytics)}</h2>
-      <div class="kv"><span>${esc(s.income)}</span><b>Rs ${fmtRs(an.income)}</b></div>
-      <div class="kv"><span>${esc(s.spent)}</span><b>Rs ${fmtRs(an.spent)}</b></div>
-      ${an.topCategory?`<div class="kv"><span>${esc(s.topCategory)}</span><b>${esc(an.topCategory.name)} · Rs ${fmtRs(an.topCategory.amount)}</b></div>`:''}
+      <div class="stats" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="stat"><small>${esc(s.income)}</small><strong>Rs ${fmtRs(an.income)}</strong></div>
+        <div class="stat"><small>${esc(s.spent)}</small><strong>Rs ${fmtRs(an.spent)}</strong></div>
+        <div class="stat"><small>${esc(s.topCategory)}</small><strong>${an.topCategory?esc(an.topCategory.name):'—'}</strong></div>
+      </div>
       <h3>Where the money went — this cycle</h3>
-      ${pieChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
-      ${barChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,note:an.spent?Math.round(v/an.spent*100)+'%':''})))}
+      ${pieChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})),cycle)}
       <h3>By account</h3>
       ${barChart(Object.entries(an.byAccount).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
-      <h3>Daily spending</h3>
+    </section>
+    <section class="card"><h2>Daily spending</h2>
       ${columnChart(dailySeries(cycle).map(d=>({label:String(adToBs(d.date)?adToBs(d.date).day:d.date.slice(8)),value:d.total})))}
-      <h3>Last 12 months (BS)</h3>
+    </section>
+    <section class="card"><h2>Last 12 months (BS)</h2>
       ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total})))}
       ${barChart(monthlySeries(state).slice().reverse().map(m=>({label:(lang==='ne'?m.labelNe:m.label)+' '+m.year,value:m.total})))}
     </section>
@@ -1077,6 +1095,9 @@ function renderHistory(){
     return `<div class="day-head"><span>${esc(fmtBs(day,lang))} <span class="muted">· ${esc(fmtAd(day))}</span></span><span>Rs ${fmtRs(total)}</span></div>
       <section class="card" style="margin-top:6px">${byDay[day].slice().reverse().map(e=>entryRow(e)).join('')}</section>`;
   }).join('') : `<div class="empty">${esc(s.noToday)}</div>`) + `</div>`;
+  document.querySelectorAll('[data-pie-slice]').forEach(el=>el.onclick=()=>{
+    selectedPieCategory=selectedPieCategory===el.dataset.pieSlice?'':el.dataset.pieSlice; renderHistory();
+  });
   document.querySelectorAll('[data-member-filter]').forEach(b=>b.onclick=()=>{ memberFilter=b.dataset.memberFilter; renderHistory(); });
   $('#searchBox').oninput=e=>{
     $('#historyList').style.display = e.target.value ? 'none' : '';
