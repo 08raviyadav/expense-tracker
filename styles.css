@@ -200,3 +200,5 @@ a{color:var(--orange)}
 body.modal-open{overflow:hidden;position:fixed;width:100%}
 .modal-back{overscroll-behavior:contain}
 .modal{overscroll-behavior:contain;max-height:92dvh}
+#shopAddForm{background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:22px;padding:14px;margin-top:14px!important;box-shadow:0 8px 24px rgba(60,30,5,.07)}
+#shopAddForm input,#shopAddForm select{border-radius:16px;padding:13px 14px}

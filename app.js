@@ -1255,7 +1255,7 @@ function shoppingPanel(){
       </div>
       <div class="row" style="margin-top:8px"><input id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
     </form>
-    ${items.length?`<button class="btn secondary block" type="button" id="shopPdf" style="margin-top:10px">Shopping list PDF</button><button class="btn secondary" type="button" id="shopCopy">Copy list</button>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
+    ${items.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopPdf" style="flex:1">Shopping PDF</button><button class="btn secondary" type="button" id="shopCopy" style="flex:1">Copy list</button></div>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
     ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
   </section>`;
 }
