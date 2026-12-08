@@ -1035,7 +1035,7 @@ function renderHome(){
   $('#avgDayTap').onclick=()=>openSpendList('Spent this cycle',cycle.entries);
   const es=$('#endStartBtn'); if(es) es.onclick=()=>endCycleAndStartNew();
   $('#actChat').onclick=()=>openChatSheet(cycle,today);
-  $('#actReceipt').onclick=()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:true});
+  $('#actReceipt').onclick=()=>openEntryModal({kind:'daily',label:'',amount:'',scanReceipt:false});
   $('#actQuick').onclick=openQuickSheet;
   $('#actEvent').onclick=()=>{ if(state.events.length){segState.money='events';view='money';render();} else openEventModal(); };
   $('#tileBills').onclick=()=>{segState.money='bills';view='money';render();};
