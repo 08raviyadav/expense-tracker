@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.12",
-    "code": 412,
+    "version": "4.0.13",
+    "code": 413,
     "minNativeCode": 12,
-    "notes": "Selective copy + haptic only on real long-press",
+    "notes": "Shopping Rs/INR currency, India total in List",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "565411dadda173d208f04be1110a3ce9a8fcae7f72eb9143701cd15379d238c4"
+        "sha256": "51b26a3a1ccdd499b5771576c907894e1e203dd7c14eca2236ddf42bbec769ec"
       }
     ]
   },
   "feature": {
     "version": "1.2.8",
     "code": 21,
-    "notes": "Copy user data, no vibration on tabs/buttons",
+    "notes": "Selective copy + haptic",
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "UOlz7iwvaewceVTx4XkWZFgpkl2NEt9HLVOllDWHtHozH/cnWca7KwG7sQne9a572hptY0rGjUmqLglc03/dLMfQ+flhaxMs3IESDsMKWh6SLaWnv+JKKESzPoGX95nFyc1Y5Kwmku4n22fQsRqRNZnagO9S20bvwV1V7arpplyZZ8+IR8hgHmO2WjTh1ZtUIXeXYGEYnbJq2F4ZKJ3kI2/6oXfVEq1pf/vdFQAzr8O4IRkXwKTYjobW0uwPSwR1gE+rJUuCbkbBV5glgkn8741jqf7sjvv0HwwtZBIi5tNnHCp4jLP647sZniEjtq0CAR+r91fk1G3MWxP25bRwY074rFdP1wcHQcVLLeu2O5MOxkUgb7bzJE+7CGj5PJRrPO72YD+TKoOuSDz6yAdygAEYOKdcpKd13/XBwEZMkaDAL2Y7TEBQnZsHF3TuTnY81HoSEjwc42EJlZ7qiT2bHpEu+Hl1YP/JrZ74Y6JblJPr1PAmEmRhcZqyy5AMTb7L"
+  "signature": "K4N2LRDxUmbEgrGlsolri34YmyxozGLBjpObNQbrCZE3FhwgkZtTHfA1F4Ewjj2Xq5/2kiTGC8Pm2snet7i8AhdAIxb8zPh51bNeNVURo/F3SpmQ1IRtEZwvwXCllk/EFkK6Mgc1xe3AsLdwCLXZPuYLN1vg7nptamoscRUjERX/3sn5T9vaYM6vrjXDlzzJXR2GCysOtPq1w0DprG9VY8k7Pd4rq5wjp1r0zR9fNG0SK0T2d5QMab5tXWHLOKqAD0yveMK5PVn6WNUkiDOVSmjrRjErEAfOH5dsM8xd5/iv0eJfdopyjX97KbRixA28eIaym2iFKtegLRVr/Da9OG25hlxpzSyhTwzAeQI9JdR7JJ08+ekeI/FRtT/6ahGA2Udq1JadjQLlQufgOmgW3cLwsm/+4s3ftSbllX/WeycroIa9LEUFZrGXGaxChQ69cP29OeSAayLHMWYNEE/7nMEfXWfiadkxpVC73yMvW4GOMRLcrxIHHVU2TBLFrVqu"
 }

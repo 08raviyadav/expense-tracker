@@ -1572,6 +1572,8 @@ function quickPantryChips(){
     .forEach(([name,qty,unit])=>{ if(out.length<6&&!seen.has(name.toLowerCase())) out.push({name,qty,unit}); });
   return out;
 }
+function shopCurrency(){ return (state.shopping&&state.shopping.currency)==='INR'?'INR':'NPR'; }
+function fmtShopAmt(i,npr,orig){ return i&&i.cur==='INR'&&orig?`₹${fmtRs(orig)} <span class="muted">(Rs ${fmtRs(npr)})</span>`:`Rs ${fmtRs(npr)}`; }
 function shoppingPanel(){
   state.shopping=state.shopping||{items:[]};
   if(!Array.isArray(state.shopping.items)) state.shopping.items=[];
@@ -1592,8 +1594,8 @@ function shoppingPanel(){
   const row=i=>{ const cat=catalogItem(i.name); const checked=i.bought||(sh.mode==='cart'&&i.inCart);
     return `<div class="entry ${checked?'shop-checked':''}" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick item" class="shop-check ${checked?'on':''}">${checked?'✓':''}</button>
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
-    <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
-    ${i.bought?`<span class="muted"><b>Rs ${fmtRs(i.actualPrice||i.estPrice||0)}</b></span>`:`<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" data-shop-minus="${i.id}" class="shop-step">−</button><button type="button" data-shop-plus="${i.id}" class="shop-step">+</button></div>`}
+    <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~${fmtShopAmt(i,i.estPrice,i.estOriginal)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
+    ${i.bought?`<span class="muted"><b>${fmtShopAmt(i,i.actualPrice||i.estPrice||0,i.actualOriginal||i.estOriginal)}</b></span>`:`<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" data-shop-minus="${i.id}" class="shop-step">−</button><button type="button" data-shop-plus="${i.id}" class="shop-step">+</button></div>`}
 </div>`; };
   const tabs=`<div class="seg" style="margin:0 0 14px" role="tablist" aria-label="Shopping list tabs">
       <button type="button" data-shop-tab="current" class="${shoppingTab==='current'?'active':''}">Current${open.length?' · '+open.length:''}</button>
@@ -1627,6 +1629,8 @@ function shoppingPanel(){
       <div class="shop-hero-amt">~Rs ${fmtRs(est)} <small>remaining${spent?' · Rs '+fmtRs(spent)+' spent':''}</small></div>
       <div class="shop-progress"><div style="width:${pct}%"></div></div>
       <div class="shop-mode"><button type="button" data-shop-mode="cart" class="${sh.mode==='cart'?'active':''}">Single bill</button><button type="button" data-shop-mode="each" class="${sh.mode==='each'?'active':''}">Per item</button></div>
+      <div class="shop-mode" style="margin-top:8px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">Rs Nepal</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">₹ India · 1₹=Rs1.6</button></div>
+      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-budget">🇮🇳 ₹${fmtRs(inr)} spent in India this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
       ${gcat&&gcat.amount?`<div class="shop-budget ${est>gremain?'warn':''}">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · estimate over by Rs '+fmtRs(est-gremain):''}</div>`:''}
     </div>
     <form id="shopAddForm">
@@ -1639,7 +1643,7 @@ function shoppingPanel(){
           <input autocomplete="off" id="shopQty" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" aria-label="Quantity">
           <select id="shopUnit" aria-label="Unit"><option value="kg">kg</option><option value="g">gram</option><option value="pcs" selected>pcs</option><option value="pkt">pkt</option><option value="L">litre</option><option value="ml">ml</option><option value="dozen">dozen</option></select>
         </div>
-        <input autocomplete="off" id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="margin-top:8px">
+        <input autocomplete="off" id="shopEst" type="number" inputmode="numeric" placeholder="Amount ${shopCurrency()==='INR'?'₹':'Rs'} (optional)" style="margin-top:8px">
       </div>
     </form>
     <div class="shop-pantry">${quickPantryChips().map((c,i)=>`<button type="button" class="chip" data-pantry="${i}">+ ${esc(c.name)} <small>${c.qty} ${esc(c.unit)}</small></button>`).join('')}
@@ -1653,14 +1657,14 @@ function shoppingPanel(){
       <button class="btn" type="button" id="shopBasket">Checkout bill</button></div><div style="height:96px"></div>`:''}
   </div>`;
 }
-function addShoppingItem(name,qty,unit,estPrice){
+function addShoppingItem(name,qty,unit,estPrice,cur){
   shoppingTab='current';
   state.shopping=state.shopping||{items:[]};
   const cat=catalogItem(name);
-  const est=estPrice||(cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*qty):0);
+  const est=estPrice?toNpr(estPrice,cur||'NPR'):(cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*qty):0);
   const ex=state.shopping.items.find(i=>!i.bought&&i.name.toLowerCase()===name.toLowerCase()&&i.unit===unit);
   if(ex){ ex.qty=Math.round((ex.qty+qty)*100)/100; ex.estPrice=est?(ex.estPrice||0)+est:ex.estPrice; }
-  else state.shopping.items.push({id:uid(),name,qty,unit,estPrice:est,bought:false});
+  else state.shopping.items.push({id:uid(),name,qty,unit,estPrice:est,cur:cur||'NPR',estOriginal:cur==='INR'?estPrice:0,bought:false});
   saveState(); render();
 }
 function openShoppingEditModal(item,focusQty){
@@ -1673,8 +1677,10 @@ function openShoppingEditModal(item,focusQty){
         <div><label for="seQty">Quantity</label><input autocomplete="off" id="seQty" type="number" inputmode="decimal" min="0.01" step="any" required value="${item.qty}"></div>
         <div><label for="seUnit">Unit</label><select id="seUnit">${units.map(([v,l])=>`<option value="${v}" ${item.unit===v?'selected':''}>${l}</option>`).join('')}</select></div>
       </div>
-      <label for="seAmount">Amount Rs <span class="muted">(blank = later)</span></label>
-      <input autocomplete="off" id="seAmount" type="number" inputmode="numeric" min="0" value="${item.estPrice||''}" placeholder="Optional">
+      <label for="seAmount">Amount <span class="muted">(blank = later)</span></label>
+      <div class="form-grid"><input autocomplete="off" id="seAmount" type="number" inputmode="numeric" min="0" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Optional">
+      <select id="seCur" aria-label="Currency"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>Rs Nepal</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>₹ India</option></select></div>
+      <p class="muted" id="seConv"></p>
       <p class="muted" id="seError" role="alert"></p>
       <div class="row" style="margin-top:14px">
         <button class="btn secondary" type="button" id="seCancel">Cancel</button>
@@ -1692,7 +1698,8 @@ function openShoppingEditModal(item,focusQty){
     if(!name||!(qty>0)){ $('#seError').textContent='Enter item name and a quantity above 0.'; return; }
     btn.disabled=true;
     item.name=name; item.qty=Math.round(qty*100)/100; item.unit=$('#seUnit').value;
-    item.estPrice=amountRaw===''?0:Math.max(0,parseInt(amountRaw,10)||0);
+    const amt=amountRaw===''?0:Math.max(0,parseInt(amountRaw,10)||0);
+    item.cur=$('#seCur').value; item.estOriginal=item.cur==='INR'?amt:0; item.estPrice=toNpr(amt,item.cur);
     saveState(); closeModal(); render(); toast('Item updated');
   };
 }
@@ -1716,6 +1723,7 @@ function bindShopping(){
     saveState(); render(); toast('Previous list added');
   });
   document.querySelectorAll('[data-shop-mode]').forEach(b=>b.onclick=()=>{ state.shopping.mode=b.dataset.shopMode; saveState(); render(); });
+  document.querySelectorAll('[data-shop-cur]').forEach(b=>b.onclick=()=>{ state.shopping.currency=b.dataset.shopCur; saveState(); render(); });
   const at=$('#shopAisleToggle'); if(at) at.onclick=()=>{ state.shopping.groupByAisle=!state.shopping.groupByAisle; saveState(); render(); };
   const bt=$('#shopBoughtToggle'); if(bt) bt.onclick=()=>{ state.shopping.boughtOpen=!state.shopping.boughtOpen; saveState(); render(); };
   document.querySelectorAll('[data-pantry]').forEach(b=>b.onclick=()=>{ const c=quickPantryChips()[Number(b.dataset.pantry)]; if(c) addShoppingItem(c.name,c.qty,c.unit,0); });
@@ -1745,8 +1753,8 @@ function bindShopping(){
   renderSuggestions();
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     const manual=$('#shopManual')&&!$('#shopManual').hidden;
-    if(manual) addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0);
-    else { const q=parseQuickShopLine(txt); if(q) addShoppingItem(q.name,q.qty,q.unit,q.estPrice); } };
+    if(manual) addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0,shopCurrency());
+    else { const q=parseQuickShopLine(txt); if(q) addShoppingItem(q.name,q.qty,q.unit,q.estPrice,shopCurrency()); } };
   document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(i) openShoppingEditModal(i,true); });
   document.querySelectorAll('[data-shop-plus],[data-shop-minus]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===(b.dataset.shopPlus||b.dataset.shopMinus)); if(!i)return;
     const step=(i.unit==='gram'||i.unit==='g'||i.unit==='ml')?50:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
@@ -1781,15 +1789,17 @@ function bindShopping(){
     const cycle=activeCycle(); const cat=catalogItem(item.name);
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
-      <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${item.estPrice||''}" placeholder="Paid amount"></div>
+      <div class="amount-hero"><select id="shopPaidCur" aria-label="Currency" style="width:auto"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>Rs</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>₹</option></select><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Paid amount"></div>
+      <p class="muted" id="shopPaidConv"></p>
       <div class="form-grid"><select id="shopCat"><option value="">Daily expense</option>${cycle?cycle.fixed.map(f=>`<option value="${f.id}" ${/grocer|tarkari|kirana|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select>
       <select id="shopAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
       ${isFamily()?`<select id="shopMember" style="margin-top:10px"><option value="">For whom? No tag</option>${MEMBERS.map(m=>`<option ${m==='Home'?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="shopCancel">Cancel</button><button class="btn" type="button" id="shopBuy">Bought ✓</button></div>`);
     $('#shopCancel').onclick=closeModal; $('#shopPaid').focus({preventScroll:true}); $('#shopPaid').select();
-    $('#shopBuy').onclick=()=>{ const paid=parseInt($('#shopPaid').value,10); if(!paid||paid<=0)return;
-      item.bought=true; item.actualPrice=paid;
-      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:item.name,amount:paid,currency:'NPR',originalAmount:paid,date:todayIso(),categoryId:$('#shopCat').value||null,accountId:$('#shopAcc').value||null,member:($('#shopMember')||{}).value||null};
+    $('#shopBuy').onclick=()=>{ const paidRaw=parseInt($('#shopPaid').value,10); if(!paidRaw||paidRaw<=0)return;
+      const pcur=$('#shopPaidCur').value, paid=toNpr(paidRaw,pcur);
+      item.bought=true; item.actualPrice=paid; item.cur=pcur; item.actualOriginal=pcur==='INR'?paidRaw:0;
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:item.name,amount:paid,currency:pcur,originalAmount:paidRaw,date:todayIso(),categoryId:$('#shopCat').value||null,accountId:$('#shopAcc').value||null,member:($('#shopMember')||{}).value||null};
       if(cycle){ cycle.entries.push(entry); item.entryId=entry.id;
         const cat=cycle.fixed.find(f=>f.id===entry.categoryId);
         rectifySameItemEntries(state,entry.label,cat?cat.name:null,entry.member||null); }
@@ -1797,7 +1807,7 @@ function bindShopping(){
       if(!c){ c={id:uid(),name:item.name,unit:item.unit,buyCount:0,history:[]}; state.itemCatalog.push(c); }
       c.unit=item.unit; c.lastQty=item.qty; c.buyCount=(c.buyCount||0)+1; c.lastPricePerUnit=Math.round(paid/item.qty); c.lastPaidDate=todayIso();
       c.history=c.history||[]; c.history.push({date:todayIso(),qty:item.qty,paid,perUnit:c.lastPricePerUnit});
-      saveState(); closeModal(); render(); toast(`Logged Rs ${fmtRs(paid)}`); };
+      saveState(); closeModal(); render(); toast(pcur==='INR'?`Logged ₹${fmtRs(paidRaw)} = Rs ${fmtRs(paid)}`:`Logged Rs ${fmtRs(paid)}`); };
   });
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
   const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.inCart=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
@@ -1805,17 +1815,18 @@ function bindShopping(){
     downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const allOpen=state.shopping.items.filter(i=>!i.bought); const open=allOpen.some(i=>i.inCart)?allOpen.filter(i=>i.inCart):allOpen; const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
-    <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${est||''}" placeholder="Bill total"></div>
+    <div class="amount-hero"><select id="bkCur" aria-label="Currency" style="width:auto"><option value="NPR" ${shopCurrency()!=='INR'?'selected':''}>Rs</option><option value="INR" ${shopCurrency()==='INR'?'selected':''}>₹</option></select><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${shopCurrency()==='INR'&&est?Math.round(est/INR_TO_NPR):(est||'')}" placeholder="Bill total"></div>
     <select id="bkCat" style="margin-top:10px"><option value="">Daily expense</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${/grocer|kirana|tarkari|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
     <select id="bkAcc" style="margin-top:10px">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
     $('#bkCancel').onclick=closeModal;
-    $('#bkBuy').onclick=()=>{ const total=parseInt($('#bkTotal').value,10); if(!total||total<=0)return;
-      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:'NPR',originalAmount:total,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
+    $('#bkBuy').onclick=()=>{ const totalRaw=parseInt($('#bkTotal').value,10); if(!totalRaw||totalRaw<=0)return;
+      const bcur=$('#bkCur').value, total=toNpr(totalRaw,bcur);
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
       open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=i.estPrice||0;
         if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.estPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.estPrice,perUnit:c.lastPricePerUnit}); } });
-      saveState(); closeModal(); render(); toast('Bill logged Rs '+fmtRs(total)); };
+      saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
   const cp=$('#shopCopy'); if(cp) cp.onclick=()=>{ const txt='Shopping list:\n'+state.shopping.items.filter(i=>!i.bought).map(i=>`• ${i.name} — ${i.qty} ${i.unit}`).join('\n');
     if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('List copied')); };
@@ -2738,7 +2749,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=412; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=413; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
