@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.13",
-    "code": 413,
+    "version": "4.0.14",
+    "code": 414,
     "minNativeCode": 12,
-    "notes": "Shopping Rs/INR currency, India total in List",
+    "notes": "Currency labels NPR / INR everywhere",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "51b26a3a1ccdd499b5771576c907894e1e203dd7c14eca2236ddf42bbec769ec"
+        "sha256": "6bd0fdb766d1a15c0d454e329bc3717f3549a2d7c6ed33dcfcd1977ab3710943"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "K4N2LRDxUmbEgrGlsolri34YmyxozGLBjpObNQbrCZE3FhwgkZtTHfA1F4Ewjj2Xq5/2kiTGC8Pm2snet7i8AhdAIxb8zPh51bNeNVURo/F3SpmQ1IRtEZwvwXCllk/EFkK6Mgc1xe3AsLdwCLXZPuYLN1vg7nptamoscRUjERX/3sn5T9vaYM6vrjXDlzzJXR2GCysOtPq1w0DprG9VY8k7Pd4rq5wjp1r0zR9fNG0SK0T2d5QMab5tXWHLOKqAD0yveMK5PVn6WNUkiDOVSmjrRjErEAfOH5dsM8xd5/iv0eJfdopyjX97KbRixA28eIaym2iFKtegLRVr/Da9OG25hlxpzSyhTwzAeQI9JdR7JJ08+ekeI/FRtT/6ahGA2Udq1JadjQLlQufgOmgW3cLwsm/+4s3ftSbllX/WeycroIa9LEUFZrGXGaxChQ69cP29OeSAayLHMWYNEE/7nMEfXWfiadkxpVC73yMvW4GOMRLcrxIHHVU2TBLFrVqu"
+  "signature": "hI1rFOZWX/u8dxBnhu8konm2jxZUiDcQsT/6qv1NuFpv3TP/viq8Z50Qo7eoPgPQuDI/jvLHk6lw4Ppby4fnytQIcAnI/lgl5tlw6h7HibadPpF9UdUN+9IFC0FLTIuWdCS+B7cWby7z9Ir770B5jSNxo+FVAF7n7DIcuRyeN8NDZnWcpDXYkjs5EL9uk2XKBlt5cuKSluh5Drl8wquQN34bIWD4WdwcOiVOe1ZhGcA2ADfhCTSQEjAp33J+2u2TlTBxVKrx9k91bJ0lkjjjgwWZeix8jFKuACT5bz9sCpXU+DqBSaL9h7rw3HhBBPEhaiZYRugxdP/xZ6lgHJf9g4SKyn4mHyxdKd4HqGXLlBJfGczDTqJoHFWb0df9wYNSLs5i1fYb20iyt+C/3uw0LgKWHZ2NNKXB2R1COJJSAr+jprVPKXYikc701cuPyt/24lW1lJyBnVt4weMEE4Uj1VKyiZyl4BGX4xcBvL59jwXQcts2NNFWUmOFnsOHVxdQ"
 }

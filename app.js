@@ -155,7 +155,7 @@ const STR = {
     invalidAmount:'रकम हाल्नुहोस्',invalidDates:'मिति मिलेन — सकिने मिति सुरु भन्दा पछि हुनुपर्छ',
     imported:'Backup restore भयो',importFail:'File मिलेन — Aaja Kati backup होइन जस्तो छ',
     notifDenied:'Notification permission मिलेन — app खोल्दा reminder देखिन्छ',
-    installHint:'Phone मा app जस्तै राख्न: browser menu → Add to Home screen',currency:'पैसा कुन देशको?',npr:'NPR — Nepal (Rs)',inr:'INR — India (₹)',money:'पैसा',accounts:'Accounts',account:'Account',addAccount:'Account थप्ने',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Transfer गर्ने',from:'बाट',to:'मा',udharo:'उधारो',addUdharo:'उधारो हाल्ने',person:'मान्छे',lent:'दिएको',borrowed:'लिएको',repay:'फिर्ता',dueDate:'फिर्ता मिति',search:'Search — merchant, category, account',analytics:'Analytics',recurring:'हरेक महिना दोहोरिने',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Encrypted download',totalBalance:'जम्मा balance',archive:'Archive',archived:'Archived',noAccount:'Account छैन',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month'},
+    installHint:'Phone मा app जस्तै राख्न: browser menu → Add to Home screen',currency:'पैसा कुन देशको?',npr:'NPR',inr:'INR',money:'पैसा',accounts:'Accounts',account:'Account',addAccount:'Account थप्ने',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Transfer गर्ने',from:'बाट',to:'मा',udharo:'उधारो',addUdharo:'उधारो हाल्ने',person:'मान्छे',lent:'दिएको',borrowed:'लिएको',repay:'फिर्ता',dueDate:'फिर्ता मिति',search:'Search — merchant, category, account',analytics:'Analytics',recurring:'हरेक महिना दोहोरिने',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Encrypted download',totalBalance:'जम्मा balance',archive:'Archive',archived:'Archived',noAccount:'Account छैन',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month'},
   en:{sub:'How much can you spend today?',home:'Home',history:'History',cycle:'Cycle',settings:'Settings',
     remainingToday:'Left for today',limitLine:(l,s)=>`Today's limit <b>Rs ${l}</b> · spent <b>Rs ${s}</b>`,
     poolLeft:'Money left',daysLeft:'Days left',quickAdd:'Quick add',custom:'Other expense',extraIn:'Money added',
@@ -179,7 +179,7 @@ const STR = {
     invalidAmount:'Enter an amount',invalidDates:'Dates do not match — end must be after start',
     imported:'Backup restored',importFail:'File not recognised — not an Aaja Kati backup',
     notifDenied:'Notification permission not granted — reminder shows when you open the app',
-    installHint:'To keep it like an app: browser menu → Add to Home screen',currency:'Currency',npr:'NPR — Nepal (Rs)',inr:'INR — India (₹)',money:'Money',accounts:'Accounts',account:'Account',addAccount:'Add account',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Add transfer',from:'From',to:'To',udharo:'Udharo',addUdharo:'Add udharo',person:'Person',lent:'I lent',borrowed:'I borrowed',repay:'Repay',dueDate:'Due date',search:'Search merchant, category, account…',analytics:'Analytics',recurring:'Repeats every month',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Download encrypted',totalBalance:'Total balance',archive:'Archive',archived:'Archived',noAccount:'No account',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month'},
+    installHint:'To keep it like an app: browser menu → Add to Home screen',currency:'Currency',npr:'NPR',inr:'INR',money:'Money',accounts:'Accounts',account:'Account',addAccount:'Add account',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Add transfer',from:'From',to:'To',udharo:'Udharo',addUdharo:'Add udharo',person:'Person',lent:'I lent',borrowed:'I borrowed',repay:'Repay',dueDate:'Due date',search:'Search merchant, category, account…',analytics:'Analytics',recurring:'Repeats every month',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Download encrypted',totalBalance:'Total balance',archive:'Archive',archived:'Archived',noAccount:'No account',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month'},
 };
 const DEFAULT_PRESETS = [
   {id:'chiya',labelNe:'चिया',labelEn:'Chiya',amount:30},
@@ -904,7 +904,7 @@ function openChatPreview(items){
       <div class="row">
         <input autocomplete="off" type="number" inputmode="numeric" min="1" data-chat-amount="${i}" value="${it.originalAmount}" aria-label="Amount">
         <select data-chat-currency="${i}" aria-label="Currency">
-          <option value="NPR" ${it.currency==='NPR'?'selected':''}>Rs</option>
+          <option value="NPR" ${it.currency==='NPR'?'selected':''}>NPR</option>
           <option value="INR" ${it.currency==='INR'?'selected':''}>₹ INR</option>
         </select>
       </div>
@@ -1629,8 +1629,8 @@ function shoppingPanel(){
       <div class="shop-hero-amt">~Rs ${fmtRs(est)} <small>remaining${spent?' · Rs '+fmtRs(spent)+' spent':''}</small></div>
       <div class="shop-progress"><div style="width:${pct}%"></div></div>
       <div class="shop-mode"><button type="button" data-shop-mode="cart" class="${sh.mode==='cart'?'active':''}">Single bill</button><button type="button" data-shop-mode="each" class="${sh.mode==='each'?'active':''}">Per item</button></div>
-      <div class="shop-mode" style="margin-top:8px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">Rs Nepal</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">₹ India · 1₹=Rs1.6</button></div>
-      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-budget">🇮🇳 ₹${fmtRs(inr)} spent in India this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
+      <div class="shop-mode" style="margin-top:8px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">NPR</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">INR · 1=1.6</button></div>
+      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-budget">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
       ${gcat&&gcat.amount?`<div class="shop-budget ${est>gremain?'warn':''}">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · estimate over by Rs '+fmtRs(est-gremain):''}</div>`:''}
     </div>
     <form id="shopAddForm">
@@ -1679,7 +1679,7 @@ function openShoppingEditModal(item,focusQty){
       </div>
       <label for="seAmount">Amount <span class="muted">(blank = later)</span></label>
       <div class="form-grid"><input autocomplete="off" id="seAmount" type="number" inputmode="numeric" min="0" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Optional">
-      <select id="seCur" aria-label="Currency"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>Rs Nepal</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>₹ India</option></select></div>
+      <select id="seCur" aria-label="Currency"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>NPR</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>INR</option></select></div>
       <p class="muted" id="seConv"></p>
       <p class="muted" id="seError" role="alert"></p>
       <div class="row" style="margin-top:14px">
@@ -1789,7 +1789,7 @@ function bindShopping(){
     const cycle=activeCycle(); const cat=catalogItem(item.name);
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
-      <div class="amount-hero"><select id="shopPaidCur" aria-label="Currency" style="width:auto"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>Rs</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>₹</option></select><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Paid amount"></div>
+      <div class="amount-hero"><select id="shopPaidCur" aria-label="Currency" style="width:auto"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>NPR</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>INR</option></select><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Paid amount"></div>
       <p class="muted" id="shopPaidConv"></p>
       <div class="form-grid"><select id="shopCat"><option value="">Daily expense</option>${cycle?cycle.fixed.map(f=>`<option value="${f.id}" ${/grocer|tarkari|kirana|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select>
       <select id="shopAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
@@ -1815,7 +1815,7 @@ function bindShopping(){
     downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const allOpen=state.shopping.items.filter(i=>!i.bought); const open=allOpen.some(i=>i.inCart)?allOpen.filter(i=>i.inCart):allOpen; const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
-    <div class="amount-hero"><select id="bkCur" aria-label="Currency" style="width:auto"><option value="NPR" ${shopCurrency()!=='INR'?'selected':''}>Rs</option><option value="INR" ${shopCurrency()==='INR'?'selected':''}>₹</option></select><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${shopCurrency()==='INR'&&est?Math.round(est/INR_TO_NPR):(est||'')}" placeholder="Bill total"></div>
+    <div class="amount-hero"><select id="bkCur" aria-label="Currency" style="width:auto"><option value="NPR" ${shopCurrency()!=='INR'?'selected':''}>NPR</option><option value="INR" ${shopCurrency()==='INR'?'selected':''}>INR</option></select><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${shopCurrency()==='INR'&&est?Math.round(est/INR_TO_NPR):(est||'')}" placeholder="Bill total"></div>
     <select id="bkCat" style="margin-top:10px"><option value="">Daily expense</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${/grocer|kirana|tarkari|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
     <select id="bkAcc" style="margin-top:10px">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
@@ -2525,7 +2525,7 @@ function openEntryModal(opts){
   openModal(`<h2 class="sheet-title">${esc(opts.kind==='extra_in'?s.addExtra:s.addEntry)}</h2>
     <form id="entryForm" class="entry-form">
       <div class="amount-row">
-        <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>Rs</option><option value="INR" ${opts.currency==='INR'?'selected':''}>₹</option></select>
+        <select id="eCurrency" aria-label="Currency"><option value="NPR" ${opts.currency!=='INR'?'selected':''}>NPR</option><option value="INR" ${opts.currency==='INR'?'selected':''}>INR</option></select>
         <input autocomplete="off" id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
       </div>
       <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
@@ -2749,7 +2749,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=413; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=414; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
