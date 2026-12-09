@@ -1597,10 +1597,10 @@ function shoppingPanel(){
     <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~${fmtShopAmt(i,i.estPrice,i.estOriginal)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     ${i.bought?`<span class="muted"><b>${fmtShopAmt(i,i.actualPrice||i.estPrice||0,i.actualOriginal||i.estOriginal)}</b></span>`:`<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" data-shop-minus="${i.id}" class="shop-step">−</button><button type="button" data-shop-plus="${i.id}" class="shop-step">+</button></div>`}
 </div>`; };
-  const tabs=`<div class="seg" style="margin:0 0 14px" role="tablist" aria-label="Shopping list tabs">
-      <button type="button" data-shop-tab="current" class="${shoppingTab==='current'?'active':''}">Current${open.length?' · '+open.length:''}</button>
-      <button type="button" data-shop-tab="previous" class="${shoppingTab==='previous'?'active':''}">Previous${previous.length?' · '+previous.length:''}</button>
-    </div>`;
+  const tabs=`<div class="shop-top"><h1>Shopping list</h1><div class="shop-tabs" role="tablist" aria-label="Shopping list tabs">
+      <button type="button" data-shop-tab="current" class="${shoppingTab==='current'?'on':''}">Current${open.length?' · '+open.length:''}</button>
+      <button type="button" data-shop-tab="previous" class="${shoppingTab==='previous'?'on':''}">Previous</button>
+    </div></div>`;
   const previousHtml=previous.length?previous.map((list,li)=>`
     <div class="shop-prev-list">
       <div class="row-between"><b>${esc(fmtBs(list.date,state.settings.lang))}</b>
@@ -1616,22 +1616,19 @@ function shoppingPanel(){
   if(!open.length) openHtml='<div class="empty">🧺 List is clear — type an item above or tap a pantry staple.</div>';
   else if(sh.groupByAisle){
     openHtml=SHOP_AISLES.map(([id])=>{ const list=open.filter(i=>guessAisle(i.name)===id);
-      return list.length?`<div class="shop-aisle">${aisleLabel(id)} <span class="muted">· ${list.length}</span></div>${list.map(row).join('')}`:''; }).join('');
-  } else openHtml=open.map(row).join('');
+      return list.length?`<div class="shop-aisle">${aisleLabel(id)} <span class="muted">· ${list.length}</span></div><div class="shop-group">${list.map(row).join('')}</div>`:''; }).join('');
+  } else openHtml=`<div class="shop-group">${open.map(row).join('')}</div>`;
   const checkoutItems=inCart.length?inCart:open;
   const checkoutEst=checkoutItems.reduce((a,i)=>a+(i.estPrice||0),0);
   return `<div>
     ${tabs}
     <div class="shop-hero">
-      <div class="row-between"><span>Kirana List · ${done} / ${items.length} picked</span>
-      <span><button type="button" id="shopShare" class="shop-icon-btn" aria-label="Share list">↗</button>
-      <button type="button" id="shopPdf" class="shop-icon-btn" aria-label="Shopping PDF">PDF</button></span></div>
+      <div class="row-between"><span>${done} / ${items.length} picked</span>
+      <button type="button" id="shopOpts" class="shop-icon-btn" aria-label="Shopping options">⋯</button></div>
       <div class="shop-hero-amt">~Rs ${fmtRs(est)} <small>remaining${spent?' · Rs '+fmtRs(spent)+' spent':''}</small></div>
       <div class="shop-progress"><div style="width:${pct}%"></div></div>
-      <div class="shop-mode"><button type="button" data-shop-mode="cart" class="${sh.mode==='cart'?'active':''}">Single bill</button><button type="button" data-shop-mode="each" class="${sh.mode==='each'?'active':''}">Per item</button></div>
-      <div class="shop-mode" style="margin-top:8px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">NPR</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">INR · 1=1.6</button></div>
-      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-budget">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
-      ${gcat&&gcat.amount?`<div class="shop-budget ${est>gremain?'warn':''}">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · estimate over by Rs '+fmtRs(est-gremain):''}</div>`:''}
+      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-hero-sub">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
+      ${gcat&&gcat.amount&&gremain>0?`<div class="shop-hero-sub">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · over by Rs '+fmtRs(est-gremain):''}</div>`:''}
     </div>
     <form id="shopAddForm">
       <div class="shop-quick"><input id="shopAdd" type="text" placeholder="chini 1kg · dudh 2L 220" autocomplete="off">
@@ -1646,8 +1643,8 @@ function shoppingPanel(){
         <input autocomplete="off" id="shopEst" type="number" inputmode="numeric" placeholder="Amount ${shopCurrency()==='INR'?'₹':'Rs'} (optional)" style="margin-top:8px">
       </div>
     </form>
-    <div class="shop-pantry">${quickPantryChips().map((c,i)=>`<button type="button" class="chip" data-pantry="${i}">+ ${esc(c.name)} <small>${c.qty} ${esc(c.unit)}</small></button>`).join('')}
-      <button type="button" class="chip" id="shopAisleToggle">Aisles ${sh.groupByAisle?'On':'Off'}</button></div>
+    <div class="shop-pantry" id="shopPantry"${open.length?' hidden':''}>${quickPantryChips().map((c,i)=>`<button type="button" class="chip" data-pantry="${i}">+ ${esc(c.name)} <small>${c.qty} ${esc(c.unit)}</small></button>`).join('')}
+</div>
     ${openHtml}
     ${bought.length?`<div class="shop-bought-head"><button type="button" id="shopBoughtToggle" style="background:none;border:0;font:inherit;font-weight:700;color:inherit">In Cart / Bought · ${bought.length} · Rs ${fmtRs(spent)} ${sh.boughtOpen?'▾':'▸'}</button>
       <span><button type="button" class="btn secondary small" id="shopReuse">Reuse</button>
@@ -1727,6 +1724,26 @@ function bindShopping(){
   const bt=$('#shopBoughtToggle'); if(bt) bt.onclick=()=>{ state.shopping.boughtOpen=!state.shopping.boughtOpen; saveState(); render(); };
   document.querySelectorAll('[data-pantry]').forEach(b=>b.onclick=()=>{ const c=quickPantryChips()[Number(b.dataset.pantry)]; if(c) addShoppingItem(c.name,c.qty,c.unit,0); });
   const mb=$('#shopManualBtn'); if(mb) mb.onclick=()=>{ const m=$('#shopManual'); if(m) m.hidden=!m.hidden; };
+  const optsBtn=$('#shopOpts'); if(optsBtn) optsBtn.onclick=()=>{
+    const sh2=state.shopping;
+    openModal(`<h2>Shopping options</h2>
+      <p class="muted">Checkout mode</p><div class="shop-mode dark"><button type="button" data-opt-mode="cart" class="${sh2.mode==='cart'?'active':''}">Single bill</button><button type="button" data-opt-mode="each" class="${sh2.mode==='each'?'active':''}">Per item</button></div>
+      <p class="muted" style="margin-top:14px">Currency</p><div class="shop-mode dark"><button type="button" data-opt-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">NPR</button><button type="button" data-opt-cur="INR" class="${shopCurrency()==='INR'?'active':''}">INR · 1=1.6</button></div>
+      <button class="btn secondary block" type="button" id="optAisles" style="margin-top:16px">Group by aisle: ${sh2.groupByAisle?'On':'Off'}</button>
+      <button class="btn secondary block" type="button" id="optShare" style="margin-top:10px">Share list</button>
+      <button class="btn secondary block" type="button" id="optPdf" style="margin-top:10px">Shopping PDF</button>
+      <button class="btn block" type="button" id="optClose" style="margin-top:10px">Done</button>`);
+    document.querySelectorAll('[data-opt-mode]').forEach(b=>b.onclick=()=>{ state.shopping.mode=b.dataset.optMode; saveState(); closeModal(); render(); });
+    document.querySelectorAll('[data-opt-cur]').forEach(b=>b.onclick=()=>{ state.shopping.currency=b.dataset.optCur; saveState(); closeModal(); render(); });
+    $('#optAisles').onclick=()=>{ state.shopping.groupByAisle=!state.shopping.groupByAisle; saveState(); closeModal(); render(); };
+    $('#optClose').onclick=closeModal;
+    $('#optShare').onclick=async ()=>{ const txt='Shopping list:\n'+state.shopping.items.filter(i=>!i.bought).map(i=>`☐ ${i.name} — ${i.qty} ${i.unit}`).join('\n');
+      try{ if(navigator.share){ await navigator.share({title:'Shopping list',text:txt}); return; } }catch(e){}
+      if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('List copied')); };
+    $('#optPdf').onclick=()=>{ const rows=state.shopping.items.map(i=>({date:todayIso(),label:i.name+'  '+i.qty+' '+i.unit+(i.bought?'  (bought)':''),amount:i.actualPrice||i.estPrice||0,kind:'daily'}));
+      downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
+  };
+  const addInp=$('#shopAdd'); if(addInp) addInp.addEventListener('focus',()=>{ const pn=$('#shopPantry'); if(pn) pn.hidden=false; });
   const shareBtn=$('#shopShare'); if(shareBtn) shareBtn.onclick=async ()=>{
     const txt='Shopping list:\n'+state.shopping.items.filter(i=>!i.bought).map(i=>`☐ ${i.name} — ${i.qty} ${i.unit}`).join('\n');
     try{ if(navigator.share){ await navigator.share({title:'Shopping list',text:txt}); return; } }catch(e){}
@@ -1831,13 +1848,13 @@ function bindShopping(){
     if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('List copied')); };
 }
 
-function renderList(){ $('#app').innerHTML=`<h1>Shopping list</h1>${shoppingPanel()}`;
+function renderList(){ $('#app').innerHTML=shoppingPanel();
   let scr=document.getElementById('shopCheckoutRoot');
   if(!scr){ scr=document.createElement('div'); scr.id='shopCheckoutRoot'; document.body.appendChild(scr); }
   const open=state.shopping.items.filter(i=>!i.bought);
   const inCart=open.filter(i=>i.inCart), items=inCart.length?inCart:open;
   const est=items.reduce((a,i)=>a+(i.estPrice||0),0);
-  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'}</b><br><small>~Rs ${fmtRs(est)}</small></span><button class="btn" type="button" id="shopBasket">Checkout bill</button></div>`:'';
+  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ~Rs ${fmtRs(est)}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
   bindShopping(); }
 function renderMoney(){
   const s=t(), bal=accountBalances(state);
@@ -2755,7 +2772,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=415; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=416; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
