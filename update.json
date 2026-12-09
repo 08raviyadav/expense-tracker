@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.4",
-    "code": 394,
+    "version": "3.9.5",
+    "code": 395,
     "minNativeCode": 12,
-    "notes": "Previous shopping shows only real archived lists",
+    "notes": "Gemini audit fixes, Pending Inbox, Hide Balances",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "576a1fdcf683c0619cc2ccbfa9cd11c9704ddb590fc780428ebab74d2a2f7d04"
+        "sha256": "6db03bd0dfde30c30a2334f3ec723da0fa0789932d4f0a99a3cac5f0741aa1c4"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "a22d01be7e1b3901d4a6ee21cbab599ddf1bdbfa82908fb74108e3064d826687"
+        "sha256": "3e675124abf8018f9aa5a1e553d3a87c3142f60945de0ee78432760933c1bd34"
       }
     ]
   },
   "feature": {
-    "version": "1.2.0",
-    "code": 13,
-    "notes": "Native receipt OCR preprocessing and Nepali PDF saving",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.0/AajaKati-1.2.0.apk",
-    "sha256": "8b4d33ee4f3af2555eacbe80acab339d282ad4e5665ff57eaab239cbca6e5da0"
+    "version": "1.2.1",
+    "code": 14,
+    "notes": "Notification reader dedupe, cap and stricter matching",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.1/AajaKati-1.2.1.apk",
+    "sha256": "a1f340138334df11eed9b4ee6bca9bc89fd36bc97ca72a0d122a69ebf95b9e48"
   },
-  "signature": "V4vktcfJ44kw7Fna8YMMZYTL10+X/e0t374okgkNvKBW3DekmLwUO6R+w+bkMmhYoNEXfuU8d5KHpsdzZsLpc1CMfWrEQ9367+gVLROfFlySyRfavixei4OxJ2MF6fuX99T8ha+lKr4IrJD5avKf/hHNcsroBL/qHZ3lp1pdeUOrVFNRrh19FCRdClMgv46rBmi9hmbrhv4fs/GT8OxU5uVagBykqdTTba7AzslB71IMCsjbzt6p62OLHngzs24u+wMFkRsaphIN1gvwCxBYIk8MmyXF3w6bFwLFFYcfFCf7Pcq6pKlxygsa2ILOQSZHgK8+9LndtwYv1S37GVloplCZuiW/wuTBeCqczgdy+rxJqQAtl4jrl+/mxrKrBn5is+oFV0XC58leaCEjRhkSLycBBQBD/o5/8X8gngS1gMW9h+43r00jvhmnoVjtMEE392i2afTv05nm+aTFqJjTR2489arNb9c9hdYFOZL3dDhCHQJ7YzQ6EXBNrd335AL7"
+  "signature": "Xwwv6v2CJ84I4Xuek7ZSMd3FOVgpDZRCNVCIU1h1VfK7aGw0itKog1R2vB7+sF+1krjOXlMa8KSKMKAG6k0KQTxhepZx5LRLxgMJ0oLZyz2w7vhASyI9xT/xY+NrEuF0h2lWqCIrvOUqWw2VhcD0+EPdwc/hLLhXUxRo7XYKP8PbUkHFzzouaOl+Sh4daRTcjzicUr04Txh9LVNfFC4y05hfz+8sjE+sC10fsWzBam+meujHNXCvJRKWeLYBtgp2n6zxN6/AESPh21NHAuIT6UfTUb0ARKTNXsW/UYzUuwerkpkqfKEumhHUpJ3d5+NghOCXE6pfiQ1K+toBdHhdp7SykaTTpqdx5Cmp3ZzJPsmWoFDwTwmC+7xoM1GKMmenNO5W+iN0C02zPG2fC33lZwt13lIdcjNUqH7pxuO0Y8rTJYJWjqJaRjms1Bd7wcfZu2/yZYUPyC8TaDIL0iUgHO1fsDOWryrF7DoSPkOfVvFF3+QFpL4ou+ViFHrKxOHy"
 }

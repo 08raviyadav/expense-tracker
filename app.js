@@ -592,6 +592,8 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 
 // Paste-a-message parsing (from expense-tracker): manual paste only, parsed
 // on-device, always shown for review before saving. Never reads SMS/email.
+function amountOf(str){ const m=String(str).match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
+  return m?Math.round(parseFloat(m[1].replace(/,/g,''))):0; }
 function parsePaymentMessage(text, accounts){
   const raw=String(text||'').trim(); if(!raw) return null;
   const low=raw.toLowerCase();
@@ -644,8 +646,6 @@ function parseReceiptText(text, accounts){
   const raw=String(text||'').replace(/\r/g,'').replace(/(\d)[Oo](?=\d)/g,'$10').replace(/\bNPR\b/gi,'NPR'); if(!raw.trim()) return null;
   const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
   const low=raw.toLowerCase();
-  const amountOf=str=>{ const m=String(str).match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
-    return m?Math.round(parseFloat(m[1].replace(/,/g,''))):0; };
   let amount=0;
   const totalPatterns=[
     /(?:grand\s*total|net\s*total|total\s*amount|amount\s*due|balance\s*due|total\s*payable|payable\s*amount)\D{0,24}([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
@@ -1141,7 +1141,7 @@ function openSpendList(title, entries){
     return `<div class="kv" data-entry-row="${g.items[0].id}"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b></span></div>
     <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
-  document.querySelectorAll('[data-entry-row]').forEach((b,i)=>b.onclick=()=>{ const d=$('#spendGroup'+i); if(d) d.hidden=!d.hidden; });
+  document.querySelectorAll('#modalRoot [data-entry-row]').forEach((b,i)=>b.onclick=()=>{ const d=$('#spendGroup'+i); if(d) d.hidden=!d.hidden; });
   document.querySelectorAll('[data-del-spend]').forEach(b=>b.onclick=()=>{
     const cycle=activeCycle(); const i=cycle.entries.findIndex(e=>e.id===b.dataset.delSpend); if(i<0)return;
     const [r]=cycle.entries.splice(i,1); saveState(); render();
@@ -1185,9 +1185,51 @@ function openQuickSheet(){
   });
   $('#extraBtn').onclick=()=>openEntryModal({kind:'extra_in',label:'',amount:''});
 }
-function checkPendingTxns(){ try{ if(window.AndroidBridge&&AndroidBridge.getPendingTxns){ const raw=AndroidBridge.getPendingTxns(); if(raw){ state.pendingTxns=(state.pendingTxns||[]).concat(raw.split('\n---\n')); saveState(); } }
-  if(state.pendingTxns&&state.pendingTxns.length&&!document.querySelector('#pendingPill')){ const b=document.createElement('button'); b.id='pendingPill'; b.className='btn block'; b.textContent='🔔 '+state.pendingTxns.length+' transaction alert(s) — review'; b.style.margin='10px 0';
-    b.onclick=()=>{ const first=state.pendingTxns.shift(); saveState(); const parsed=parsePaymentMessage(first,state.accounts); if(parsed&&parsed.amount) openEntryModal(parsed); else render(); };
+function cleanPendingTxns(list){
+  const seen=new Set(), out=[];
+  (list||[]).forEach(raw=>{ const key=String(raw||'').trim(); if(!key||seen.has(key)) return;
+    if(!parsePaymentMessage(key,state.accounts)) return;
+    seen.add(key); out.push(key); });
+  return out.slice(-25);
+}
+function addPendingEntry(raw){
+  const parsed=parsePaymentMessage(raw,state.accounts); if(!parsed||!parsed.amount) return false;
+  const cycle=activeCycle(); if(!cycle) return false;
+  let categoryId=null;
+  if(parsed.categoryKey){ const f=cycle.fixed.find(x=>x.name.toLowerCase().includes(parsed.categoryKey)); if(f) categoryId=f.id; }
+  cycle.entries.push({id:uid(),createdAt:Date.now(),kind:parsed.kind,label:parsed.label,amount:parsed.amount,
+    currency:'NPR',originalAmount:parsed.amount,date:parsed.date||todayIso(),categoryId,accountId:parsed.accountId||null});
+  if(categoryId) rectifySameItemEntries(state,parsed.label,cycle.fixed.find(f=>f.id===categoryId).name,null);
+  return true;
+}
+function openPendingInbox(){
+  state.pendingTxns=cleanPendingTxns(state.pendingTxns); saveState();
+  const items=state.pendingTxns.map(raw=>({raw,parsed:parsePaymentMessage(raw,state.accounts)}));
+  openModal(`<h2>Transaction alerts</h2><p class="muted">${items.length} pending — review before adding. Nothing is added automatically.</p>
+  ${items.length?items.map((x,i)=>`<div class="kv" style="align-items:flex-start"><span><b>${esc(x.parsed.label)}</b><br><small class="muted">${esc(x.parsed.provider||'Bank / wallet')} · ${esc(x.parsed.date||todayIso())}</small></span><span style="text-align:right"><b>${x.parsed.kind==='extra_in'?'+':'−'} Rs ${fmtRs(x.parsed.amount)}</b><br>
+  <button class="btn small" type="button" data-pending-edit="${i}">Add / Edit</button>
+  <button class="btn secondary small" type="button" data-pending-dismiss="${i}">Dismiss</button></span></div>`).join(''):'<div class="empty">No pending alerts</div>'}
+  ${items.length>1?'<button class="btn block" type="button" id="pendingAddAll" style="margin-top:14px">Add all valid</button>':''}
+  <button class="btn secondary block" type="button" id="pendingClose" style="margin-top:10px">Close</button>`);
+  document.querySelectorAll('[data-pending-edit]').forEach(b=>b.onclick=()=>{
+    const i=Number(b.dataset.pendingEdit); const raw=state.pendingTxns[i];
+    state.pendingTxns.splice(i,1); saveState();
+    const parsed=parsePaymentMessage(raw,state.accounts);
+    if(parsed&&parsed.amount) openEntryModal(parsed); else openPendingInbox();
+  });
+  document.querySelectorAll('[data-pending-dismiss]').forEach(b=>b.onclick=()=>{
+    state.pendingTxns.splice(Number(b.dataset.pendingDismiss),1); saveState(); openPendingInbox();
+  });
+  const all=$('#pendingAddAll'); if(all) all.onclick=()=>{
+    let added=0; state.pendingTxns.slice().forEach(raw=>{ if(addPendingEntry(raw)) added++; });
+    state.pendingTxns=[]; saveState(); closeModal(); render(); toast(added+' alert(s) added');
+  };
+  $('#pendingClose').onclick=()=>{ closeModal(); render(); };
+}
+function checkPendingTxns(){ try{ if(window.AndroidBridge&&AndroidBridge.getPendingTxns){ const raw=AndroidBridge.getPendingTxns(); if(raw){ state.pendingTxns=cleanPendingTxns((state.pendingTxns||[]).concat(raw.split('\n---\n'))); saveState(); } }
+  state.pendingTxns=cleanPendingTxns(state.pendingTxns);
+  if(state.pendingTxns.length&&!document.querySelector('#pendingPill')){ const b=document.createElement('button'); b.id='pendingPill'; b.className='btn block'; b.textContent='🔔 '+state.pendingTxns.length+' transaction alert(s) — review'; b.style.margin='10px 0';
+    b.onclick=openPendingInbox;
     const app=$('#app'); if(app) app.prepend(b); } }catch(e){} }
 function renderHome(){ setTimeout(checkPendingTxns,600);
   const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
@@ -1203,17 +1245,20 @@ function renderHome(){ setTimeout(checkPendingTxns,600);
   const billsDue=state.subscriptions.filter(x=>subscriptionStatus(x).days<=7).length;
   const heroLabel=expenseOnly?'Spent today ›':(c.poolLeft<=0?s.paisaSakiyo:(isFamily()?'Household safe to spend today':s.remainingToday));
   const heroAmount=expenseOnly?spentTodayActual:c.remainingToday;
+  const hideBal=!!state.settings.hideBalances;
+  const money=v=>hideBal?'Rs ••••':'Rs '+fmtRs(v);
   $('#app').innerHTML=`
     <section class="glass-hero">
-      <div class="date-line">${esc(fmtBs(today,lang))} <span class="ad">· ${esc(fmtAd(today))}</span></div>
+      <div class="date-line">${esc(fmtBs(today,lang))} <span class="ad">· ${esc(fmtAd(today))}</span>
+      <button type="button" id="hideBalBtn" aria-label="${hideBal?'Show balances':'Hide balances'}" style="float:right;background:none;border:0;font-size:20px;color:inherit">${hideBal?'🙈':'👁'}</button></div>
       <button type="button" class="tap-hero" id="spentTodayTap">
         <span class="big-label">${esc(heroLabel)}</span>
-        <span class="big-number ${heroAmount<0?'negative':''}"><span class="rs">Rs</span> ${heroAmount<0?'−':''}${fmtRs(heroAmount)}</span>
+        <span class="big-number ${heroAmount<0?'negative':''}">${hideBal?'Rs ••••':`<span class="rs">Rs</span> ${heroAmount<0?'−':''}${fmtRs(heroAmount)}`}</span>
       </button>
-      <div class="glass-hero-sub">${expenseOnly?'Expense-only mode · no income added':s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday))+(c.poolLeft>0&&c.todayLimit>0&&c.spentToday>c.todayLimit?' · ⚠ over today\'s limit':'')}</div>
+      <div class="glass-hero-sub">${hideBal?'Balances hidden':expenseOnly?'Expense-only mode · no income added':s.limitLine(fmtRs(c.todayLimit),fmtRs(c.spentToday))+(c.poolLeft>0&&c.todayLimit>0&&c.spentToday>c.todayLimit?' · ⚠ over today\'s limit':'')}</div>
       <div class="glass-hero-stats">
-        <button type="button" id="spentCycleTap"><small>Spent this cycle ›</small><strong>Rs ${fmtRs(spentCycle)}</strong></button>
-        <button type="button" id="avgDayTap"><small>${expenseOnly?'Average / day ›':'Pool left'}</small><strong>Rs ${fmtRs(expenseOnly?Math.round(spentCycle/elapsedDays):Math.max(0,c.poolLeft))}</strong></button>
+        <button type="button" id="spentCycleTap"><small>Spent this cycle ›</small><strong>${money(spentCycle)}</strong></button>
+        <button type="button" id="avgDayTap"><small>${expenseOnly?'Average / day ›':'Pool left'}</small><strong>${money(expenseOnly?Math.round(spentCycle/elapsedDays):Math.max(0,c.poolLeft))}</strong></button>
       </div>
       ${c.pastEnd?`<div class="notice">${esc(s.pastEnd)}<div style="margin-top:10px"><button class="btn small" id="endStartBtn" type="button">${esc(s.endStart)}</button></div></div>`:''}
     </section>
@@ -1225,13 +1270,14 @@ function renderHome(){ setTimeout(checkPendingTxns,600);
     </section>
     <section class="glass-tiles">
       <button type="button" class="glass-tile" id="tileBills"><small>Bills</small><strong>${billsDue?billsDue+' due soon':'None due'}</strong></button>
-      <button type="button" class="glass-tile" id="tileEvent"><small>${nextEvent?esc(nextEvent.name):'Event'}</small><strong>${evStats?evStats.daysLeft+' days · Rs '+fmtRs(evStats.remaining)+' left':'Add event'}</strong></button>
+      <button type="button" class="glass-tile" id="tileEvent"><small>${nextEvent?esc(nextEvent.name):'Event'}</small><strong>${evStats?evStats.daysLeft+' days · '+(hideBal?'Rs •••• left':'Rs '+fmtRs(evStats.remaining)+' left'):'Add event'}</strong></button>
       <button type="button" class="glass-tile" id="tileAccounts"><small>Accounts</small><strong>${state.accounts.filter(a=>!a.archived).length} accounts ›</strong></button>
       <button type="button" class="glass-tile" id="tileCats"><small>Categories</small><strong>${cycle.fixed.length} budgets ›</strong></button>
     </section>
     <section class="card glass-card"><h2>Recent</h2>
       ${recent.length?recent.map(e=>entryRow(e)).join(''):`<div class="empty">${esc(s.noToday)}</div>`}
     </section>`;
+  $('#hideBalBtn').onclick=()=>{ state.settings.hideBalances=!state.settings.hideBalances; saveState(); render(); };
   $('#spentTodayTap').onclick=()=>openSpendList('Spent today',todayEntries);
   $('#spentCycleTap').onclick=()=>openSpendList('Spent this cycle',cycle.entries);
   $('#avgDayTap').onclick=()=>openSpendList('Spent this cycle',cycle.entries);
@@ -1340,7 +1386,7 @@ function renderHistory(){
     let list=[]; const all=state.cycles.flatMap(c=>c.entries);
     if(el.dataset.barDate) list=all.filter(e=>e.date===el.dataset.barDate);
     else if(el.dataset.barMonth){ const [y,m]=el.dataset.barMonth.split('-').map(Number); list=all.filter(e=>{const b=adToBs(e.date); return b&&b.year===y&&b.month===m;}); }
-    if(list.length) openModal('<h2>Transactions</h2>'+(()=>{const g={}; list.forEach(e=>{const k=(e.label||'').toLowerCase(); if(!g[k]) g[k]={...e,count:0,total:0}; g[k].count++; g[k].total+=e.amount;}); return Object.values(g).map(e=>entryRow({...e,label:e.label+(e.count>1?' ×'+e.count:''),amount:e.total})).join('');})()+'<div class="row-between"><strong>Total</strong><strong>Rs '+fmtRs(list.reduce((a,e)=>a+e.amount,0))+'</strong></div><button class="btn block" onclick="closeModal()">Close</button>');
+    if(list.length) openModal('<h2>Transactions</h2>'+(()=>{const g={}; list.forEach(e=>{const k=(e.label||'').toLowerCase(); if(!g[k]) g[k]={...e,count:0,total:0}; g[k].count++; g[k].total+=e.amount;}); return Object.values(g).map(e=>entryRow({...e,label:e.label+(e.count>1?' ×'+e.count:''),amount:e.total})).join('');})()+'<div class="row-between"><strong>Total</strong><strong>Rs '+fmtRs(list.reduce((a,e)=>a+e.amount,0))+'</strong></div><button class="btn block" type="button" id="chartTxnClose">Close</button>'); const cc=$("#chartTxnClose"); if(cc) cc.onclick=closeModal; bindEntryButtons();
   });
   document.querySelectorAll('[data-pie-slice]').forEach(el=>el.onclick=()=>{
     selectedPieCategory=selectedPieCategory===el.dataset.pieSlice?'':el.dataset.pieSlice; renderHistory();
@@ -1519,7 +1565,7 @@ function addShoppingItem(name,qty,unit,estPrice){
   const cat=catalogItem(name);
   const est=estPrice||(cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*qty):0);
   const ex=state.shopping.items.find(i=>!i.bought&&i.name.toLowerCase()===name.toLowerCase()&&i.unit===unit);
-  if(ex){ ex.qty=Math.round((ex.qty+qty)*100)/100; ex.estPrice=est?Math.round(est/ex.qty*qty)+(ex.estPrice||0):ex.estPrice; }
+  if(ex){ ex.qty=Math.round((ex.qty+qty)*100)/100; ex.estPrice=est?(ex.estPrice||0)+est:ex.estPrice; }
   else state.shopping.items.push({id:uid(),name,qty,unit,estPrice:est,bought:false});
   saveState(); render();
 }
@@ -1596,7 +1642,7 @@ function bindShopping(){
     addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0); };
   document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(i) openShoppingEditModal(i,true); });
   document.querySelectorAll('[data-shop-plus],[data-shop-minus]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===(b.dataset.shopPlus||b.dataset.shopMinus)); if(!i)return;
-    const step=(i.unit==='gram'||i.unit==='ml')?50:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
+    const step=(i.unit==='gram'||i.unit==='g'||i.unit==='ml')?50:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
     const oldQty=i.qty||1; i.qty=Math.max(step,Math.round(((i.qty||1)+(b.dataset.shopPlus?step:-step))*100)/100);
     if(i.estPrice) i.estPrice=Math.round(i.estPrice*i.qty/oldQty);
     saveState(); render(); });
@@ -1650,11 +1696,12 @@ function bindShopping(){
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const open=state.shopping.items.filter(i=>!i.bought); const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
     <div class="amount-hero"><span class="amount-cur">Rs</span><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${est||''}" placeholder="Bill total"></div>
+    <select id="bkCat" style="margin-top:10px"><option value="">Daily expense</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${/grocer|kirana|tarkari|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
     <select id="bkAcc" style="margin-top:10px">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
     $('#bkCancel').onclick=closeModal;
     $('#bkBuy').onclick=()=>{ const total=parseInt($('#bkTotal').value,10); if(!total||total<=0)return;
-      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:'NPR',originalAmount:total,date:todayIso(),categoryId:null,accountId:$('#bkAcc').value||null};
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:'NPR',originalAmount:total,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
       open.forEach(i=>{ i.bought=true; i.entryId=entry.id; i.actualPrice=i.estPrice||0;
         if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.estPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.estPrice,perUnit:c.lastPricePerUnit}); } });
@@ -2100,7 +2147,11 @@ function saveReceiptToDevice(entry,data){
 function makeStatementPdf(rows,from,to,grand){
   const escPdf=t=>String(t).replace(/[^\x20-\x7E]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
   const gen=new Date().toLocaleString();
-  const per=34, pages=[]; for(let i=0;i<Math.max(1,rows.length);i+=per) pages.push(rows.slice(i,i+per));
+  const pages=[]; { let pg=[],y=704,cur='';
+    rows.forEach(e=>{ const need=(e.date!==cur?22:0)+20;
+      if(pg.length && y-need<92){ pages.push(pg); pg=[]; y=704; cur=''; }
+      if(e.date!==cur){ cur=e.date; y-=22; } y-=20; pg.push(e); });
+    if(pg.length||!pages.length) pages.push(pg); }
   const streams=pages.map((pg,pi)=>{
     let c='';
     const txt=(x,y,size,str,bold,color)=>{ c+=`BT /${bold?'F2':'F1'} ${size} Tf ${color||'0.15 0.12 0.1'} rg ${x} ${y} Td (${escPdf(str)}) Tj ET\n`; };
@@ -2189,8 +2240,11 @@ function makeImagePdf(jpegPages){
   return b64encode(out);
 }
 async function makeNepaliStatementPdf(rows,from,to,grand){
-  const per=26, pages=[];
-  for(let i=0;i<Math.max(1,rows.length);i+=per) pages.push(rows.slice(i,i+per));
+  const pages=[]; { let pg=[],y=325,cur='';
+    rows.forEach(e=>{ const need=(e.date!==cur?52:0)+48;
+      if(pg.length && y+need>1560){ pages.push(pg); pg=[]; y=325; cur=''; }
+      if(e.date!==cur){ cur=e.date; y+=52; } y+=48; pg.push(e); });
+    if(pg.length||!pages.length) pages.push(pg); }
   const jpegPages=[];
   for(let pi=0;pi<pages.length;pi++){
     const canvas=document.createElement('canvas'); canvas.width=1240; canvas.height=1754;
@@ -2257,12 +2311,14 @@ function endCycleAndStartNew(){
 
 // ---------- Modals & toast ----------
 typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDefault(),true);
-function openModal(html){ document.body.classList.add('modal-open');
-  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m){m.style.maxHeight=(visualViewport.height-8)+'px'; m.scrollTop=0;} const b=document.querySelector('.modal-back'); if(b) b.style.height=visualViewport.height+'px'; }); }
+function openModal(html){ if(!document.body.classList.contains('modal-open')){ window.__modalScrollY=window.scrollY||0; document.body.style.top=(-window.__modalScrollY)+'px'; }
+  document.body.classList.add('modal-open');
+  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m){m.style.maxHeight=(visualViewport.height-8)+'px'; const a=document.activeElement; if(a&&m.contains(a)) setTimeout(()=>a.scrollIntoView({block:'center'}),50);} const b=document.querySelector('.modal-back'); if(b) b.style.height=visualViewport.height+'px'; }); }
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
-function closeModal(){ document.body.classList.remove('modal-open'); $('#modalRoot').innerHTML=''; }
+function closeModal(){ document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
+  if(window.__modalScrollY!=null){ window.scrollTo(0,window.__modalScrollY); window.__modalScrollY=null; } }
 function currencyField(id, current){
   const s=t();
   return `<label for="${id}">${esc(s.currency)}</label>
@@ -2557,7 +2613,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=394; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=395; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
