@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.2",
-    "code": 402,
+    "version": "4.0.9",
+    "code": 409,
     "minNativeCode": 12,
-    "notes": "All forms: no sheet jump",
+    "notes": "Swipe left/right between tabs",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "fd43005c43a9a65b84236c9fc866c4aee2356d71357fab61d9c4d43d79537abe"
+        "sha256": "1f62524f03e37243b811e0602f23baa6c13f2c9c7ddf11bcfe205e1cb073ec5d"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "df527c2eac7776fa7eed9564e7280fddec1bd5f1c5a91b776274aeafba31ecd5"
+        "sha256": "9ec87e17fc4cf52f4ac3951dc91a0e4efbb28dc764f00e04de9b914af2fb47df"
       }
     ]
   },
   "feature": {
-    "version": "1.2.3",
-    "code": 16,
-    "notes": "Keyboard no longer makes form sheets jump",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.3/AajaKati-1.2.3.apk",
-    "sha256": "16df5b6a943f3a9bdf4a6ac97ab2e9d23a72350c2eb3e83a8833775cc6eb1d1a"
+    "version": "1.2.6",
+    "code": 19,
+    "notes": "Receipt OCR native preprocessing",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.6/AajaKati-1.2.6.apk",
+    "sha256": "67cdbe2dd93b18fdf1be270e8a28d32c2cfe2b8bf9795040fb8eb8f613b51377"
   },
-  "signature": "btddXVqMo+cG1PaRp1o/NwybktnEhZ3RfQLQoWQCJ4h5F9oOfdSV8YciAICn0Z6yp1keyyTKqnpkFHUIkL7Qjj78y3ab/co5+MwAGBtxPwKb9hoXT/J601VG2FY0MbM0j87PHr5x71rtrr1HYcsoDlka0Dxy3KlmocSbuzv+OgWr4VZSKOlfuwUsW3/3PNmaqhrLuFze0cMiVC08nxjnWTZwnpE5ph5LOR+ykdsEvUJgvOQylHw2w9EDSB8UcBNbhJijMBGn3JfOr+Y0XmxeWO3Xzjm6w1zdr1C6ine3DCJeOra702IeRTliM5jMAuiWixetO2vD5MgWBSoYRoIMhDex80xKlav3b5PT3tbyywbo0EhHA7kl3F8bh9U9ViyIhckacb0U0rZFiHIOHDV/u9UgRRfrIM/KJCybw0PSFvBN3sAajOSzt5A4jTY670FVqACms+2bdXIRoEweDNK0obxWw3klT9IxbDKyb6bHqFEFsKGq1RDwQ11I7RPZpVbt"
+  "signature": "djL071QZfhz3ePanehtJk/2nH76wkkjMhUfUMelOW5TaaTth8TG760AZsDWeK9Ia3Rw+1f7aANdTIRQGUmtdY3a+NyZrh84wb7C4S2ITxkA0vVGR22WQllyo0PKi9dvWe2rhZ30F2vd8Zui4DzOScMhCpHkNhtMA6xN1mFlJ1rcwBnlRJkR41g7iUt9AmINMvtOuAmI4xcB4ZhvUebYEhzBCYb+rD85CRMulHnbxHM+2R7kZTIIsvgGO7hzLUjnqe+EOXhJBHetkuJrElyE5L8xnR0sUeqyNMCSdjjkInnJ/3rwBfHSeaCwT+v4AGIDV54ZjlYUqvZidSetfRxyoWkzcuBEqS4+e+x1tUHCsYrhZPuUV9nxNDtv2REjxCqus5c8bEdaFKkPhQsDfzmVbxGaVbaEdVPrLKWQMq5lUJRfI32R6rzDyLavazovF1NOxdkZWHwB8Pbh7p/2N/hkJ5sxBYzdT7MZmcP3brHlhjiUzXz9JJvtHQwJk1sdHbRsD"
 }
