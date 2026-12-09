@@ -170,7 +170,7 @@ test('Prepaid gym Rs 2,500 for 3 months = Rs 834/month', ()=>{
   assert.strictEqual(bal.cash,2500);
 });
 
-const {parsePaymentMessage, subscriptionStatus, advanceSubscription} = require('../app.js');
+const {parsePaymentMessage, subscriptionStatus, advanceSubscription, makeStatementPdf} = require('../app.js');
 test('Paste message parser: eSewa payment, bank credit, balance ignored', ()=>{
   const accounts=[{id:'esewa',name:'eSewa',type:'wallet'},{id:'bank',name:'Bank',type:'bank'}];
   const paid=parsePaymentMessage('Rs 800 paid to WorldLink via eSewa on 2026-12-07. Your balance is Rs 1,200.',accounts);
@@ -323,4 +323,16 @@ test('Setting item category rectifies older cycles by category name', ()=>{
   assert.strictEqual(st.cycles[0].fixed[0].name,'Transport');
   assert.strictEqual(st.cycles[0].entries[0].categoryId,st.cycles[0].fixed[0].id);
   assert.strictEqual(st.cycles[0].entries[0].member,'Self');
+});
+
+test('Payment parser: comma amount fallback + short account name match', ()=>{
+  const parsed=parsePaymentMessage('Nabil Bank alert: 1,200.00 debited at Bhatbhateni',[{id:'n1',name:'Nabil',type:'bank'}]);
+  assert.strictEqual(parsed.amount,1200);
+  assert.strictEqual(parsed.accountId,'n1');
+});
+test('Statement PDF paginates dynamically', ()=>{
+  const rows=Array.from({length:40},(_,i)=>({date:'2026-11-'+String(1+(i%20)).padStart(2,'0'),label:'Item '+i,amount:100,kind:'daily'}))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  const pdf=makeStatementPdf(rows,'2026-11-01','2026-11-20',4000);
+  assert.ok(pdf.includes('Page 2 of'));
 });
