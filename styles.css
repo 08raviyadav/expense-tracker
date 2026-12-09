@@ -203,7 +203,7 @@ body.modal-open{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 #shopAddForm{background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:22px;padding:14px;margin-top:14px!important;box-shadow:0 8px 24px rgba(60,30,5,.07)}
 #shopAddForm input,#shopAddForm select{border-radius:16px;padding:13px 14px}
 .modal-back{align-items:flex-end}
-@media(max-height:700px){.modal-back{align-items:flex-start;padding-top:8px}.modal{max-height:98dvh}}
+@media(max-height:700px){.modal-back{align-items:flex-end}.modal{max-height:98dvh}}
 #gearBtn{position:relative;width:48px;height:48px;display:grid;place-items:center;color:var(--text)} #gearBtn svg{display:block}
 #gearBtn.has-update::after{content:'';position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:#dc2626;border:2px solid var(--bg)}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.2px}
@@ -283,3 +283,5 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 /* Onboarding: Start stays visible on small screens / large text (robot-map finding) */
 .onb-actions{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;margin-top:14px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--border);box-shadow:0 14px 34px rgba(120,60,10,.16)}
 [data-theme=dark] .onb-actions{box-shadow:0 14px 34px rgba(0,0,0,.45)}
+
+.modal-back{height:100dvh}

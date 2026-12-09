@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.9",
-    "code": 399,
+    "version": "4.0.0",
+    "code": 400,
     "minNativeCode": 12,
-    "notes": "Start stays visible on onboarding; fresh installs update quietly",
+    "notes": "Modal sheet stays above keyboard, no home gap",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "ec8c917c518e837040ff5e4a195ee8ada0a71c05e7177482319b2a671d33258c"
+        "sha256": "f1530bd767780da4f5278d20ba894fea343589109742fcc071621bf9a60918e8"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "5d7cefac1bf937d3e6aafeae7fd776a56a93a6f3f6c05881322a6f559b315f98"
+        "sha256": "68c2edfe360a060de4e8d667e3a4988a6882ca84990fc23680078caeb87854a3"
       }
     ]
   },
   "feature": {
     "version": "1.2.2",
     "code": 15,
-    "notes": "Fresh installs no longer get a backup prompt before onboarding",
+    "notes": "Fresh installs update quietly",
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.2/AajaKati-1.2.2.apk",
     "sha256": "29ab0c176321082b99c4488cd4d31f7d927490950ad6f3ed7b6fe36012e6737d"
   },
-  "signature": "NUk5RX1Me/VvTitq3LpXGv9LrmqKT0BMUCxhnFAbtNwhVc2DH1xcqdC4ir4983cunJr0M355MEl/AZiwh6wcDP6RdjwE0FYFJziXqAuhwB6W3kcES11hBNNDTdi1LpTWSWOU1N/OMu8FDGe64BHcKGLZsKYKYOj5L8lyZNflx4jr0+UqahS4fnIrVP8KproEc7BF8rUchBG7CpUde5BGGvC8HETtSptiCFUR/99+BLNiCd0XiXtpG9qrqXwmjS9RIagexWVsF3MMs7cWfy43M8GGmFefE6KS/6GKe4mdWlwpTmPohP3X0OS9FclHKVtrPMl/xHgF9FEFwSJ5bAkK82gf0A1DfK6+IfXuZlhKz9lJR2aZ622YIxm2jUOt4p/VlEXXwGokc5SufCS2TJ0s8qBkiJmfPmBy7oU9gtIt9IirS8PmK5ybNUoX6AnhusUSTxWa+2aWkgGN5yLwfB8uPXfH+tBveiv+VAauQCl9ojnbxz7JCqC82hTkSHrrcS7I"
+  "signature": "PiyW4pChiemK9ck1q+bkOXNIah0PBx8GwRo7pxBFcg1D8PUOBghm+SdQ4mvwaThfKyFYmPgldO/jAFwsdwBWBmr4L7lJBmvHlJaJaFrEQO1yRcd83h4KDTHR7sFAaZadATz4QFaY1lGWz3XPa/bJwsBeer8s4EgWMTUzMeN+2ev6RryM4k1zwBjeG1Xb0c9ZrOCgXmS2diHWoxP7r5T/tNeMdIRVeg2ZhQ8V0lNZeBS6KVgCDC2KRFyPITh3VXRbn/nPs1OPDqPFYkfB2JJhE0jQD6tv8M7PGRj6hTouJT6lk0w4c9LxO/0I48cFxMhJlsGDK0I/cCvHvcDql8ODUWw5LlKyOLovgIjRPUai1EqOZOLjS5BM6c0UORd+XdTI8qF8unAxL5109M3PCmjHbPXpNcuIyPoUWBUjyS+lNE30l5fNY91XyHIHN27HtMOaMs6SRpKxX0/mcCk+mkRMTOmIqKTqlVLflc0axxOBG7nBJQw7YrCkLofDCOhN/zpe"
 }

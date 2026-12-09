@@ -2406,9 +2406,15 @@ function endCycleAndStartNew(){
 typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDefault(),true);
 function openModal(html){ if(!document.body.classList.contains('modal-open')){ window.__modalScrollY=window.scrollY||0; document.body.style.top=(-window.__modalScrollY)+'px'; }
   document.body.classList.add('modal-open');
-  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m){m.style.maxHeight=(visualViewport.height-8)+'px'; const a=document.activeElement; if(a&&m.contains(a)) setTimeout(()=>a.scrollIntoView({block:'center'}),50);} const b=document.querySelector('.modal-back'); if(b) b.style.height=visualViewport.height+'px'; }); }
+  if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true;
+    const fit=()=>{ const vv=visualViewport,b=document.querySelector('.modal-back'),m=document.querySelector('.modal');
+      if(b){ b.style.top=vv.offsetTop+'px'; b.style.height=vv.height+'px'; b.style.bottom='auto'; }
+      if(m) m.style.maxHeight=(vv.height-8)+'px'; };
+    visualViewport.addEventListener('resize',fit); visualViewport.addEventListener('scroll',fit);
+    window.__fitModal=fit; }
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
+  if(window.__fitModal) window.__fitModal();
 }
 function closeModal(){ const y=window.__modalScrollY; window.__modalScrollY=null;
   document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
@@ -2708,7 +2714,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=399; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=400; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
