@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.11",
-    "code": 411,
+    "version": "4.0.12",
+    "code": 412,
     "minNativeCode": 12,
-    "notes": "No web-page long-press menu; smoother swipe tabs",
+    "notes": "Selective copy + haptic only on real long-press",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "835c214dab01e4d9bf65bd60051ad30da245e2b110ae4df25179cdb76593ca4b"
+        "sha256": "c0b1d1109018f3592c3a523b6732a0e2b60b9dbd7fb2e7b5b07546135224bee7"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "3290ff28748cf6d37eff11bd2d0de8e58b980e7399d1df8e62c5df7d5783370e"
+        "sha256": "565411dadda173d208f04be1110a3ce9a8fcae7f72eb9143701cd15379d238c4"
       }
     ]
   },
   "feature": {
-    "version": "1.2.7",
-    "code": 20,
-    "notes": "No long-press vibration like a web page",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.7/AajaKati-1.2.7.apk",
-    "sha256": "523a76fc9e2169b15a67ebdf05b7d8b9498bd6e9ce6bbf972704c21294255d6a"
+    "version": "1.2.8",
+    "code": 21,
+    "notes": "Copy user data, no vibration on tabs/buttons",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
+    "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "nmGt4Wk0aaw/3sHFoBw82iJ8vGzNQt1/ss2IL0CmEVKGJ8/9wZPXqBZx4Xime2UxziLZ61NW3RvUWfjj1tJnSyobUbm4CKd5+ZowI8tLwa+AcIpls7bFBm6VSphf2BGC1oiHu/GUPp+yHP+CeUx0A5ST1CF9gA1N4h4XthI4+0jdH1UTAL+Kbw0pW/ugouWMM+3Riy9BoITOrJ0asABxrD5lPj5XLnezMnuaNxx9k8xjOs7WwoTRcTDg2SwOcL2sY9usVPPGdgjW9DWfKjzfkxmHDHLfmeyQ7lJWmiH+lfoxVeaOmY4uFxZoW0JsLlKdodlM3U4iItY9BJZaLMnbKkcC7vqOIv3FKMgbSyf3C7WE1MKboIgMICRcrPt6Zy7/nLbjzxm9uhbm7SnwynyzUhuU0QKcoXhqAyPaliu+LM7cBZn/9RQSJd8CoIBql7f2IlLnTCbuNB62rOHSy9Q6Bvv/iZ1tobiT737w9uCsKyzFfKuNb6dFGQbNPVf2q02/"
+  "signature": "UOlz7iwvaewceVTx4XkWZFgpkl2NEt9HLVOllDWHtHozH/cnWca7KwG7sQne9a572hptY0rGjUmqLglc03/dLMfQ+flhaxMs3IESDsMKWh6SLaWnv+JKKESzPoGX95nFyc1Y5Kwmku4n22fQsRqRNZnagO9S20bvwV1V7arpplyZZ8+IR8hgHmO2WjTh1ZtUIXeXYGEYnbJq2F4ZKJ3kI2/6oXfVEq1pf/vdFQAzr8O4IRkXwKTYjobW0uwPSwR1gE+rJUuCbkbBV5glgkn8741jqf7sjvv0HwwtZBIi5tNnHCp4jLP647sZniEjtq0CAR+r91fk1G3MWxP25bRwY074rFdP1wcHQcVLLeu2O5MOxkUgb7bzJE+7CGj5PJRrPO72YD+TKoOuSDz6yAdygAEYOKdcpKd13/XBwEZMkaDAL2Y7TEBQnZsHF3TuTnY81HoSEjwc42EJlZ7qiT2bHpEu+Hl1YP/JrZ74Y6JblJPr1PAmEmRhcZqyy5AMTb7L"
 }

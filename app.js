@@ -1320,17 +1320,23 @@ function entryRow(e){
     <div class="amt ${e.kind==='extra_in'?'in':''}">${state.settings.hideBalances?'•••':`${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}`}</div>
 </div>`;
 }
-function longPress(el,fn){ let timer,sx=0,sy=0; el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;timer=setTimeout(fn,550);}); el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)clearTimeout(timer);}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(timer))); }
+function copyText(txt){ const done=()=>toast('Copied');
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(()=>{}); return; }
+  const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy'); done();}catch(_){} ta.remove(); }
+function longPress(el,fn){ let timer,sx=0,sy=0; el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;timer=setTimeout(()=>{ try{navigator.vibrate&&navigator.vibrate(30);}catch(_){} fn(); },550);}); el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)clearTimeout(timer);}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(timer))); }
 function bindEntryButtons(){
   document.querySelectorAll('[data-entry-row]').forEach(el=>longPress(el,()=>{
     const e=state.cycles.flatMap(c=>c.entries).find(x=>x.id===el.dataset.entryRow); if(!e)return;
     const same=state.cycles.flatMap(c=>c.entries).filter(x=>(x.label||'').toLowerCase()===(e.label||'').toLowerCase());
     openModal(`<h2>${esc(e.label||'')}</h2><p class="muted">Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}${e.createdAt?' · '+new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}<br>Bought ${same.length} time(s) · total Rs ${fmtRs(same.reduce((a,x)=>a+x.amount,0))} · avg Rs ${fmtRs(Math.round(same.reduce((a,x)=>a+x.amount,0)/same.length))}</p>
     <button class="btn block" type="button" id="lpEdit">Edit</button>
+    <button class="btn secondary block" type="button" id="lpCopy" style="margin-top:10px">Copy</button>
     <button class="btn secondary block" type="button" id="lpDel" style="margin-top:10px">Delete</button>
     <button class="btn secondary block" type="button" id="lpClose" style="margin-top:10px">Close</button>`);
     $('#lpClose').onclick=closeModal;
     $('#lpEdit').onclick=()=>openEntryModal({...e,editingId:e.id});
+    $('#lpCopy').onclick=()=>copyText((e.label||'')+' — Rs '+fmtRs(e.amount)+' · '+fmtBs(e.date,state.settings.lang));
     $('#lpDel').onclick=()=>{ const cycle=state.cycles.find(c=>c.entries.some(x=>x.id===e.id)); const idx=cycle.entries.findIndex(x=>x.id===e.id); const [removed]=cycle.entries.splice(idx,1); saveState(); closeModal(); render(); toast(t().deleted,t().undo,()=>{cycle.entries.splice(idx,0,removed);saveState();render();}); };
   }));
   document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=async ()=>{
@@ -1752,11 +1758,13 @@ function bindShopping(){
     const i=state.shopping.items.find(x=>x.id===el.dataset.shopRow); if(!i)return;
     openModal(`<h2>${esc(i.name)}</h2><p class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?' · ~Rs '+fmtRs(i.estPrice):''}</p>
     <button class="btn block" type="button" id="lpEdit">Edit item</button>
+    <button class="btn secondary block" type="button" id="lpCopy" style="margin-top:10px">Copy</button>
     <button class="btn secondary block" type="button" id="lpHist" style="margin-top:10px">Price history</button>
     <button class="btn secondary block" type="button" id="lpDel" style="margin-top:10px">Remove from list</button>
     <button class="btn secondary block" type="button" id="lpClose" style="margin-top:10px">Close</button>`);
     $('#lpClose').onclick=closeModal;
     const le=$('#lpEdit'); if(le) le.onclick=()=>openShoppingEditModal(i,false);
+    $('#lpCopy').onclick=()=>copyText(i.name+' '+i.qty+' '+i.unit+(i.estPrice?' ~Rs '+fmtRs(i.estPrice):''));
     $('#lpHist').onclick=()=>{ const b=document.querySelector('[data-shop-hist="'+CSS.escape(i.name)+'"]'); if(b)b.click(); };
     $('#lpDel').onclick=()=>{ state.shopping.items=state.shopping.items.filter(x=>x.id!==i.id); saveState(); closeModal(); render(); };
   }));
@@ -2717,9 +2725,20 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   // No web-page long-press menu (copy/select) outside typing boxes.
-  document.addEventListener('contextmenu',e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
+  // Selective copy: user data + typing boxes are copyable; UI chrome
+  // (tabs, buttons, headings, menus, empty space) is not, and never vibrates.
+  const copyableSel='input,textarea,.kv,.event-item-main,.cat-head,.glass-tile b,.big-number';
+  document.addEventListener('contextmenu',e=>{ if(!e.target.closest(copyableSel)) e.preventDefault(); });
+  let lpTimer=0;
+  document.addEventListener('touchstart',e=>{
+    const ok=!!(e.target.closest && e.target.closest(copyableSel) && !e.target.closest('button'));
+    try{ if(window.AndroidBridge&&AndroidBridge.setCopyable) AndroidBridge.setCopyable(ok); }catch(_){}
+    clearTimeout(lpTimer);
+    if(ok) lpTimer=setTimeout(()=>{ try{navigator.vibrate&&navigator.vibrate(25);}catch(_){} },450);
+  },{passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=411; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=412; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
