@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.6",
-    "code": 396,
+    "version": "3.9.7",
+    "code": 397,
     "minNativeCode": 12,
-    "notes": "Pending alert cancel fix, full Hide Balances, account matching",
+    "notes": "Premium shopping: cart mode, aisles, quick add, checkout bar",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "ebd87c839cca13a428cb06bf4bc46ec10254a9568a18d59671181214e175c625"
+        "sha256": "53f259b973b6dcab389dca386ef073eb1c48ee051a905bdb25480906b6aa8ba8"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "402ed37830416ebc9da73ac124a2fffc5e56f6029d2980df87d1850cd65b8b03"
+        "sha256": "10e3d07d5fa7f5d9f01d4c6e116008441f531e841b9801996648649c09759e62"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.1/AajaKati-1.2.1.apk",
     "sha256": "a1f340138334df11eed9b4ee6bca9bc89fd36bc97ca72a0d122a69ebf95b9e48"
   },
-  "signature": "FUAueHjqDMArKM7yMRV5iAT2gk8Z8nL7Mwidia5umer8ynFG9RsgpUBUnG+VewAY42Vx/N1F5EcIdVir8Sy4PUoqVN0x3l9LHbIhtCx2KLsWx13p4dUek0octd1e/W5lSQsYHYNHfm8VScuAMAzPmtGXMO2iYW2IfospK3G3xFtcQSH/FmvZHs7CRrrBj5bACx2JQENkQUMIWzXhSYGBD514aQx333OGhlb2wuxwFokXzrJ0+9qy0jLLczMsPz+RtB/QrqMMcYE6Si20KQmYqZVnvGH3Ie+Lux1Ckn+0oSEVkLa/IPqVKkbCD7OeM0NydHuhRmmQiWYWYBHHlB7jLCz3FEHaMpTudx+bcngkkL8BHzFkpN8LQGqcSYTN7stltZ8xFaUNqDCs6gHKE0Wz47mHUQWcA6nlFKI7ljYsuI6VN1UbJyUiNWd9ZufFvcMJz5PiGO7jb+F3vDg4wqQBrrFhuhQNclSZLoQx0xON0T12J5UN2GPmz8p6n7B5VlPJ"
+  "signature": "Qf+Kf1CtBWN8yMOm7hmDDDG5cxAhcuVu1kDYfXHUoD4yzPwFDIw5d0R2nYw8fkzLlkqoskdRcIldWumWKXJVKcQETVJrOQt5ReGDyJbh0LyybMVr8i9sZD6Iskg0A2n2DF+X0kJgEmhJBkcpgmONdsWYO7pP0BWBMoD/9KHQObrOKlrAPzD1IcFPhl5KKDZMsmGLSXru25v5pQJs0ezMnm6B8vBz5Mu2+/ax+OLVsjRfQ0+iegdkjRQwpZ61ytkAT4UiRA9LoC4Qgs1egek4lOZLjHBujK2DfFtMa6+06xG3VDeLDXbFmKe6fmwr0c8gE/gW4WR1UsH7VwP1Ni+OV4S8YZ3RJhkL5EHlPYmsT79booojNMjHEYhRjw0YQdegFjmx0M6SfeNdiuJh+0gs0qvAVhrCp4YV7XP54fyo4eizy7letisbK865Cb8LE1vMXNu2x/dds6sOXOt4ieS13u6ROoCCZ/jmh45CmjW5z8nrOfrRk06JWN6vUaNbB/hp"
 }
