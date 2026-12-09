@@ -1160,6 +1160,7 @@ function glassIcon(kind){
     chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z" fill="currentColor"/><circle cx="8.5" cy="11.5" r="1.3" fill="#fff"/><circle cx="12.5" cy="11.5" r="1.3" fill="#fff"/><circle cx="16.5" cy="11.5" r="1.3" fill="#fff"/>',
     receipt:'<path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z" fill="currentColor"/><path d="M9 7h6M9 11h6M9 15h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
     bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>',
+    bag:'<path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     heart:'<path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.2A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z" fill="currentColor"/>'
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[kind]||paths.bolt}</svg>`;
@@ -1275,7 +1276,7 @@ function renderHome(){ state.pendingTxns=cleanPendingTxns(state.pendingTxns); se
       <button type="button" class="glass-action" id="actChat"><span class="glass-icon">${glassIcon('chat')}</span>Chat</button>
       <button type="button" class="glass-action" id="actReceipt"><span class="glass-icon">${glassIcon('receipt')}</span>Receipt</button>
       <button type="button" class="glass-action" id="actQuick"><span class="glass-icon">${glassIcon('bolt')}</span>Quick</button>
-      <button type="button" class="glass-action" id="actList"><span class="glass-icon">${glassIcon('receipt')}</span>List</button>
+      <button type="button" class="glass-action" id="actList"><span class="glass-icon">${glassIcon('bag')}</span>List</button>
     </section>
     <section class="glass-tiles">
       <button type="button" class="glass-tile" id="tileBills"><small>Bills</small><strong>${billsDue?billsDue+' due soon':'None due'}</strong></button>
@@ -2707,7 +2708,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=397; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=398; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();

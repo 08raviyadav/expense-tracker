@@ -97,11 +97,11 @@ button.pie-leg.selected{background:var(--surface2)}
 .pie-items{margin-top:8px;border-top:1px solid var(--border);padding-top:6px}
 
 /* Minimal liquid glass */
-body{background:
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:
  radial-gradient(420px 320px at 8% 0%,color-mix(in srgb,var(--orange) 28%,transparent),transparent 65%),
  radial-gradient(380px 300px at 100% 22%,color-mix(in srgb,var(--orange) 22%,transparent),transparent 65%),
- radial-gradient(360px 320px at 0% 88%,color-mix(in srgb,var(--orange) 10%,transparent),transparent 65%),
- var(--bg);background-attachment:fixed}
+ radial-gradient(360px 320px at 0% 88%,color-mix(in srgb,var(--orange) 12%,transparent),transparent 65%)}
 .topbar{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.55)}
 .card,.stat{background:color-mix(in srgb,var(--surface) 62%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 32px rgba(120,60,10,.12),inset 0 1px 0 rgba(255,255,255,.75)}
 [data-theme=dark] .card,[data-theme=dark] .stat{border-color:rgba(255,255,255,.16)}
@@ -242,3 +242,40 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 .shop-step{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700}
 .shop-bought-head{display:flex;justify-content:space-between;align-items:center;margin:18px 4px 6px}
 .shop-checkout{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:608px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:20px;padding:12px 16px;box-shadow:0 12px 32px rgba(60,30,5,.18);z-index:40}
+
+/* Liquid Glass v2 */
+.glass-icon{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:18px;overflow:hidden;color:var(--orange);
+ background:linear-gradient(155deg,color-mix(in srgb,var(--orange) 22%,rgba(255,255,255,.85)),color-mix(in srgb,var(--orange) 10%,rgba(255,255,255,.35)));
+ border:1px solid rgba(255,255,255,.78);
+ box-shadow:0 8px 18px color-mix(in srgb,var(--orange) 20%,transparent),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -2px 6px color-mix(in srgb,var(--orange) 18%,transparent);
+ transition:transform .32s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease}
+.glass-icon::before{content:"";position:absolute;inset:2px 4px auto 4px;height:46%;border-radius:14px 14px 50% 50%;
+ background:linear-gradient(rgba(255,255,255,.78),transparent);pointer-events:none}
+.glass-icon svg{width:26px;height:26px;position:relative;z-index:1;filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--orange) 28%,transparent))}
+.glass-action:active .glass-icon{transform:scale(.88)}
+[data-theme=dark] .glass-icon{background:linear-gradient(155deg,color-mix(in srgb,var(--orange) 32%,rgba(255,255,255,.12)),color-mix(in srgb,var(--orange) 12%,rgba(20,18,16,.45)));
+ border-color:rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1.5px 1px rgba(255,255,255,.35),inset 0 -2px 6px color-mix(in srgb,var(--orange) 24%,transparent)}
+[data-theme=dark] .glass-icon::before{background:linear-gradient(rgba(255,255,255,.26),transparent)}
+.card,.stat,.glass-action,.glass-tile,.seg,.bottom-nav,.shop-checkout{
+ box-shadow:0 12px 32px rgba(120,60,10,.12),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),inset 1px 0 0 rgba(255,255,255,.45)}
+[data-theme=dark] .topbar,[data-theme=dark] .card,[data-theme=dark] .stat,[data-theme=dark] .glass-action,
+[data-theme=dark] .glass-tile,[data-theme=dark] .seg,[data-theme=dark] .bottom-nav,[data-theme=dark] .modal,
+[data-theme=dark] .shop-checkout{border-color:rgba(255,255,255,.15);
+ box-shadow:0 14px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05)}
+.glass-action,.glass-tile,.bottom-nav button,.seg button,.btn,.chip,.shop-check{
+ transition:transform .34s cubic-bezier(.34,1.56,.64,1),background-color .22s ease,box-shadow .22s ease}
+.glass-action:active,.bottom-nav button:active{transform:scale(.92)}
+.glass-tile:active,.btn:active{transform:scale(.96)}
+.bottom-nav button.active{color:var(--orange);
+ background:linear-gradient(color-mix(in srgb,var(--orange) 18%,rgba(255,255,255,.7)),color-mix(in srgb,var(--orange) 10%,rgba(255,255,255,.35)));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 12px color-mix(in srgb,var(--orange) 16%,transparent)}
+[data-theme=dark] .bottom-nav button.active{background:color-mix(in srgb,var(--orange) 22%,rgba(255,255,255,.08));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+@keyframes lgFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes lgSheetUp{from{opacity:0;transform:translateY(36px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-back{animation:lgFadeIn .2s ease-out;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal{animation:lgSheetUp .32s cubic-bezier(.22,1,.36,1)}
+.glass-hero,.shop-hero{position:relative;overflow:hidden}
+.glass-hero::before,.shop-hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(120% 70% at 15% -10%,rgba(255,255,255,.38),transparent 58%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
