@@ -987,7 +987,7 @@ function openChatPreview(items){
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
 function applyAccent(){ const c=(state.settings&&state.settings.accent)||'#ea580c'; const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); const dark=state.settings.theme==='dark'; r.setProperty('--bg',dark?'#1c1917':'color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2',dark?'#3a332e':'color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border',dark?'#44403c':'color-mix(in srgb,'+c+' 22%,white)'); }
-function render(){ applyAccent();
+function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_scr)_scr.innerHTML=''; applyAccent();
   document.documentElement.lang = state.settings.lang;
   document.documentElement.dataset.theme = state.settings.theme;
   $('#brandSub').textContent = t().sub;
@@ -1653,8 +1653,7 @@ function shoppingPanel(){
       <span><button type="button" class="btn secondary small" id="shopReuse">Reuse</button>
       <button type="button" class="btn secondary small" id="shopClear">Clear</button></span></div>
       ${sh.boughtOpen?bought.map(row).join(''):''}`:''}
-    ${open.length?`<div class="shop-checkout"><span><b>${checkoutItems.length} item${checkoutItems.length===1?'':'s'}</b><br><small>~Rs ${fmtRs(checkoutEst)}</small></span>
-      <button class="btn" type="button" id="shopBasket">Checkout bill</button></div><div style="height:96px"></div>`:''}
+    ${open.length?'<div style="height:120px"></div>':''}
   </div>`;
 }
 function addShoppingItem(name,qty,unit,estPrice,cur){
@@ -1832,7 +1831,14 @@ function bindShopping(){
     if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('List copied')); };
 }
 
-function renderList(){ $('#app').innerHTML=`<h1>Shopping list</h1>${shoppingPanel()}`; bindShopping(); }
+function renderList(){ $('#app').innerHTML=`<h1>Shopping list</h1>${shoppingPanel()}`;
+  let scr=document.getElementById('shopCheckoutRoot');
+  if(!scr){ scr=document.createElement('div'); scr.id='shopCheckoutRoot'; document.body.appendChild(scr); }
+  const open=state.shopping.items.filter(i=>!i.bought);
+  const inCart=open.filter(i=>i.inCart), items=inCart.length?inCart:open;
+  const est=items.reduce((a,i)=>a+(i.estPrice||0),0);
+  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'}</b><br><small>~Rs ${fmtRs(est)}</small></span><button class="btn" type="button" id="shopBasket">Checkout bill</button></div>`:'';
+  bindShopping(); }
 function renderMoney(){
   const s=t(), bal=accountBalances(state);
   const total=state.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+(bal[a.id]||0),0);
@@ -2749,7 +2755,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=414; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=415; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
