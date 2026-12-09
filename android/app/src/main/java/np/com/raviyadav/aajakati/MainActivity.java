@@ -281,6 +281,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.parseColor("#FDF6EC"));
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#FDF6EC"));
+        if (Build.VERSION.SDK_INT >= 26) webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
