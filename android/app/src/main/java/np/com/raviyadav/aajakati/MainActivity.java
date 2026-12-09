@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE = 1002;
     private static final int REQ_NOTIF = 1003;
     private WebView webView;
+    private volatile boolean copyableTouch;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSaveName;
     private String pendingSaveContent;
@@ -101,6 +102,7 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface public void setCopyable(boolean ok){ copyableTouch=ok; }
         @JavascriptInterface public String getPendingTxns(){ android.content.SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE); String v=p.getString("pending",""); p.edit().remove("pending").apply(); return v; }
         @JavascriptInterface public void openNotificationAccess(){ try{ startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }catch(Exception ignored){} }
         @JavascriptInterface public void saveFile(String name, String content, String type) {
@@ -282,11 +284,13 @@ public class MainActivity extends Activity {
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#FDF6EC"));
         webView = new WebView(this);
-        // Native feel: no web-page long-press vibration / text-selection menu
-        // anywhere (even empty space). JS long-press options still work via
-        // pointer events; inputs keep typing, paste via keyboard clipboard.
+        // Native feel, selective: JS marks copyable user data / typing boxes
+        // via Bridge.setCopyable on touchstart. Only those get the native
+        // selection/copy menu; tabs/buttons/headings/empty space get nothing.
+        // Haptic is JS-driven (navigator.vibrate) only for real long-press
+        // options and copyable text, never for UI chrome.
         webView.setHapticFeedbackEnabled(false);
-        webView.setOnLongClickListener(v -> true);
+        webView.setOnLongClickListener(v -> !copyableTouch);
         webView.setBackgroundColor(Color.parseColor("#FDF6EC"));
         if (Build.VERSION.SDK_INT >= 26) webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         root.addView(webView, new android.widget.FrameLayout.LayoutParams(
