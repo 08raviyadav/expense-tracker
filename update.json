@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.2",
-    "code": 392,
+    "version": "3.9.4",
+    "code": 394,
     "minNativeCode": 12,
-    "notes": "Shopping Current/Previous tabs and previous-purchase suggestions",
+    "notes": "Previous shopping shows only real archived lists",
     "files": [
       {
         "path": "index.html",
         "url": "https://aaja-kati.pages.dev/index.html",
-        "sha256": "52b6994889e5b98d35af78499f152bbe4c51b6180bf6b4384b75dd36befa8941"
+        "sha256": "cb3ad9cd6d11151f3cf615e7d4400a81a72bb202397d07a5ece7c7514f635a50"
       },
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "5f2c3c57ec0934fc0ac09967ea3a6abd45620bc0af7ad972f3d5bdc71efd64fc"
+        "sha256": "576a1fdcf683c0619cc2ccbfa9cd11c9704ddb590fc780428ebab74d2a2f7d04"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "cc8605499a86a871641addc92dd882377438d14452be3d8ff91e105429ac0ed8"
+        "sha256": "a22d01be7e1b3901d4a6ee21cbab599ddf1bdbfa82908fb74108e3064d826687"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.0/AajaKati-1.2.0.apk",
     "sha256": "8b4d33ee4f3af2555eacbe80acab339d282ad4e5665ff57eaab239cbca6e5da0"
   },
-  "signature": "SJ6A97kcPkvK/5O8PcQa89NU9/7hcsofws0LJI+8Ic7q704ZV306gDcJCX5zYBbP35eiml40OVIVM5jNnrbh4bS/lVHlrjPPQPkzyr04tichRrhtmxW/5Phkjl5tGlfJojVk9cadqSkWJx0gOgNG+kdiHAbg8GKdt1eFz2iCw1PpwrfqzoMAUMk2eySTh3ZP9M6xz0E4YsR0YpASKg7O0XFQCJ6HhfITi77kRJCr3g6Cq1REsg/aWf0kVBPbfaK36jTgBG2mCnkgkST/0KWOeZ4YXVD/Ri5Xa33C/YRPIjgC9XUEvM6D4QZ/bEGL2qPhnlJBvb+0hTroy3rsJzOzVhYy2YPrLLkRXoMu3X7ZDx3zYTNNCKcUwVn/MlGSkX3Mj9ht7BQ6BxI1R5NBKkN31YefN6s8ZOuGJfpTtbCfu88UajLbdgxDiqXq3FdS3OqBlEScCJdC2GBhylx4QQ7y+gCGHeRrbm4k3rqercSAEITJ2bxSXN1FltumZjNZ2jz4"
+  "signature": "V4vktcfJ44kw7Fna8YMMZYTL10+X/e0t374okgkNvKBW3DekmLwUO6R+w+bkMmhYoNEXfuU8d5KHpsdzZsLpc1CMfWrEQ9367+gVLROfFlySyRfavixei4OxJ2MF6fuX99T8ha+lKr4IrJD5avKf/hHNcsroBL/qHZ3lp1pdeUOrVFNRrh19FCRdClMgv46rBmi9hmbrhv4fs/GT8OxU5uVagBykqdTTba7AzslB71IMCsjbzt6p62OLHngzs24u+wMFkRsaphIN1gvwCxBYIk8MmyXF3w6bFwLFFYcfFCf7Pcq6pKlxygsa2ILOQSZHgK8+9LndtwYv1S37GVloplCZuiW/wuTBeCqczgdy+rxJqQAtl4jrl+/mxrKrBn5is+oFV0XC58leaCEjRhkSLycBBQBD/o5/8X8gngS1gMW9h+43r00jvhmnoVjtMEE392i2afTv05nm+aTFqJjTR2489arNb9c9hdYFOZL3dDhCHQJ7YzQ6EXBNrd335AL7"
 }

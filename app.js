@@ -302,6 +302,22 @@ function migrateState(p){
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
   p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
   healSplitItemCategories(p);
+  if(p.settings && !p.settings.shoppingTestDataCleared20261209){
+    const testRecords=new Set([
+      'chini|2026-12-09|3|2300','chini|2026-12-09|3|2301',
+      'arhar dal|2026-12-08|5|500'
+    ]);
+    p.itemCatalog=(p.itemCatalog||[]).map(cat=>{
+      cat.history=(cat.history||[]).filter(h=>
+        !testRecords.has(normalizeItemLabel(cat.name)+'|'+h.date+'|'+h.qty+'|'+h.paid));
+      const last=cat.history[cat.history.length-1];
+      cat.buyCount=cat.history.length;
+      if(last){ cat.lastQty=last.qty; cat.lastPricePerUnit=last.perUnit; cat.lastPaidDate=last.date; }
+      else { delete cat.lastQty; delete cat.lastPricePerUnit; delete cat.lastPaidDate; }
+      return cat;
+    }).filter(cat=>cat.history.length);
+    p.settings.shoppingTestDataCleared20261209=true;
+  }
   return p;
 }
 let state = defaultState();
@@ -1418,18 +1434,10 @@ function priceHike(cat){ if(!cat||!cat.history||cat.history.length<2) return '';
 
 function previousShoppingLists(){
   state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
-  const lists=state.shoppingHistory.map(l=>({...l,items:Array.isArray(l.items)?l.items:[]}));
-  const snapshotDates=new Set(lists.map(l=>l.date));
-  const byDate=new Map();
-  (state.itemCatalog||[]).forEach(cat=>(cat.history||[]).forEach(h=>{
-    if(!h.date || snapshotDates.has(h.date)) return;
-    if(!byDate.has(h.date)) byDate.set(h.date,[]);
-    byDate.get(h.date).push({name:cat.name,qty:h.qty||cat.lastQty||1,unit:cat.unit||'pcs',
-      estPrice:h.paid||(h.perUnit?Math.round(h.perUnit*(h.qty||1)):0),actualPrice:h.paid||0});
-  }));
-  byDate.forEach((items,date)=>lists.push({id:'catalog-'+date,date,items,
-    total:items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0)}));
-  return lists.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return state.shoppingHistory
+    .map(l=>({...l,items:Array.isArray(l.items)?l.items:[]}))
+    .filter(l=>l.items.length)
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function archiveBoughtShoppingList(){
   const bought=(state.shopping&&state.shopping.items||[]).filter(i=>i.bought);
@@ -2549,7 +2557,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=392; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=394; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
