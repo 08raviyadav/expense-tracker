@@ -197,13 +197,13 @@ a{color:var(--orange)}
 [data-shop-row]{background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid var(--border);border-radius:20px;padding:12px 14px;margin:10px 0;box-shadow:0 8px 24px rgba(60,30,5,.07)}
 [data-shop-row] b{font-size:17px;letter-spacing:-.2px}
 [data-shop-qty]{background:color-mix(in srgb,var(--orange) 12%,transparent)!important;border-radius:999px;padding:3px 10px!important;font-weight:700;color:var(--orange)!important;text-decoration:none!important}
-body.modal-open{overflow:hidden}
+body.modal-open{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 .modal-back{overscroll-behavior:contain}
 .modal{overscroll-behavior:contain;max-height:92dvh}
 #shopAddForm{background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:22px;padding:14px;margin-top:14px!important;box-shadow:0 8px 24px rgba(60,30,5,.07)}
 #shopAddForm input,#shopAddForm select{border-radius:16px;padding:13px 14px}
 .modal-back{align-items:flex-end}
-@media(max-height:700px){.modal-back{align-items:flex-end}.modal{max-height:98dvh}}
+@media(max-height:700px){.modal-back{align-items:flex-start;padding-top:8px}.modal{max-height:98dvh}}
 #gearBtn{position:relative;width:48px;height:48px;display:grid;place-items:center;color:var(--text)} #gearBtn svg{display:block}
 #gearBtn.has-update::after{content:'';position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:#dc2626;border:2px solid var(--bg)}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.2px}
@@ -283,17 +283,16 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 /* Onboarding: Start stays visible on small screens / large text (robot-map finding) */
 .onb-actions{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;margin-top:14px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--border);box-shadow:0 14px 34px rgba(120,60,10,.16)}
 [data-theme=dark] .onb-actions{box-shadow:0 14px 34px rgba(0,0,0,.45)}
-
-.modal-back{height:100dvh}
-
-.modal-back{top:0;bottom:0;height:auto}
-.modal{max-height:92dvh}
+/* 4.0.5: opaque backdrop + bottom sheet, no JS resizing */
+.modal-back{align-items:flex-end;background:var(--bg);animation:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal{max-height:100%;animation:none}
+@media(max-height:700px){.modal-back{align-items:flex-end;padding-top:0}.modal{max-height:100%}}
+.modal-back{background:rgba(20,25,20,.55)}
+/* 4.0.7 clean modal synced to IME-resized WebView */
 html,body{overscroll-behavior:none}
-.modal-back{animation:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.modal{animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
-/* Audit 4.0.3: top-anchored full-height sheet — keyboard resize cannot move it */
-.modal-back{align-items:flex-start}
-.modal{height:100dvh;max-height:100dvh;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.sheet-grab{display:none}
+body.modal-open{overflow:hidden}
 body.modal-open .bottom-nav,body.modal-open .shop-checkout{display:none}
-@media(min-width:640px){.modal-back{align-items:center}.modal{height:auto;max-height:92dvh;border-radius:24px}}
+.modal-back{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,15,10,.48);backdrop-filter:none;-webkit-backdrop-filter:none;overscroll-behavior:contain;animation:none}
+.modal{width:min(640px,100%);height:auto;max-height:90%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border-radius:24px 24px 0 0;backdrop-filter:none;-webkit-backdrop-filter:none;animation:none}
+.sheet-grab{display:block}
+@media(min-width:640px){.modal-back{align-items:center}.modal{border-radius:24px;max-height:88%}}
