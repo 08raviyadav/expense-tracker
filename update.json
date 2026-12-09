@@ -4,7 +4,7 @@
     "version": "4.0.2",
     "code": 402,
     "minNativeCode": 12,
-    "notes": "All forms: no sheet jump, no backdrop blur repaint",
+    "notes": "All forms: no sheet jump",
     "files": [
       {
         "path": "index.html",
@@ -24,11 +24,11 @@
     ]
   },
   "feature": {
-    "version": "1.2.2",
-    "code": 15,
-    "notes": "Fresh installs update quietly",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.2/AajaKati-1.2.2.apk",
-    "sha256": "29ab0c176321082b99c4488cd4d31f7d927490950ad6f3ed7b6fe36012e6737d"
+    "version": "1.2.3",
+    "code": 16,
+    "notes": "Keyboard no longer makes form sheets jump",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.3/AajaKati-1.2.3.apk",
+    "sha256": "16df5b6a943f3a9bdf4a6ac97ab2e9d23a72350c2eb3e83a8833775cc6eb1d1a"
   },
-  "signature": "OlUtrgaXD/lATP7mJWdzIh3VhSZIBzQrXUcHh0ns15LTQviMSasnYJ6asM+vOP8mQnFSoDjHZX24gTFS4nbn6c2oUFevn2GbM/06d5ZYaLBfsCTIXgbbJcY78ngf40D1KioVnfoFjhx0e22WCzq6OSGZk+o6Z1icRkWlyvMsU9yH0l491lLWJHJ4y3VYI1tMbpCgdKYB+01MF5M0RdGZZivC9W3QO7lLVsQlE1WHksenCNNHMC+DLFdxfWtdVYHt5EoyUJhH8NhcEpfPIMbb8IQ16osj8a+geZWr7jlPSYP1Vu0g0mpTmICsvIQhzoNGjzAjk8xkPA1P1BXjFCI7UoCwF7Hw46cdRWjHLPLCX0Pen9mmZXGko/2s04nooZR4JIXVLUi56e7G8qt4/XMXbziY+4wTaNBzg9g64CDVAgz5lxLYWCYTDacvXp521HSz0V7zignBCB7hiHWc0yYU87GSDBFes1L08bCzeblRuGBQEeVGsfNto510pdiOMkGQ"
+  "signature": "btddXVqMo+cG1PaRp1o/NwybktnEhZ3RfQLQoWQCJ4h5F9oOfdSV8YciAICn0Z6yp1keyyTKqnpkFHUIkL7Qjj78y3ab/co5+MwAGBtxPwKb9hoXT/J601VG2FY0MbM0j87PHr5x71rtrr1HYcsoDlka0Dxy3KlmocSbuzv+OgWr4VZSKOlfuwUsW3/3PNmaqhrLuFze0cMiVC08nxjnWTZwnpE5ph5LOR+ykdsEvUJgvOQylHw2w9EDSB8UcBNbhJijMBGn3JfOr+Y0XmxeWO3Xzjm6w1zdr1C6ine3DCJeOra702IeRTliM5jMAuiWixetO2vD5MgWBSoYRoIMhDex80xKlav3b5PT3tbyywbo0EhHA7kl3F8bh9U9ViyIhckacb0U0rZFiHIOHDV/u9UgRRfrIM/KJCybw0PSFvBN3sAajOSzt5A4jTY670FVqACms+2bdXIRoEweDNK0obxWw3klT9IxbDKyb6bHqFEFsKGq1RDwQ11I7RPZpVbt"
 }
