@@ -42,8 +42,8 @@ import java.util.concurrent.Executors;
  * to Android's installer. User data is never sent anywhere. */
 public final class UpdateManager {
     static final String MANIFEST_URL = "https://aaja-kati.pages.dev/update.json";
-    static final int BUNDLED_BASIC_CODE = 398;
-    static final String BUNDLED_BASIC_VERSION = "3.9.8";
+    static final int BUNDLED_BASIC_CODE = 399;
+    static final String BUNDLED_BASIC_VERSION = "3.9.9";
     private static final String PUBLIC_KEY_B64 = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoygc0Q7vI3jSmU4BcIUlPpUU3l0/0rrNK7lygsBrr63UihfID5UUZKAwgBIJ3M3QIISRxcIOyhjgmEhmcwSXkkpICP0fuRFpDBm002p39HSMXK1Ppk8yE+WistY10tc6tdVTdwzGPAh2tBtp9Dqqtix9HYAB89rWRSDIoG/cAhYjEvLkuIBhllPdqqoMrgySuJG7gCBqHIQ+lv6l8nK6SWC/wtkbWPaXKtE7vsNkdoc7QT04VaiYrp4xmPxnYhG2Sxc9A2qY61MWtZ/PwztP97PzOAx7S9BIc3gsHzT+hHX0QId1bhF4S0e5Ah7XGheVBu204dNXQs09mDtS3t4sbesqabVUU41CSL2jwGj/5L4hKhd0tItlHYOc4k2zC/LlwDJ0h6Tn4zPmlFnWd9xsAk8SrfErtJq+c57GF9XLS7rYwTD5IAI5jhhoQFmDWoWVvxNr9VsrnP3L/PVdnnJ8dGEBqeOKUsFgNGx/1KyG5yq2M1L9YyFrv+SKYR3MrAjNAgMBAAE=";
     private static final Set<String> BASIC_FILES = new HashSet<>();
     static {
@@ -122,8 +122,22 @@ public final class UpdateManager {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
+    /** Fresh install: no update prefs and no app prefs yet, so there is no
+     * hisab to back up. Existing users always have one of the two. */
+    private static boolean isFreshInstall(Activity a) {
+        return prefs(a).getAll().isEmpty()
+                && a.getSharedPreferences("aaja-kati", Activity.MODE_PRIVATE)
+                        .getAll().isEmpty();
+    }
+
     static void check(Activity a, boolean manual, Runnable reload) {
         Executors.newSingleThreadExecutor().execute(() -> {
+            // First launch after a fresh install: apply a basic update
+            // silently and defer a feature prompt to the next launch, so a
+            // new user is not asked to back up an empty hisab. Manual checks
+            // always show the dialog.
+            boolean fresh = !manual && isFreshInstall(a);
+            prefs(a).edit().putBoolean("launchedBefore", true).apply();
             try {
                 JSONObject manifest = new JSONObject(fetchText(
                         MANIFEST_URL + "?t=" + System.currentTimeMillis()));
@@ -133,9 +147,13 @@ public final class UpdateManager {
                 int featureCode = feature.getInt("code");
                 int basicCode = basic.getInt("code");
                 if (featureCode > nativeCode(a)) {
-                    a.runOnUiThread(() -> showFeatureDialog(a, feature));
+                    if (!fresh) a.runOnUiThread(() -> showFeatureDialog(a, feature));
                 } else if (basicCode > currentBasicCode(a)
                         && basic.optInt("minNativeCode", 0) <= nativeCode(a)) {
+                    if (fresh) {
+                        downloadBasic(a, basic);
+                        a.runOnUiThread(reload);
+                    } else
                     a.runOnUiThread(() -> new AlertDialog.Builder(a)
                             .setTitle("Basic update available")
                             .setMessage("Aaja Kati basic update " + basic.optString("version")
