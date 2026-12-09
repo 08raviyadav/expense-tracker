@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.10",
-    "code": 410,
+    "version": "4.0.11",
+    "code": 411,
     "minNativeCode": 12,
-    "notes": "Smoother swipe between tabs: page follows your finger",
+    "notes": "No web-page long-press menu; smoother swipe tabs",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "0a770f9a05db738c50321cafb4e7312f12e2eb665f1a6c04f9a7575723275548"
+        "sha256": "3290ff28748cf6d37eff11bd2d0de8e58b980e7399d1df8e62c5df7d5783370e"
       }
     ]
   },
   "feature": {
-    "version": "1.2.6",
-    "code": 19,
-    "notes": "Receipt OCR native preprocessing",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.6/AajaKati-1.2.6.apk",
-    "sha256": "67cdbe2dd93b18fdf1be270e8a28d32c2cfe2b8bf9795040fb8eb8f613b51377"
+    "version": "1.2.7",
+    "code": 20,
+    "notes": "No long-press vibration like a web page",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.7/AajaKati-1.2.7.apk",
+    "sha256": "523a76fc9e2169b15a67ebdf05b7d8b9498bd6e9ce6bbf972704c21294255d6a"
   },
-  "signature": "C309a8ppIvJSyc+MJegm7fhzv0EUTOGPkFVjIT7nNcPKgcYmsNupo8pxwzdTbDXj0mbM7jRHkx4ZUltgUuHHCMF/hBRlUVxzs7/NTt6tXtjb4iR+E9SDkOemSHNlwWqJ9DesCK3c05AHL70YMptQ8s7v393lbh4kGQk582dcM2C0qPa+0Mepwh8pL2PxIbtrqzEO3Z+0qE/MP5sOVAw0B3gONrpLUzD3rzXCy900UxQ0A/+m+JFxGVGIEgna27nKKwZm9qmrluc6F5G+SDBEXSRoVAiXZR6uqXGSfC4b41rofpLK9fevOsAtgqXTbyPfIOItcBuz3sOIIuWvPqdMNExbXrpccMx45T6Cbe3qmTVC6ZcNjtbJ5VBYeypjAHYE3KgJjjzjqf2BFrM24rYPWpA8VAyuFPdESqEeEhGS3kbH2WKMS7Qppsjd/8hr8qK/8Biju2SHUdhIYFgCXS6V/GplPyvPkxYdiKLb2BMm4Bw0v9ZRVM3U88BxBkObYaWV"
+  "signature": "nmGt4Wk0aaw/3sHFoBw82iJ8vGzNQt1/ss2IL0CmEVKGJ8/9wZPXqBZx4Xime2UxziLZ61NW3RvUWfjj1tJnSyobUbm4CKd5+ZowI8tLwa+AcIpls7bFBm6VSphf2BGC1oiHu/GUPp+yHP+CeUx0A5ST1CF9gA1N4h4XthI4+0jdH1UTAL+Kbw0pW/ugouWMM+3Riy9BoITOrJ0asABxrD5lPj5XLnezMnuaNxx9k8xjOs7WwoTRcTDg2SwOcL2sY9usVPPGdgjW9DWfKjzfkxmHDHLfmeyQ7lJWmiH+lfoxVeaOmY4uFxZoW0JsLlKdodlM3U4iItY9BJZaLMnbKkcC7vqOIv3FKMgbSyf3C7WE1MKboIgMICRcrPt6Zy7/nLbjzxm9uhbm7SnwynyzUhuU0QKcoXhqAyPaliu+LM7cBZn/9RQSJd8CoIBql7f2IlLnTCbuNB62rOHSy9Q6Bvv/iZ1tobiT737w9uCsKyzFfKuNb6dFGQbNPVf2q02/"
 }
