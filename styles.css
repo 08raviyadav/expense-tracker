@@ -279,3 +279,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 .glass-hero::before,.shop-hero::before{content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(120% 70% at 15% -10%,rgba(255,255,255,.38),transparent 58%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Onboarding: Start stays visible on small screens / large text (robot-map finding) */
+.onb-actions{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;margin-top:14px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--border);box-shadow:0 14px 34px rgba(120,60,10,.16)}
+[data-theme=dark] .onb-actions{box-shadow:0 14px 34px rgba(0,0,0,.45)}

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.8",
-    "code": 398,
+    "version": "3.9.9",
+    "code": 399,
     "minNativeCode": 12,
-    "notes": "Liquid Glass icons, dark rims, spring motion, scroll perf",
+    "notes": "Start stays visible on onboarding; fresh installs update quietly",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "e2966a517a94dd77de624161d4267d76acf94416c6e67df57db6a75085d567b8"
+        "sha256": "ec8c917c518e837040ff5e4a195ee8ada0a71c05e7177482319b2a671d33258c"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "8f65c992fcba656ba5d5e8579e328d776978cbcd8b7055f8ae583d8ed2cf92ac"
+        "sha256": "5d7cefac1bf937d3e6aafeae7fd776a56a93a6f3f6c05881322a6f559b315f98"
       }
     ]
   },
   "feature": {
-    "version": "1.2.1",
-    "code": 14,
-    "notes": "Notification reader dedupe, cap and stricter matching",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.1/AajaKati-1.2.1.apk",
-    "sha256": "a1f340138334df11eed9b4ee6bca9bc89fd36bc97ca72a0d122a69ebf95b9e48"
+    "version": "1.2.2",
+    "code": 15,
+    "notes": "Fresh installs no longer get a backup prompt before onboarding",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.2/AajaKati-1.2.2.apk",
+    "sha256": "29ab0c176321082b99c4488cd4d31f7d927490950ad6f3ed7b6fe36012e6737d"
   },
-  "signature": "RHmMJ/YAqqfyJ9sLzum0XzbDbEHqfg08r7hVPHadmAA/qR6c5rxBKZR4WMTlcqyFc6uYu/T9mazTUPwJUAlQUAvRzpMSx4CmvaJAol9u3vYvmqutKCepaBCWThjzHKmkpmWghH6wgIMYwzqF+HHJYE0cuG+ZvQjF/XeK7ZrDRATFyBePUtshPD6mRCONKvvrn23TUxz8zebehplg7vEoJlULqs6/Z2bLhA97m2NR1/lnA5zMD65UnJbk1dGp9m3AI3570VgzHuFu63r3p0KDif+oJC9G8kJUHXOr+TqDYNK04BR5bXhebuWzVu/ZsbRFr1bgODjZSizE0d/cMjJHLjSCT5FUVPC8l5/oTLFyCsaNy69gSyBFAnB3Z7eFESDXjduEThNTbWSvW9bLEbuCoruBfBr5Xf5SYBmS0P47gPUjoiFdCYX3PoQWgzautby/d7l3gGNcClupAYOFIY7PtJNZygh0TKJsyHSbz+8hAwVsxHu7ziB+EZ/lpNBMy3dM"
+  "signature": "NUk5RX1Me/VvTitq3LpXGv9LrmqKT0BMUCxhnFAbtNwhVc2DH1xcqdC4ir4983cunJr0M355MEl/AZiwh6wcDP6RdjwE0FYFJziXqAuhwB6W3kcES11hBNNDTdi1LpTWSWOU1N/OMu8FDGe64BHcKGLZsKYKYOj5L8lyZNflx4jr0+UqahS4fnIrVP8KproEc7BF8rUchBG7CpUde5BGGvC8HETtSptiCFUR/99+BLNiCd0XiXtpG9qrqXwmjS9RIagexWVsF3MMs7cWfy43M8GGmFefE6KS/6GKe4mdWlwpTmPohP3X0OS9FclHKVtrPMl/xHgF9FEFwSJ5bAkK82gf0A1DfK6+IfXuZlhKz9lJR2aZ622YIxm2jUOt4p/VlEXXwGokc5SufCS2TJ0s8qBkiJmfPmBy7oU9gtIt9IirS8PmK5ybNUoX6AnhusUSTxWa+2aWkgGN5yLwfB8uPXfH+tBveiv+VAauQCl9ojnbxz7JCqC82hTkSHrrcS7I"
 }

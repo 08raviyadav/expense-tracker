@@ -1022,7 +1022,7 @@ function renderOnboarding(prefill){
       <div id="customFixedRows"></div>
       <button class="btn secondary block" id="addCategoryBtn" type="button" style="margin-top:12px">${esc(s.addCategory)}</button>
       <p id="onbError" class="muted" role="alert"></p>
-      <button class="btn block" type="submit" style="margin-top:14px">${esc(s.start)}</button>
+      <div class="onb-actions"><button class="btn block" type="submit">${esc(s.start)}</button></div>
     </form>
     ${prefill?'':`<button class="btn secondary block" id="demoBtn" type="button" style="margin-top:12px">${esc(s.demoBtn)}</button>
     <p class="muted" style="text-align:center;margin-top:14px">${esc(s.privacy)}</p>`}`;
@@ -2708,7 +2708,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=398; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=399; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
