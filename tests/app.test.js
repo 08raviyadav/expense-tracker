@@ -301,3 +301,26 @@ test('Receipt reader: bank transaction report uses main NPR amount, not charge',
   assert.strictEqual(r.amount,1265);
   assert.strictEqual(r.categoryKey,'electricity');
 });
+
+const {rectifySameItemEntries,healSplitItemCategories} = require('../app.js');
+test('Same item split across categories heals to proper newer category', ()=>{
+  const st={cycles:[{fixed:[{id:'mess',name:'Mess / food'},{id:'meat',name:'Meat/ Fitness'},{id:'transport',name:'Transport'}],
+    entries:[
+      {kind:'daily',label:'Chicken Breast',amount:100,date:'2026-12-07',categoryId:'meat'},
+      {kind:'daily',label:'Chicken Breast',amount:100,date:'2026-12-08',categoryId:'mess'},
+      {kind:'daily',label:'Petrol',amount:300,date:'2026-12-07',categoryId:null},
+      {kind:'daily',label:'Petrol',amount:300,date:'2026-12-08',categoryId:'transport'}
+    ]}]};
+  healSplitItemCategories(st);
+  assert.deepStrictEqual(st.cycles[0].entries.map(e=>e.categoryId),['meat','meat','transport','transport']);
+});
+test('Setting item category rectifies older cycles by category name', ()=>{
+  const st={cycles:[
+    {fixed:[],entries:[{kind:'daily',label:' petrol ',amount:300,date:'2026-11-01',categoryId:null}]},
+    {fixed:[{id:'transport',name:'Transport'}],entries:[{kind:'daily',label:'Petrol',amount:300,date:'2026-12-08',categoryId:'transport'}]}
+  ]};
+  rectifySameItemEntries(st,'Petrol','Transport','Self');
+  assert.strictEqual(st.cycles[0].fixed[0].name,'Transport');
+  assert.strictEqual(st.cycles[0].entries[0].categoryId,st.cycles[0].fixed[0].id);
+  assert.strictEqual(st.cycles[0].entries[0].member,'Self');
+});
