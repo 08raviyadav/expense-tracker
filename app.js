@@ -756,7 +756,7 @@ async function ocrReceiptImage(file, preparedDataUrl){
   try{
     const img=await new Promise((res,rej)=>{ const i=new Image();
       i.onload=()=>res(i); i.onerror=rej; i.src=url; });
-    const scale=Math.min(1,1000/Math.max(img.width,img.height));
+    const scale=Math.min(1,1400/Math.max(img.width,img.height));
     const canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(img.width*scale));
     canvas.height=Math.max(1,Math.round(img.height*scale));
@@ -782,11 +782,20 @@ async function ocrReceiptImage(file, preparedDataUrl){
     worker=await window.Tesseract.createWorker('eng',1,{
       workerPath:'vendor/ocr/worker.min.js', corePath:'vendor/ocr',
       langPath:'vendor/ocr', workerBlobURL:false, cacheMethod:'none'});
-    try{ await worker.setParameters({tessedit_pageseg_mode:'6'}); }catch(e){}
+    try{ await worker.setParameters({tessedit_pageseg_mode:'3'}); }catch(e){}
     const recognize=worker.recognize(canvas);
     const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('ocr-timeout')),45000));
     const r=await Promise.race([recognize,timeout]);
-    return (r&&r.data&&r.data.text)||'';
+    let txt=(r&&r.data&&r.data.text)||'';
+    if(!parseReceiptText(txt,state.accounts)){
+      try{ await worker.setParameters({tessedit_pageseg_mode:'11'});
+        const r2=await worker.recognize(canvas);
+        const t2=(r2&&r2.data&&r2.data.text)||'';
+        if(parseReceiptText(t2,state.accounts)) txt=t2;
+      }catch(e){}
+    }
+    canvas.width=0; canvas.height=0;
+    return txt;
   } finally {
     if(worker) { try{ await worker.terminate(); }catch(e){} }
     if(!sourceUrl) URL.revokeObjectURL(url);
@@ -2574,7 +2583,7 @@ function openEntryModal(opts){
         receiptData=await compressReceipt(file);
         $('#receiptPreview').innerHTML=`<img class="receipt-full" src="${receiptData}" alt="Receipt photo"><button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`;
         bindReceiptRemove();
-        const text=await ocrReceiptImage(file,receiptData);
+        const text=await ocrReceiptImage(file,null);
         applyReceiptParsed(parseReceiptText(text,state.accounts));
       }
     }catch(err){ $('#receiptStatus').textContent='Receipt attached, but it could not be read — please fill amount/category manually.'; }
@@ -2708,7 +2717,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=407; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=408; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
