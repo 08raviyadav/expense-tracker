@@ -298,7 +298,7 @@ function migrateState(p){
     p.cycles.forEach(c=>{ (c.fixed||[]).forEach(f=>{ if(f.recurring===undefined) f.recurring=true; }); });
   }
   if(p.version!==3) return null;
-  p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.shopping=p.shopping||{items:[]}; p.itemCatalog=p.itemCatalog||[];
+  p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.shopping=p.shopping||{items:[]}; p.shoppingHistory=Array.isArray(p.shoppingHistory)?p.shoppingHistory:[]; p.itemCatalog=p.itemCatalog||[];
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
   p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
   healSplitItemCategories(p);
@@ -306,6 +306,7 @@ function migrateState(p){
 }
 let state = defaultState();
 let view = 'home';
+let shoppingTab='current';
 let memberFilter='';
 let selectedPieCategory='';
 let loadedUpdatedAt=0;
@@ -1414,34 +1415,98 @@ function accountOptions(selected){
 const STARTER_GROCERIES=[['Dal',1,'kg'],['Chini',1,'kg'],['Masala',1,'pkt'],['Chamal',5,'kg'],['Tel',1,'L'],['Nun',1,'pkt'],['Atta',2,'kg'],['Sabun',1,'pcs'],['Dudh',1,'L'],['Anda',12,'pcs']];
 function catalogItem(name){ return (state.itemCatalog||[]).find(c=>c.name.toLowerCase()===name.toLowerCase()); }
 function priceHike(cat){ if(!cat||!cat.history||cat.history.length<2) return ''; const a=cat.history[cat.history.length-2].perUnit,b=cat.history[cat.history.length-1].perUnit; if(!a||a===b) return ''; const pct=Math.round((b-a)/a*100); return pct>0?` <span class="neg">↑${pct}%</span>`:` <span style="color:#16a34a">↓${Math.abs(pct)}%</span>`; }
+
+function previousShoppingLists(){
+  state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
+  const lists=state.shoppingHistory.map(l=>({...l,items:Array.isArray(l.items)?l.items:[]}));
+  const snapshotDates=new Set(lists.map(l=>l.date));
+  const byDate=new Map();
+  (state.itemCatalog||[]).forEach(cat=>(cat.history||[]).forEach(h=>{
+    if(!h.date || snapshotDates.has(h.date)) return;
+    if(!byDate.has(h.date)) byDate.set(h.date,[]);
+    byDate.get(h.date).push({name:cat.name,qty:h.qty||cat.lastQty||1,unit:cat.unit||'pcs',
+      estPrice:h.paid||(h.perUnit?Math.round(h.perUnit*(h.qty||1)):0),actualPrice:h.paid||0});
+  }));
+  byDate.forEach((items,date)=>lists.push({id:'catalog-'+date,date,items,
+    total:items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0)}));
+  return lists.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
+function archiveBoughtShoppingList(){
+  const bought=(state.shopping&&state.shopping.items||[]).filter(i=>i.bought);
+  if(!bought.length) return;
+  state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
+  const items=bought.map(i=>({name:i.name,qty:i.qty,unit:i.unit,
+    estPrice:i.estPrice||0,actualPrice:i.actualPrice||i.estPrice||0}));
+  const total=items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0);
+  const key=todayIso()+'|'+items.map(i=>[i.name,i.qty,i.unit,i.actualPrice].join(':')).join('|');
+  if(state.shoppingHistory.some(l=>l.key===key)) return;
+  state.shoppingHistory.unshift({id:uid(),key,date:todayIso(),items,total});
+  state.shoppingHistory=state.shoppingHistory.slice(0,30);
+}
+function shoppingSuggestions(query){
+  const q=normalizeItemLabel(query);
+  const seen=new Set(), out=[];
+  const add=(name,qty,unit,amount,meta)=>{
+    const key=normalizeItemLabel(name)+'|'+unit;
+    if(!name || seen.has(key)) return;
+    if(q && !normalizeItemLabel(name).includes(q)) return;
+    seen.add(key); out.push({name,qty:qty||1,unit:unit||'pcs',amount:amount||0,meta:meta||''});
+  };
+  [...(state.itemCatalog||[])].sort((a,b)=>(b.buyCount||0)-(a.buyCount||0)||
+    String(b.lastPaidDate||'').localeCompare(String(a.lastPaidDate||'')))
+    .forEach(c=>add(c.name,c.lastQty||1,c.unit,
+      c.lastPricePerUnit?Math.round(c.lastPricePerUnit*(c.lastQty||1)):0,
+      c.lastPricePerUnit?`last Rs ${fmtRs(c.lastPricePerUnit)}/${c.unit}`:'previous purchase'));
+  previousShoppingLists().forEach(l=>l.items.forEach(i=>
+    add(i.name,i.qty,i.unit,i.actualPrice||i.estPrice||0,'previous list')));
+  return out.slice(0,6);
+}
 function shoppingPanel(){
-  state.shopping=state.shopping||{items:[]}; state.itemCatalog=state.itemCatalog||[];
+  state.shopping=state.shopping||{items:[]}; state.shoppingHistory=state.shoppingHistory||[]; state.itemCatalog=state.itemCatalog||[];
   const items=state.shopping.items, open=items.filter(i=>!i.bought), bought=items.filter(i=>i.bought);
+  const previous=previousShoppingLists();
   const est=open.reduce((a,i)=>a+(i.estPrice||0),0);
   const row=i=>{ const cat=catalogItem(i.name); return `<div class="entry" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick bought" style="flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--orange);background:${i.bought?'#22c55e':'transparent'};color:#fff;font-weight:700;font-size:18px">${i.bought?'✓':''}</button>
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
     <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~Rs ${fmtRs(i.estPrice)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     ${i.bought?'':`<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" data-shop-minus="${i.id}" style="width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700">−</button><button type="button" data-shop-plus="${i.id}" style="width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700">+</button></div>`}
 </div>`; };
+  const tabs=`<div class="seg" style="margin:0 0 14px" role="tablist" aria-label="Shopping list tabs">
+      <button type="button" data-shop-tab="current" class="${shoppingTab==='current'?'active':''}">Current</button>
+      <button type="button" data-shop-tab="previous" class="${shoppingTab==='previous'?'active':''}">Previous${previous.length?' · '+previous.length:''}</button>
+    </div>`;
+  const previousHtml=previous.length?previous.map((list,li)=>`
+    <div class="shop-prev-list">
+      <div class="row-between"><b>${esc(fmtBs(list.date,state.settings.lang))}</b>
+        <span class="muted">${list.items.length} item${list.items.length===1?'':'s'} · Rs ${fmtRs(list.total||list.items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0))}</span></div>
+      ${list.items.map((i,ii)=>`<div class="kv"><span>${esc(i.name)} <span class="muted">· ${i.qty} ${esc(i.unit)}</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><b>${(i.actualPrice||i.estPrice)?'Rs '+fmtRs(i.actualPrice||i.estPrice):''}</b>
+        <button type="button" class="btn secondary small" data-shop-prev-add="${li}:${ii}">+ Add</button></span></div>`).join('')}
+      <button type="button" class="btn secondary block" data-shop-prev-addall="${li}" style="margin-top:8px">Add all to current list</button>
+    </div>`).join('')
+    :'<div class="empty">No previous shopping list yet — bought items will appear here.</div>';
   return `<section class="card">
-    <div style="background:linear-gradient(135deg,var(--orange),color-mix(in srgb,var(--orange) 75%,white));border-radius:22px;padding:18px;color:#fff;margin-bottom:14px">
+    ${tabs}
+    ${shoppingTab==='previous'?previousHtml:`<div style="background:linear-gradient(135deg,var(--orange),color-mix(in srgb,var(--orange) 75%,white));border-radius:22px;padding:18px;color:#fff;margin-bottom:14px">
       <div style="opacity:.85">Kirana bill · ${open.length} items left</div>
       <div style="font-size:36px;font-weight:800">~Rs ${fmtRs(est)}</div>
       <div style="opacity:.85">Tick items as you buy · log one bill at end</div></div>
-    ${items.map(row).join('')||'<div class="empty">List is empty — add dal, chini, masala below</div>'}
+    ${items.map(row).join('')||'<div class="empty">List is empty — add dal, chini, masala below</div>'}`}
     <form id="shopAddForm" style="margin-top:12px">
       <input id="shopAdd" type="text" placeholder="Item name · e.g. Arhar dal" autocomplete="off">
+      <div id="shopSuggest" class="shop-suggest" aria-live="polite"></div>
       <div class="form-grid" style="margin-top:8px">
         <input autocomplete="off" id="shopQty" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" aria-label="Quantity">
         <select id="shopUnit" aria-label="Unit"><option value="kg">kg</option><option value="g">gram</option><option value="pcs" selected>pcs</option><option value="pkt">pkt</option><option value="L">litre</option><option value="ml">ml</option><option value="dozen">dozen</option></select>
       </div>
       <div class="row" style="margin-top:8px"><input autocomplete="off" id="shopEst" type="number" inputmode="numeric" placeholder="Amount Rs (optional)" style="flex:2"><button class="btn" type="submit" style="flex:1">Add item</button></div>
     </form>
-    ${items.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopPdf" style="flex:1">Shopping PDF</button><button class="btn secondary" type="button" id="shopCopy" style="flex:1">Copy list</button></div>`:''}${open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
-    ${bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
+    ${shoppingTab==='current'&&items.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopPdf" style="flex:1">Shopping PDF</button><button class="btn secondary" type="button" id="shopCopy" style="flex:1">Copy list</button></div>`:''}${shoppingTab==='current'&&open.length?`<button class="btn block" type="button" id="shopBasket" style="margin-top:12px">Log bill · ~Rs ${fmtRs(est)}</button>`:''}
+    ${shoppingTab==='current'&&bought.length?`<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="shopClear">Clear bought</button><button class="btn secondary" type="button" id="shopReuse">Reuse list</button></div>`:''}
   </section>`;
 }
 function addShoppingItem(name,qty,unit,estPrice){
+  shoppingTab='current';
   state.shopping=state.shopping||{items:[]};
   const cat=catalogItem(name);
   const est=estPrice||(cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*qty):0);
@@ -1484,7 +1549,41 @@ function openShoppingEditModal(item,focusQty){
   };
 }
 function bindShopping(){
+  document.querySelectorAll('[data-shop-tab]').forEach(b=>b.onclick=()=>{ shoppingTab=b.dataset.shopTab; render(); });
+  document.querySelectorAll('[data-shop-prev-add]').forEach(b=>b.onclick=()=>{
+    const [li,ii]=b.dataset.shopPrevAdd.split(':').map(Number);
+    const i=previousShoppingLists()[li]&&previousShoppingLists()[li].items[ii]; if(!i)return;
+    shoppingTab='current'; addShoppingItem(i.name,i.qty||1,i.unit||'pcs',i.actualPrice||i.estPrice||0);
+  });
+  document.querySelectorAll('[data-shop-prev-addall]').forEach(b=>b.onclick=()=>{
+    const list=previousShoppingLists()[Number(b.dataset.shopPrevAddall)]; if(!list)return;
+    shoppingTab='current';
+    list.items.forEach(i=>{
+      const cat=catalogItem(i.name);
+      const est=i.actualPrice||i.estPrice||(cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*(i.qty||1)):0);
+      const ex=state.shopping.items.find(x=>!x.bought&&normalizeItemLabel(x.name)===normalizeItemLabel(i.name)&&x.unit===i.unit);
+      if(ex){ ex.qty=Math.round((ex.qty+(i.qty||1))*100)/100; ex.estPrice=(ex.estPrice||0)+est; }
+      else state.shopping.items.push({id:uid(),name:i.name,qty:i.qty||1,unit:i.unit||'pcs',estPrice:est,bought:false});
+    });
+    saveState(); render(); toast('Previous list added');
+  });
   const form=$('#shopAddForm'); if(!form) return;
+  const renderSuggestions=()=>{
+    const box=$('#shopSuggest'); if(!box) return;
+    const list=shoppingSuggestions($('#shopAdd').value);
+    box.innerHTML=list.length?`<div class="muted" style="font-size:12px;margin:8px 2px 6px">From previous purchases</div>
+      <div class="chips" style="margin-top:0">${list.map((x,i)=>`<button type="button" class="chip" data-shop-suggest="${i}">${esc(x.name)} <small>${x.qty} ${esc(x.unit)}${x.amount?' · ~Rs '+fmtRs(x.amount):''}</small></button>`).join('')}</div>`:'';
+    box.querySelectorAll('[data-shop-suggest]').forEach(btn=>btn.onclick=()=>{
+      const x=list[Number(btn.dataset.shopSuggest)]; if(!x)return;
+      $('#shopAdd').value=x.name; $('#shopQty').value=x.qty;
+      const unit=$('#shopUnit'); if([...unit.options].some(o=>o.value===x.unit)) unit.value=x.unit;
+      $('#shopEst').value=x.amount||'';
+      renderSuggestions(); $('#shopEst').focus(); $('#shopEst').select();
+    });
+  };
+  $('#shopAdd').addEventListener('input',renderSuggestions);
+  $('#shopAdd').addEventListener('focus',renderSuggestions);
+  renderSuggestions();
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0); };
   document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(i) openShoppingEditModal(i,true); });
@@ -1536,8 +1635,8 @@ function bindShopping(){
       c.history=c.history||[]; c.history.push({date:todayIso(),qty:item.qty,paid,perUnit:c.lastPricePerUnit});
       saveState(); closeModal(); render(); toast(`Logged Rs ${fmtRs(paid)}`); };
   });
-  const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
-  const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
+  const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
+  const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
   const sp=$('#shopPdf'); if(sp) sp.onclick=()=>{ const rows=state.shopping.items.map(i=>({date:todayIso(),label:i.name+'  '+i.qty+' '+i.unit+(i.bought?'  (bought)':''),amount:i.actualPrice||i.estPrice||0,kind:'daily'}));
     downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const open=state.shopping.items.filter(i=>!i.bought); const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
@@ -2450,7 +2549,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=391; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=392; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();

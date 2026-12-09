@@ -211,3 +211,6 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 .entry b,.kv b{font-weight:600}
 .amt{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.3px}
 .muted{color:color-mix(in srgb,var(--text) 55%,transparent);font-size:13.5px}
+
+.shop-prev-list{background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid var(--border);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 8px 24px rgba(60,30,5,.07)}
+.shop-suggest .chip{padding:8px 12px;font-size:14px}
