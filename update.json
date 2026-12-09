@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.5",
-    "code": 395,
+    "version": "3.9.6",
+    "code": 396,
     "minNativeCode": 12,
-    "notes": "Gemini audit fixes, Pending Inbox, Hide Balances",
+    "notes": "Pending alert cancel fix, full Hide Balances, account matching",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "6db03bd0dfde30c30a2334f3ec723da0fa0789932d4f0a99a3cac5f0741aa1c4"
+        "sha256": "ebd87c839cca13a428cb06bf4bc46ec10254a9568a18d59671181214e175c625"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "3e675124abf8018f9aa5a1e553d3a87c3142f60945de0ee78432760933c1bd34"
+        "sha256": "402ed37830416ebc9da73ac124a2fffc5e56f6029d2980df87d1850cd65b8b03"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.1/AajaKati-1.2.1.apk",
     "sha256": "a1f340138334df11eed9b4ee6bca9bc89fd36bc97ca72a0d122a69ebf95b9e48"
   },
-  "signature": "Xwwv6v2CJ84I4Xuek7ZSMd3FOVgpDZRCNVCIU1h1VfK7aGw0itKog1R2vB7+sF+1krjOXlMa8KSKMKAG6k0KQTxhepZx5LRLxgMJ0oLZyz2w7vhASyI9xT/xY+NrEuF0h2lWqCIrvOUqWw2VhcD0+EPdwc/hLLhXUxRo7XYKP8PbUkHFzzouaOl+Sh4daRTcjzicUr04Txh9LVNfFC4y05hfz+8sjE+sC10fsWzBam+meujHNXCvJRKWeLYBtgp2n6zxN6/AESPh21NHAuIT6UfTUb0ARKTNXsW/UYzUuwerkpkqfKEumhHUpJ3d5+NghOCXE6pfiQ1K+toBdHhdp7SykaTTpqdx5Cmp3ZzJPsmWoFDwTwmC+7xoM1GKMmenNO5W+iN0C02zPG2fC33lZwt13lIdcjNUqH7pxuO0Y8rTJYJWjqJaRjms1Bd7wcfZu2/yZYUPyC8TaDIL0iUgHO1fsDOWryrF7DoSPkOfVvFF3+QFpL4ou+ViFHrKxOHy"
+  "signature": "FUAueHjqDMArKM7yMRV5iAT2gk8Z8nL7Mwidia5umer8ynFG9RsgpUBUnG+VewAY42Vx/N1F5EcIdVir8Sy4PUoqVN0x3l9LHbIhtCx2KLsWx13p4dUek0octd1e/W5lSQsYHYNHfm8VScuAMAzPmtGXMO2iYW2IfospK3G3xFtcQSH/FmvZHs7CRrrBj5bACx2JQENkQUMIWzXhSYGBD514aQx333OGhlb2wuxwFokXzrJ0+9qy0jLLczMsPz+RtB/QrqMMcYE6Si20KQmYqZVnvGH3Ie+Lux1Ckn+0oSEVkLa/IPqVKkbCD7OeM0NydHuhRmmQiWYWYBHHlB7jLCz3FEHaMpTudx+bcngkkL8BHzFkpN8LQGqcSYTN7stltZ8xFaUNqDCs6gHKE0Wz47mHUQWcA6nlFKI7ljYsuI6VN1UbJyUiNWd9ZufFvcMJz5PiGO7jb+F3vDg4wqQBrrFhuhQNclSZLoQx0xON0T12J5UN2GPmz8p6n7B5VlPJ"
 }

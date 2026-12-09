@@ -587,6 +587,8 @@ function columnChart(rows){
 }
 function t(){ return STR[state.settings.lang] || STR.en; }
 function fmtRs(n){ return Math.abs(n).toLocaleString('en-IN'); }
+function fmtMoney(n){ if(typeof state!=='undefined'&&state.settings&&state.settings.hideBalances) return 'Rs ••••';
+  return 'Rs '+(n<0?'−':'')+fmtRs(n); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 
@@ -625,7 +627,9 @@ function parsePaymentMessage(text, accounts){
       date=`${dm[3]}-${String(mon).padStart(2,'0')}-${dm[1].padStart(2,'0')}`; } }
   const catRules=[['internet',['internet','worldlink','vianet','dishhome','subisu','ntc fiber']],['electricity',['electricity','nea','bijuli']],['recharge',['recharge','ntc','ncell','topup','top-up']],['gym',['gym','fitness']],['hostel',['rent','hostel','room']],['mess',['mess','food','restaurant','khaja']],['transport',['bus','transport','pathao','indrive','taxi']],['books',['book','notes','stationery']],['form',['exam form','form fee','lok sewa']]];
   const cat=(catRules.find(([,keys])=>keys.some(k=>low.includes(k)))||[])[0]||'';
-  const acc=(accounts||[]).find(a=>provider && a.name.toLowerCase()===provider.toLowerCase())
+  const acc=(accounts||[]).find(a=>{ if(!provider||!a.name) return false;
+      const an=a.name.toLowerCase(), pn=provider.toLowerCase();
+      return an===pn || (an.length>=3 && (pn.includes(an)||an.includes(pn))); })
     || (accounts||[]).find(a=>provider==='Bank' && a.type==='bank') || null;
   return {kind:income?'extra_in':'daily',amount,label,provider,accountId:acc?acc.id:null,
           date:date||null,categoryKey:cat,currency:'NPR',originalAmount:amount};
@@ -1195,6 +1199,9 @@ function cleanPendingTxns(list){
 function addPendingEntry(raw){
   const parsed=parsePaymentMessage(raw,state.accounts); if(!parsed||!parsed.amount) return false;
   const cycle=activeCycle(); if(!cycle) return false;
+  const dupDate=parsed.date||todayIso();
+  if(cycle.entries.some(e=>e.date===dupDate&&e.amount===parsed.amount&&
+    String(e.label||'').toLowerCase()===String(parsed.label||'').toLowerCase())) return false;
   let categoryId=null;
   if(parsed.categoryKey){ const f=cycle.fixed.find(x=>x.name.toLowerCase().includes(parsed.categoryKey)); if(f) categoryId=f.id; }
   cycle.entries.push({id:uid(),createdAt:Date.now(),kind:parsed.kind,label:parsed.label,amount:parsed.amount,
@@ -1213,9 +1220,11 @@ function openPendingInbox(){
   <button class="btn secondary block" type="button" id="pendingClose" style="margin-top:10px">Close</button>`);
   document.querySelectorAll('[data-pending-edit]').forEach(b=>b.onclick=()=>{
     const i=Number(b.dataset.pendingEdit); const raw=state.pendingTxns[i];
-    state.pendingTxns.splice(i,1); saveState();
     const parsed=parsePaymentMessage(raw,state.accounts);
-    if(parsed&&parsed.amount) openEntryModal(parsed); else openPendingInbox();
+    if(parsed&&parsed.amount) openEntryModal({...parsed,onSave:()=>{
+      const j=state.pendingTxns.indexOf(raw); if(j>=0) state.pendingTxns.splice(j,1);
+    }});
+    else { state.pendingTxns.splice(i,1); saveState(); openPendingInbox(); }
   });
   document.querySelectorAll('[data-pending-dismiss]').forEach(b=>b.onclick=()=>{
     state.pendingTxns.splice(Number(b.dataset.pendingDismiss),1); saveState(); openPendingInbox();
@@ -1226,12 +1235,12 @@ function openPendingInbox(){
   };
   $('#pendingClose').onclick=()=>{ closeModal(); render(); };
 }
-function checkPendingTxns(){ try{ if(window.AndroidBridge&&AndroidBridge.getPendingTxns){ const raw=AndroidBridge.getPendingTxns(); if(raw){ state.pendingTxns=cleanPendingTxns((state.pendingTxns||[]).concat(raw.split('\n---\n'))); saveState(); } }
-  state.pendingTxns=cleanPendingTxns(state.pendingTxns);
-  if(state.pendingTxns.length&&!document.querySelector('#pendingPill')){ const b=document.createElement('button'); b.id='pendingPill'; b.className='btn block'; b.textContent='🔔 '+state.pendingTxns.length+' transaction alert(s) — review'; b.style.margin='10px 0';
-    b.onclick=openPendingInbox;
-    const app=$('#app'); if(app) app.prepend(b); } }catch(e){} }
-function renderHome(){ setTimeout(checkPendingTxns,600);
+function checkPendingTxns(){ try{ if(window.AndroidBridge&&AndroidBridge.getPendingTxns){ const raw=AndroidBridge.getPendingTxns(); if(raw){
+  const before=(state.pendingTxns||[]).length;
+  state.pendingTxns=cleanPendingTxns((state.pendingTxns||[]).concat(raw.split('\n---\n'))); saveState();
+  if(state.pendingTxns.length!==before && typeof view!=='undefined' && view==='home') render();
+} } }catch(e){} }
+function renderHome(){ state.pendingTxns=cleanPendingTxns(state.pendingTxns); setTimeout(checkPendingTxns,600);
   const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
   const lang=state.settings.lang;
   const todayEntries=cycle.entries.filter(e=>e.date===today).slice().reverse();
@@ -1247,10 +1256,10 @@ function renderHome(){ setTimeout(checkPendingTxns,600);
   const heroAmount=expenseOnly?spentTodayActual:c.remainingToday;
   const hideBal=!!state.settings.hideBalances;
   const money=v=>hideBal?'Rs ••••':'Rs '+fmtRs(v);
-  $('#app').innerHTML=`
+  $('#app').innerHTML=`${state.pendingTxns.length?`<button type="button" class="btn block" id="pendingPill" style="margin:10px 0">🔔 ${state.pendingTxns.length} transaction alert(s) — review</button>`:''}
     <section class="glass-hero">
       <div class="date-line">${esc(fmtBs(today,lang))} <span class="ad">· ${esc(fmtAd(today))}</span>
-      <button type="button" id="hideBalBtn" aria-label="${hideBal?'Show balances':'Hide balances'}" style="float:right;background:none;border:0;font-size:20px;color:inherit">${hideBal?'🙈':'👁'}</button></div>
+      <button type="button" id="hideBalBtn" aria-label="${hideBal?'Show balances':'Hide balances'}" style="background:none;border:0;font-size:20px;color:inherit">${hideBal?'🙈':'👁'}</button></div>
       <button type="button" class="tap-hero" id="spentTodayTap">
         <span class="big-label">${esc(heroLabel)}</span>
         <span class="big-number ${heroAmount<0?'negative':''}">${hideBal?'Rs ••••':`<span class="rs">Rs</span> ${heroAmount<0?'−':''}${fmtRs(heroAmount)}`}</span>
@@ -1277,6 +1286,7 @@ function renderHome(){ setTimeout(checkPendingTxns,600);
     <section class="card glass-card"><h2>Recent</h2>
       ${recent.length?recent.map(e=>entryRow(e)).join(''):`<div class="empty">${esc(s.noToday)}</div>`}
     </section>`;
+  const pp=$('#pendingPill'); if(pp) pp.onclick=openPendingInbox;
   $('#hideBalBtn').onclick=()=>{ state.settings.hideBalances=!state.settings.hideBalances; saveState(); render(); };
   $('#spentTodayTap').onclick=()=>openSpendList('Spent today',todayEntries);
   $('#spentCycleTap').onclick=()=>openSpendList('Spent this cycle',cycle.entries);
@@ -1297,7 +1307,7 @@ function entryRow(e){
   const acc = e.accountId ? state.accounts.find(a=>a.id===e.accountId) : null;
   const rd=receiptDataFor(e);
   return `<div class="entry" data-entry-row="${e.id}">${(e.receiptId||rd)?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${rd&&!rd.startsWith('data:application/pdf')?`<img src="${rd}" alt="">`:'<span class="receipt-pdf">Receipt</span>'}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
-    <div class="amt ${e.kind==='extra_in'?'in':''}">${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}</div>
+    <div class="amt ${e.kind==='extra_in'?'in':''}">${state.settings.hideBalances?'•••':`${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}`}</div>
 </div>`;
 }
 function longPress(el,fn){ let timer,sx=0,sy=0; el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;timer=setTimeout(fn,550);}); el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)clearTimeout(timer);}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(timer))); }
@@ -1718,9 +1728,9 @@ function renderMoney(){
   $('#app').innerHTML=`<h1>${esc(s.money)}</h1>${segHtml('money',[['accounts','Accounts'],['bills','Bills'],['events','Events'],['udharo','Udharo']],'accounts')}
     <section class="card" data-panel="money:accounts"><h2>${esc(s.accounts)}</h2>
       ${state.accounts.map(a=>`<div class="kv"><span>${esc(a.name)}${a.archived?` <span class="muted">(${esc(s.archived)})</span>`:''}</span>
-        <span><b>Rs ${bal[a.id]<0?'−':''}${fmtRs(bal[a.id])}</b>
+        <span><b>${fmtMoney(bal[a.id]||0)}</b>
         <button type="button" data-edit-account="${a.id}" aria-label="${esc(s.edit)}" style="background:none;border:0;color:var(--muted)">✎</button></span></div>`).join('')}
-      <div class="kv"><span><b>${esc(s.totalBalance)}</b></span><b>Rs ${total<0?'−':''}${fmtRs(total)}</b></div>
+      <div class="kv"><span><b>${esc(s.totalBalance)}</b></span><b>${fmtMoney(total)}</b></div>
       <div class="row" style="margin-top:12px"><button class="btn secondary" id="addAccountBtn" type="button">+ ${esc(s.addAccount)}</button><button class="btn secondary" id="reconcileBtn" type="button">Count cash</button>
       <button class="btn" id="addTransferBtn" type="button">⇄ ${esc(s.transfer)}</button></div>
     </section>
@@ -2317,8 +2327,9 @@ function openModal(html){ if(!document.body.classList.contains('modal-open')){ w
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
-function closeModal(){ document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
-  if(window.__modalScrollY!=null){ window.scrollTo(0,window.__modalScrollY); window.__modalScrollY=null; } }
+function closeModal(){ const y=window.__modalScrollY; window.__modalScrollY=null;
+  document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
+  if(y!=null) requestAnimationFrame(()=>window.scrollTo(0,y)); }
 function currencyField(id, current){
   const s=t();
   return `<label for="${id}">${esc(s.currency)}</label>
@@ -2517,6 +2528,7 @@ function openEntryModal(opts){
       const cat=cycle.fixed.find(f=>f.id===data.categoryId);
       rectifySameItemEntries(state,data.label,cat?cat.name:null,data.member||null);
     }
+    if(typeof opts.onSave==='function') opts.onSave();
     saveState(); closeModal(); render();
     let msg=s.saved;
     if(receiptData && receiptData!==(opts.receipt||receiptCache.get(opts.receiptId))){
@@ -2613,7 +2625,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=395; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=396; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
@@ -2633,5 +2645,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }

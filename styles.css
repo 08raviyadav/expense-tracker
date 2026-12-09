@@ -218,3 +218,5 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 .amount-hero{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:6px 14px}
 .amount-hero input{flex:1;border:0;background:transparent;font-size:28px;font-weight:800;padding:10px 0;min-width:0}
 .amount-cur{font-weight:800;color:var(--orange);font-size:20px}
+
+.date-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
