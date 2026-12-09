@@ -16,12 +16,17 @@ public class TxnNotificationListener extends NotificationListenerService {
       String low=body.toLowerCase();
       String pkg=sbn.getPackageName().toLowerCase();
       if(pkg.contains("whatsapp")||pkg.contains("viber")||pkg.contains("facebook")||pkg.contains("instagram")||pkg.contains("telegram")||pkg.contains("tiktok")||pkg.contains("youtube")) return;
-      boolean amt=low.matches("(?s).*(rs\\.?|npr)\\s*[0-9][0-9,]*.*")||low.matches("(?s).*[0-9][0-9,]*\\s*(rs|npr).*");
-      boolean act=low.matches("(?s).*(debited|credited|paid|payment|received|deposited|withdrawn|transferred|esewa|khalti|fonepay).*");
+      boolean amt=low.matches("(?s).*\\b(rs\\.?|npr)\\s*[0-9][0-9,]*.*")||low.matches("(?s).*[0-9][0-9,]*\\s*(rs|npr)\\b.*");
+      boolean act=low.matches("(?s).*\\b(debited|credited|paid|payment|received|deposited|withdrawn|transferred|esewa|khalti|fonepay)\\b.*");
       if(!(amt&&act)) return;
       SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE);
       String old=p.getString("pending","");
-      p.edit().putString("pending",(old.isEmpty()?"":old+"\n---\n")+body).apply();
+      java.util.ArrayList<String> items=new java.util.ArrayList<>();
+      if(!old.isEmpty()) for(String x:old.split("\n---\n")) if(!x.trim().isEmpty()&&!items.contains(x.trim())) items.add(x.trim());
+      if(items.contains(body)) return;
+      items.add(body);
+      while(items.size()>25) items.remove(0);
+      p.edit().putString("pending",String.join("\n---\n",items)).apply();
     }catch(Exception ignored){}
   }
 }
