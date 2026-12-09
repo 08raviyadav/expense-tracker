@@ -923,7 +923,7 @@ function openChatPreview(items){
     </div>`);
   document.querySelectorAll('[data-chat-category]').forEach(sel=>sel.onchange=()=>{
     const inp=document.querySelector(`[data-chat-newcat="${sel.dataset.chatCategory}"]`);
-    if(inp){ inp.hidden=sel.value!=='create:__new'; if(!inp.hidden) inp.focus(); }
+    if(inp){ inp.hidden=sel.value!=='create:__new'; if(!inp.hidden) inp.focus({preventScroll:true}); }
   });
   $('#chatCancel').onclick=closeModal;
   $('#chatAddAll').onclick=()=>{
@@ -1038,7 +1038,7 @@ function renderOnboarding(prefill){
     row.innerHTML=`<label>${esc(s.categoryName)}</label>
       <div class="row"><input autocomplete="off" type="text" data-custom-name placeholder="e.g. Gym" style="flex:1">
       <input autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="0" data-custom-amount style="flex:1"></div>`;
-    $('#customFixedRows').appendChild(row); row.querySelector('[data-custom-name]').focus();
+    $('#customFixedRows').appendChild(row); row.querySelector('[data-custom-name]').focus({preventScroll:true});
   };
   $('#onbForm').onsubmit = e=>{
     e.preventDefault(); state.settings.mode=$('#onbMode').value;
@@ -1667,7 +1667,7 @@ function openShoppingEditModal(item,focusQty){
       </div>
     </form>`);
   $('#seCancel').onclick=closeModal;
-  setTimeout(()=>{ const el=focusQty?$('#seQty'):$('#seName'); if(el){el.focus(); el.select();} },50);
+  setTimeout(()=>{ const el=focusQty?$('#seQty'):$('#seName'); if(el){el.focus({preventScroll:true}); el.select();} },50);
   $('#shopEditForm').onsubmit=e=>{
     e.preventDefault();
     const btn=$('#seSave'); if(btn.disabled) return;
@@ -1722,7 +1722,7 @@ function bindShopping(){
       const unit=$('#shopUnit'); if([...unit.options].some(o=>o.value===x.unit)) unit.value=x.unit;
       $('#shopEst').value=x.amount||'';
       const man=$('#shopManual'); if(man) man.hidden=false;
-      renderSuggestions(); $('#shopEst').focus(); $('#shopEst').select();
+      renderSuggestions(); $('#shopEst').focus({preventScroll:true}); $('#shopEst').select();
     });
   };
   $('#shopAdd').addEventListener('input',renderSuggestions);
@@ -1769,7 +1769,7 @@ function bindShopping(){
       <select id="shopAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
       ${isFamily()?`<select id="shopMember" style="margin-top:10px"><option value="">For whom? No tag</option>${MEMBERS.map(m=>`<option ${m==='Home'?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="shopCancel">Cancel</button><button class="btn" type="button" id="shopBuy">Bought ✓</button></div>`);
-    $('#shopCancel').onclick=closeModal; $('#shopPaid').focus(); $('#shopPaid').select();
+    $('#shopCancel').onclick=closeModal; $('#shopPaid').focus({preventScroll:true}); $('#shopPaid').select();
     $('#shopBuy').onclick=()=>{ const paid=parseInt($('#shopPaid').value,10); if(!paid||paid<=0)return;
       item.bought=true; item.actualPrice=paid;
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:item.name,amount:paid,currency:'NPR',originalAmount:paid,date:todayIso(),categoryId:$('#shopCat').value||null,accountId:$('#shopAcc').value||null,member:($('#shopMember')||{}).value||null};
@@ -2407,6 +2407,7 @@ typeof document!=='undefined'&&document.addEventListener('submit',e=>e.preventDe
 function openModal(html){ if(!document.body.classList.contains('modal-open')) window.__modalScrollY=window.scrollY||0;
   document.body.classList.add('modal-open');
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
+  document.querySelectorAll('#modalRoot input,#modalRoot textarea,#modalRoot select').forEach(el=>{el.setAttribute('autocomplete','off');el.setAttribute('autocorrect','off');});
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
 }
 function closeModal(){ const y=window.__modalScrollY; window.__modalScrollY=null;
@@ -2438,7 +2439,7 @@ function openPasteMessageModal(){
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="pasteCancel">${esc(s.cancel)}</button>
     <button class="btn" type="submit">Read message</button></div></form>`);
   $('#pasteCancel').onclick=closeModal;
-  setTimeout(()=>$('#pasteText').focus(),50);
+  setTimeout(()=>$('#pasteText').focus({preventScroll:true}),50);
   $('#pasteForm').onsubmit=e=>{ e.preventDefault();
     const parsed=parsePaymentMessage($('#pasteText').value,state.accounts);
     if(!parsed){ $('#pasteError').textContent='Could not find an amount in that message. Check and try again.'; return; }
@@ -2532,7 +2533,7 @@ function openEntryModal(opts){
       if(past.accountId) $('#eAccount').value=past.accountId;
       if(!$('#eAmount').value) $('#eAmount').value=past.originalAmount||past.amount; } };
   $('#eCancel').onclick=closeModal;
-  const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus(); } };
+  const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus({preventScroll:true}); } };
   let receiptData=opts.receipt||receiptCache.get(opts.receiptId)||null;
   const bindReceiptRemove=()=>{ const r=$('#receiptRemove'); if(r) r.onclick=()=>{ receiptData=null; $('#receiptPreview').innerHTML=''; $('#eReceipt').value=''; }; };
   bindReceiptRemove();
@@ -2579,7 +2580,7 @@ function openEntryModal(opts){
     }catch(err){ $('#receiptStatus').textContent='Receipt attached, but it could not be read — please fill amount/category manually.'; }
   };
   if(opts.scanReceipt) setTimeout(()=>$('#eReceipt').click(),80);
-  setTimeout(()=>{ const a=$('#eAmount'); a.focus(); a.select(); },50);
+  setTimeout(()=>{ const a=$('#eAmount'); a.focus({preventScroll:true}); a.select(); },50);
   const saveEntry=e=>{ if(e) e.preventDefault(); try{
     const originalAmount=parseInt($('#eAmount').value,10);
     if(!originalAmount||originalAmount<=0){ $('#eError').textContent=s.invalidAmount; return; }
@@ -2654,7 +2655,7 @@ function openFixedModal(fixed){
   };
   ['fPayType','fMonths','fStart','fAmount','fCurrency'].forEach(id=>{ $('#'+id).onchange=syncPrepaid; $('#'+id).oninput=syncPrepaid; });
   syncPrepaid();
-  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ $('#fName').value=b.dataset.cat; $('#fAmount').focus(); });
+  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ $('#fName').value=b.dataset.cat; $('#fAmount').focus({preventScroll:true}); });
   $('#fixedForm').onsubmit=e=>{
     e.preventDefault();
     const originalAmount=parseInt($('#fAmount').value,10); if(!originalAmount||originalAmount<=0) return;
@@ -2707,7 +2708,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=402; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=403; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
