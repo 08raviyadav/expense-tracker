@@ -170,7 +170,7 @@ test('Prepaid gym Rs 2,500 for 3 months = Rs 834/month', ()=>{
   assert.strictEqual(bal.cash,2500);
 });
 
-const {parsePaymentMessage, subscriptionStatus, advanceSubscription, makeStatementPdf} = require('../app.js');
+const {parsePaymentMessage, subscriptionStatus, advanceSubscription, makeStatementPdf, parseQuickShopLine, guessAisle} = require('../app.js');
 test('Paste message parser: eSewa payment, bank credit, balance ignored', ()=>{
   const accounts=[{id:'esewa',name:'eSewa',type:'wallet'},{id:'bank',name:'Bank',type:'bank'}];
   const paid=parsePaymentMessage('Rs 800 paid to WorldLink via eSewa on 2026-12-07. Your balance is Rs 1,200.',accounts);
@@ -335,4 +335,11 @@ test('Statement PDF paginates dynamically', ()=>{
     .sort((a,b)=>a.date.localeCompare(b.date));
   const pdf=makeStatementPdf(rows,'2026-11-01','2026-11-20',4000);
   assert.ok(pdf.includes('Page 2 of'));
+});
+
+test('Quick shop line parser + aisle guess', ()=>{
+  assert.deepStrictEqual(parseQuickShopLine('chini 1kg 120'),{name:'chini',qty:1,unit:'kg',estPrice:120});
+  assert.deepStrictEqual(parseQuickShopLine('dudh 2L 220'),{name:'dudh',qty:2,unit:'L',estPrice:220});
+  assert.strictEqual(guessAisle('Arhar dal'),'grains');
+  assert.strictEqual(guessAisle('Golbheda'),'tarkari');
 });
