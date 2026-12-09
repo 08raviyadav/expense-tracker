@@ -197,7 +197,7 @@ a{color:var(--orange)}
 [data-shop-row]{background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid var(--border);border-radius:20px;padding:12px 14px;margin:10px 0;box-shadow:0 8px 24px rgba(60,30,5,.07)}
 [data-shop-row] b{font-size:17px;letter-spacing:-.2px}
 [data-shop-qty]{background:color-mix(in srgb,var(--orange) 12%,transparent)!important;border-radius:999px;padding:3px 10px!important;font-weight:700;color:var(--orange)!important;text-decoration:none!important}
-body.modal-open{overflow:hidden;position:fixed;left:0;right:0;width:100%}
+body.modal-open{overflow:hidden}
 .modal-back{overscroll-behavior:contain}
 .modal{overscroll-behavior:contain;max-height:92dvh}
 #shopAddForm{background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:22px;padding:14px;margin-top:14px!important;box-shadow:0 8px 24px rgba(60,30,5,.07)}
@@ -285,3 +285,9 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 [data-theme=dark] .onb-actions{box-shadow:0 14px 34px rgba(0,0,0,.45)}
 
 .modal-back{height:100dvh}
+
+.modal-back{top:0;bottom:0;height:auto}
+.modal{max-height:92dvh}
+html,body{overscroll-behavior:none}
+.modal-back{animation:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal{animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
