@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
                 }
 
                 int maxSide = Math.max(rotated.getWidth(), rotated.getHeight());
-                float scale = maxSide > 1000 ? 1000f / maxSide : 1f;
+                float scale = maxSide > 1400 ? 1400f / maxSide : 1f;
                 int width = Math.max(1, Math.round(rotated.getWidth() * scale));
                 int height = Math.max(1, Math.round(rotated.getHeight() * scale));
                 scaled = Bitmap.createScaledBitmap(rotated, width, height, true);
@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
                 paint.setColorFilter(new ColorMatrixColorFilter(matrix));
                 canvas.drawBitmap(scaled, 0, 0, paint);
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
-                if (!gray.compress(Bitmap.CompressFormat.JPEG, 86, out)) return "";
+                if (!gray.compress(Bitmap.CompressFormat.JPEG, 92, out)) return "";
                 return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
             } catch (Throwable e) {
                 return "";
