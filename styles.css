@@ -298,7 +298,9 @@ body.modal-open .bottom-nav,body.modal-open .shop-checkout{display:none}
 @media(min-width:640px){.modal-back{align-items:center}.modal{border-radius:24px;max-height:88%}}
 
 /* 4.0.9: swipe between bottom tabs */
-@keyframes swipeInLeft{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes swipeInRight{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
-#app.swipe-in-left{animation:swipeInLeft .22s ease-out}
-#app.swipe-in-right{animation:swipeInRight .22s ease-out}
+@keyframes swipeInLeft{from{opacity:.45;transform:translate3d(52px,0,0)}to{opacity:1;transform:none}}
+@keyframes swipeInRight{from{opacity:.45;transform:translate3d(-52px,0,0)}to{opacity:1;transform:none}}
+#app{will-change:transform}
+#app.swiping{will-change:transform}
+#app.swipe-in-left{animation:swipeInLeft .3s cubic-bezier(.22,1,.36,1)}
+#app.swipe-in-right{animation:swipeInRight .3s cubic-bezier(.22,1,.36,1)}

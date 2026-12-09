@@ -2717,28 +2717,47 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=409; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=410; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
-  (()=>{ const tabs=['home','list','history','money','cycle']; let sx=0,sy=0,st=0,skip=false;
+  // The page follows the finger, then the next tab slides in, so it feels like a carousel.
+  (()=>{ const tabs=['home','list','history','money','cycle'];
+    let sx=0,sy=0,st=0,skip=false,dragging=false,raf=0,lastDx=0;
     const app=$('#app');
-    app.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now();
+    const reset=animate=>{ cancelAnimationFrame(raf);
+      app.style.transition=animate?'transform .18s cubic-bezier(.22,1,.36,1)':'';
+      app.style.transform=''; app.classList.remove('swiping');
+      if(animate) setTimeout(()=>{app.style.transition='';},200); };
+    app.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); dragging=false; lastDx=0;
       skip = e.touches.length!==1 || sx<24 || sx>window.innerWidth-24
         || document.body.classList.contains('modal-open') || !activeCycle() || !tabs.includes(view)
         || !!(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],.shop-pantry,.modal')); },{passive:true});
-    app.addEventListener('touchend',e=>{ if(skip) return; const t=e.changedTouches[0];
+    app.addEventListener('touchmove',e=>{ if(skip) return; const t=e.touches[0];
       const dx=t.clientX-sx, dy=t.clientY-sy;
-      if(Date.now()-st>600 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.8) return;
+      if(!dragging){ if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.4) return;
+        dragging=true; app.classList.add('swiping'); app.style.transition='none'; }
+      e.preventDefault(); lastDx=dx;
+      const idx=tabs.indexOf(view), atEnd=(idx===0&&dx>0)||(idx===tabs.length-1&&dx<0);
+      const shift=dx*(atEnd?0.18:0.45);
+      cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(()=>{ app.style.transform='translate3d('+shift+'px,0,0)'; });
+    },{passive:false});
+    const finish=e=>{ if(skip||!dragging){ dragging=false; return; } dragging=false;
+      const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st;
+      const flick=Math.abs(dx)>34 && dt<260;
+      if((Math.abs(dx)<56 && !flick) || Math.abs(dx)<Math.abs(dy)*1.4){ reset(true); return; }
       const next=tabs.indexOf(view)+(dx<0?1:-1);
-      if(next<0 || next>=tabs.length) return;
-      // The tap that ends a swipe must not also press the tile under the finger.
+      if(next<0 || next>=tabs.length){ reset(true); return; }
       const eat=ev=>{ev.preventDefault();ev.stopPropagation();};
       document.addEventListener('click',eat,{capture:true,once:true});
       setTimeout(()=>document.removeEventListener('click',eat,true),350);
+      reset(false);
       view=tabs[next]; render(); window.scrollTo(0,0);
       app.classList.remove('swipe-in-left','swipe-in-right'); void app.offsetWidth;
       app.classList.add(dx<0?'swipe-in-left':'swipe-in-right');
-    },{passive:true});
+    };
+    app.addEventListener('touchend',finish,{passive:true});
+    app.addEventListener('touchcancel',()=>{ dragging=false; reset(true); },{passive:true});
   })();
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
