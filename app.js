@@ -220,6 +220,75 @@ function defaultState(){
           presetsFamily:JSON.parse(JSON.stringify(FAMILY_PRESETS)), cycles:[], activeCycleId:null,
           accounts:defaultAccounts(), transfers:[], udharo:[], events:[], subscriptions:[]};
 }
+
+function normalizeItemLabel(label){
+  return String(label||'').trim().replace(/\s+/g,' ').toLowerCase();
+}
+function categoryIdForCycle(cycle, categoryName){
+  if(!cycle || !categoryName) return null;
+  cycle.fixed=Array.isArray(cycle.fixed)?cycle.fixed:[];
+  let cat=cycle.fixed.find(f=>normalizeItemLabel(f.name)===normalizeItemLabel(categoryName));
+  if(!cat){
+    cat={id:uid(),name:categoryName,amount:0,recurring:false};
+    cycle.fixed.push(cat);
+  }
+  return cat.id;
+}
+/* One item = one category/tag. Setting Chicken Breast to Meat/Fitness (or
+   Petrol to Transport) rectifies every earlier same-name entry, in every
+   cycle. Category IDs are per-cycle, so map by category name and create a
+   no-budget category in an older cycle when that name is missing there. */
+function rectifySameItemEntries(st,label,categoryName,member){
+  const key=normalizeItemLabel(label);
+  if(!st || !key || (!categoryName && !member)) return 0;
+  let changed=0;
+  (st.cycles||[]).forEach(cycle=>{
+    const targetCategoryId=categoryName ? categoryIdForCycle(cycle,categoryName) : null;
+    (cycle.entries||[]).forEach(e=>{
+      if(e.kind!=='daily' || normalizeItemLabel(e.label)!==key) return;
+      if(targetCategoryId && e.categoryId!==targetCategoryId){ e.categoryId=targetCategoryId; e.categorySetAt=Date.now(); changed++; }
+      if(member && e.member!==member){ e.member=member; changed++; }
+    });
+  });
+  return changed;
+}
+/* Heal data already split across categories (e.g. Chicken Breast in both
+   Meat/Fitness and Mess/food): the most recently set category wins. For
+   older data with no set-time, a later-created category (e.g. custom
+   Meat/Fitness after preset Mess/food) wins over entry date, because the
+   user may have edited an older entry into the proper new category. */
+function healSplitItemCategories(st){
+  if(!st || !Array.isArray(st.cycles)) return 0;
+  const groups=new Map();
+  st.cycles.forEach(cycle=>(cycle.entries||[]).forEach(e=>{
+    if(e.kind!=='daily') return;
+    const key=normalizeItemLabel(e.label);
+    if(!key) return;
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push({cycle,e});
+  }));
+  let changed=0;
+  groups.forEach(rows=>{
+    if(rows.length<2) return;
+    const byNewest=[...rows].sort((a,b)=>
+      String(b.e.date||'').localeCompare(String(a.e.date||'')) ||
+      (b.e.createdAt||0)-(a.e.createdAt||0));
+    const catRows=rows.filter(({cycle,e})=>e.categoryId &&
+      (cycle.fixed||[]).some(f=>f.id===e.categoryId));
+    const catRow=catRows.sort((a,b)=>
+      (b.e.categorySetAt||0)-(a.e.categorySetAt||0) ||
+      (b.cycle.fixed.findIndex(f=>f.id===b.e.categoryId)-
+       a.cycle.fixed.findIndex(f=>f.id===a.e.categoryId)) ||
+      String(b.e.date||'').localeCompare(String(a.e.date||'')) ||
+      (b.e.createdAt||0)-(a.e.createdAt||0))[0];
+    const memberRow=byNewest.find(({e})=>e.member);
+    const categoryName=catRow ? catRow.cycle.fixed.find(f=>f.id===catRow.e.categoryId).name : null;
+    const member=memberRow ? memberRow.e.member : null;
+    if(categoryName || member)
+      changed+=rectifySameItemEntries(st,rows[0].e.label,categoryName,member);
+  });
+  return changed;
+}
 function migrateState(p){
   if(!p || !Array.isArray(p.cycles)) return null;
   if(p.version===1){ p.version=2; if(p.settings) p.settings.lang='en'; }
@@ -232,6 +301,7 @@ function migrateState(p){
   p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.shopping=p.shopping||{items:[]}; p.itemCatalog=p.itemCatalog||[];
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
   p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
+  healSplitItemCategories(p);
   return p;
 }
 let state = defaultState();
@@ -872,6 +942,11 @@ function openChatPreview(items){
         accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
       cycle.entries.push(entry); added.push(entry);
     });
+    added.forEach(entry=>{
+      if(entry.kind!=='daily') return;
+      const cat=cycle.fixed.find(f=>f.id===entry.categoryId);
+      rectifySameItemEntries(state,entry.label,cat?cat.name:null,entry.member||null);
+    });
     saveState(); closeModal(); render();
     toast(`Added ${added.length} expense${added.length>1?'s':''}`,t().undo,()=>{
       cycle.entries=cycle.entries.filter(e=>!added.includes(e)); added.forEach(a=>{ if(a.prepaidCat){ a.prepaidCat.prepaid=null; } }); saveState(); render();
@@ -1452,7 +1527,9 @@ function bindShopping(){
     $('#shopBuy').onclick=()=>{ const paid=parseInt($('#shopPaid').value,10); if(!paid||paid<=0)return;
       item.bought=true; item.actualPrice=paid;
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:item.name,amount:paid,currency:'NPR',originalAmount:paid,date:todayIso(),categoryId:$('#shopCat').value||null,accountId:$('#shopAcc').value||null,member:($('#shopMember')||{}).value||null};
-      if(cycle){ cycle.entries.push(entry); item.entryId=entry.id; }
+      if(cycle){ cycle.entries.push(entry); item.entryId=entry.id;
+        const cat=cycle.fixed.find(f=>f.id===entry.categoryId);
+        rectifySameItemEntries(state,entry.label,cat?cat.name:null,entry.member||null); }
       state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(item.name);
       if(!c){ c={id:uid(),name:item.name,unit:item.unit,buyCount:0,history:[]}; state.itemCatalog.push(c); }
       c.unit=item.unit; c.lastQty=item.qty; c.buyCount=(c.buyCount||0)+1; c.lastPricePerUnit=Math.round(paid/item.qty); c.lastPaidDate=todayIso();
@@ -1541,6 +1618,8 @@ function renderMoney(){
       const prev={...sub};
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:sub.name,amount:sub.amount,currency:'NPR',originalAmount:sub.amount,date:todayIso(),categoryId:sub.categoryId||null,accountId:sub.accountId||null};
       cycle.entries.push(entry);
+      const cat=cycle.fixed.find(f=>f.id===entry.categoryId);
+      rectifySameItemEntries(state,entry.label,cat?cat.name:null,null);
       Object.assign(sub,advanceSubscription(sub)); saveState(); render();
       toast('Marked paid',s.undo,()=>{
         const i=cycle.entries.findIndex(e=>e.id===entry.id); if(i>=0)cycle.entries.splice(i,1);
@@ -2271,7 +2350,10 @@ function openEntryModal(opts){
         if(p && p.id!=='other') p.amount=amount;
       }
     }
-    if(data.label&&(data.categoryId||data.member)){ state.cycles.forEach(c=>c.entries.forEach(x=>{ if(x.label&&x.label.toLowerCase()===data.label.toLowerCase()){ if(data.categoryId) x.categoryId=data.categoryId; if(data.member) x.member=data.member; } })); }
+    if(data.label&&(data.categoryId||data.member)){
+      const cat=cycle.fixed.find(f=>f.id===data.categoryId);
+      rectifySameItemEntries(state,data.label,cat?cat.name:null,data.member||null);
+    }
     saveState(); closeModal(); render();
     let msg=s.saved;
     if(receiptData && receiptData!==(opts.receipt||receiptCache.get(opts.receiptId))){
@@ -2368,7 +2450,7 @@ function toast(msg, actionLabel, actionFn){
 if(typeof document!=='undefined'){
   loadState();
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=390; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json').then(r=>r.json()).then(u=>{ const cur=391; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
@@ -2388,5 +2470,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }

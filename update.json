@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "3.9.0",
-    "code": 390,
+    "version": "3.9.1",
+    "code": 391,
     "minNativeCode": 12,
-    "notes": "Shopping edit modal, salary account, Nepali PDF, receipt vault, safer OCR",
+    "notes": "Same item now auto-rectifies category/tag across all previous entries",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "48227c43844d1ad0106c1b580c3dacee45d69a11eecfd8264bc46e1b56e9906d"
+        "sha256": "de1cc25db6695d719f464ea10182022af91fcf4399f3a1699d9aa4ab78fee36f"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.0/AajaKati-1.2.0.apk",
     "sha256": "8b4d33ee4f3af2555eacbe80acab339d282ad4e5665ff57eaab239cbca6e5da0"
   },
-  "signature": "hEPBe+R+SxQ53LIBF6Q3K4Dil+2HgBR24wuN0YXn4R2rxIhA5Ek9QKukWFIMIHgmdl0WPS2FyaSQs1qYpR6KbU2+OBmQ8RyUGw6aV1UJWAne90T5gZWdeP33zI8OTZixvZK5JfAP4Bicdu/XTL8BO+K+GLdxf7OfDtilc9AH6W2X9JbAVk1qN8x+vXjLWm0QGm6Ns4pyLQLqSq2Ee53TFuD3O641+3ryRR2ZwQy5ANZmL68QYkii1/+fHjcIvdjfPyw+cPQR51r52qJvkC1zVwjUh7MHvb+3zNyp3Ap0TUIUTe3IqUXe+dVn0OS6pePVhHCrYbXJsnFyN5TUNlK8s6O0EM3F4+g/epccGPyns/ba9fIaVQNAy31X/eJImWr2RcZ3RdBtqYpK8AYltI0mVWBYQyJnaxf/O3Rhyi0aXbi85nisViZ2rlCKsDI9Px90IKi6fNAz1GYu1g2jc/AsglKG3MzOaIUMSD0OmkY+hh7sPwY3eEnD3QCk9UPmfe/D"
+  "signature": "BgEuRWggR1bKTB+Inou4sAdvbyRuVJuJYGLlMEr4wS/yEd6fjK7ipiXfWnQWmb/CjowOVGcik61zbXjBcKogBetPgr01ZcImUSvuiwEcARI6o9rAQDLzdOQDrezCaQlBq1ZD1tsC8GQfcdbFrTPSA1Sg6h9ZtU/FpfVVaGcRTASLH9r3ylVZlGvIrMPs7XNtklvTxiJQuCXXdQ9oGMgrc8DouMcKSwI/hwZvVwlm7kAc9D8zKOHu1XYFxdLyLHpZH5rnGc+aWQ/ewqGf5+cXRWGmexIqQawtjetMOHDtby+fyOk43fLO/Zbc00+N2iQOz0dRx5yyStAl5MJbRapZ6ljBUEQ2f5LRyELwjteWErTwgpK+y+KMl4OsJg1C2ye8axUsRCipLI2WhZOBgRo6qFEC8bJAdSMS+tr/XlfIzO3InQHqFVGpmfC+wb3OyWKiKgL0C+LlFdNv5SCkaq6tn1qDufgn6iLnExjxjRFkc/ah4aLTyxMUsZ2b2IcHwht5"
 }
