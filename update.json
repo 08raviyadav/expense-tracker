@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.16",
-    "code": 416,
+    "version": "4.0.17",
+    "code": 417,
     "minNativeCode": 12,
-    "notes": "Clean premium shopping list",
+    "notes": "Agriculture hisab in Money > Kheti",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "18deda81bf302dee968e2008486665b1c900ae003f5082fdb158f36d5d6fd712"
+        "sha256": "bfabf252d6acc0a107cb36481da2a19f1a4d12366306f143dfd77aadd6fb35c6"
       }
     ]
   },
   "feature": {
     "version": "1.2.8",
     "code": 21,
-    "notes": "Selective copy + haptic",
+    "notes": "Selective copy",
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "eYTSXRfirfiolr3NkmrSAQ0MfBc3snJnvZevMCM/mGVID68IpMHCblKN0l1/SSyOBHCW5jir7K9kZNNonaYr/1lBIPM1C+HuxJ4UvBTnxXxpqi1qkzlYFleDllG0AvcnDKNq5UZuXVIms3dvuln/mOvlO1mpZPWffXf8rSRlNT4B55sPOeXParm7Kw/Gtp3DqvrGgBsdRjJANGRUPBrsnqag/jgTc5ZhrydodWlWCgTsFnY7whF4DxMd/MniDluijmiBT/p2K6vMxZlxJDDEmAsYxtCPFBM6yaBhkDiriDfHziRQFpiOFPxDvon8tyElPL/CINOCh9m3rvB70z+cTfjPBe6YJmQKtgPR+bYV4qBW2W52wO0Z4GqzyzKXxsk0W6Avj6GCBl7oOwcAy5zvO8RzpsvCZG2XjXFcHlzCAlzNEhSLxQr2yccGDmm25YW5vHiFPA6kqW9tILu2bxuXuS9FyNRahEJlHDPfkQiEAwgAc0U65ih9X+vOyxUdvxLT"
+  "signature": "MjFCfEK9c8K1cICYb6Ccuu2nEznMoCHr01QRBqV22yne6yiVbwc5jg2stn5bXNMHB/+mbB34j4IYKABZhQiTpYsh86ASa+r/uwRbE7ZtVzVq7DcSUxHOmtN9fJtbng/zt/P2ZeQh7n1pg1iIv2dH8PiPySvgGY8UjDeQAT4M3ZoKIr9ee+EjrAeX/6Vh2nBI1fuYwTOp1yKR1w9NRV4vTr4lx9cr99R/3WLUnKYg+kJbcQtp69oELwD28cGbw5MaiQeuIzzuCYJbWcGmmwib9pgH+bTETWBq0iN8OXoCwOCJ/hT1RA0I97mR1ouvg3zhrwPbEuQp7GAUXS0/QupAgq9EEzK+spn/Ul/Q8NIEh5rB2volOOYqp+wGKbmb+Vv2Ed0jTu0DRRjnd0yGhR1XoKnp67diRnIeCrwFm7kDieMSVOyHrSLMhO/J71tq4H80GBBMfHkn0t6ZN691Aybu9Nu0bOnWid5+RpummGeLZFrX+8/sBG5qr6hXGBSptNGA"
 }

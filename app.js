@@ -218,7 +218,7 @@ function defaultState(){
   return {version:3, updatedAt:0, settings:{lang:'en',theme:'light',reminder:false,reminderTime:'20:00',mode:'student'},
           presets:JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
           presetsFamily:JSON.parse(JSON.stringify(FAMILY_PRESETS)), cycles:[], activeCycleId:null,
-          accounts:defaultAccounts(), transfers:[], udharo:[], events:[], subscriptions:[]};
+          accounts:defaultAccounts(), transfers:[], udharo:[], events:[], subscriptions:[], agriculture:[]};
 }
 
 function normalizeItemLabel(label){
@@ -298,7 +298,7 @@ function migrateState(p){
     p.cycles.forEach(c=>{ (c.fixed||[]).forEach(f=>{ if(f.recurring===undefined) f.recurring=true; }); });
   }
   if(p.version!==3) return null;
-  p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.shopping=p.shopping||{items:[]}; p.shoppingHistory=Array.isArray(p.shoppingHistory)?p.shoppingHistory:[]; p.itemCatalog=p.itemCatalog||[];
+  p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.agriculture=p.agriculture||[]; p.shopping=p.shopping||{items:[]}; p.shoppingHistory=Array.isArray(p.shoppingHistory)?p.shoppingHistory:[]; p.itemCatalog=p.itemCatalog||[];
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
   p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
   healSplitItemCategories(p);
@@ -462,6 +462,7 @@ function accountBalances(st){
   (st.events||[]).forEach(ev=>(ev.items||[]).forEach(it=>(it.payments||[]).forEach(pay=>{
     if(pay.accountId && bal[pay.accountId]!==undefined) bal[pay.accountId]-=pay.amount;
   })));
+  (st.agriculture||[]).forEach(a=>{ if(a.accountId && bal[a.accountId]!==undefined) bal[a.accountId]+= a.kind==='sale' ? a.amount : -a.amount; });
   return bal;
 }
 function eventStats(ev, today){
@@ -1856,10 +1857,46 @@ function renderList(){ $('#app').innerHTML=shoppingPanel();
   const est=items.reduce((a,i)=>a+(i.estPrice||0),0);
   scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ~Rs ${fmtRs(est)}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
   bindShopping(); }
+
+const KHETI_CATS=['Tools','Fertilizer','Combine cutting','Seed','Labour','Tractor','Irrigation','Pesticide','Crop sale','Other'];
+const KHETI_CROPS=['Paddy','Wheat','Maize','Mustard','Vegetables','General'];
+function khetiRows(){
+  const list=(state.agriculture||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!list.length) return `<div class="empty">No agriculture entries yet — tools, fertilizer, combine cutting, seed…</div>`;
+  const exp=list.filter(a=>a.kind!=='sale').reduce((x,a)=>x+a.amount,0);
+  const inc=list.filter(a=>a.kind==='sale').reduce((x,a)=>x+a.amount,0);
+  const byCrop={}; list.forEach(a=>{const c=a.crop||'General'; byCrop[c]=byCrop[c]||{exp:0,inc:0}; if(a.kind==='sale')byCrop[c].inc+=a.amount; else byCrop[c].exp+=a.amount;});
+  return `<div class="event-stats"><div><small>Expense</small><b>Rs ${fmtRs(exp)}</b></div><div><small>Crop sale</small><b>Rs ${fmtRs(inc)}</b></div><div><small>Net</small><b class="${inc-exp<0?'neg':''}">Rs ${fmtRs(inc-exp)}</b></div></div>`
+   +Object.entries(byCrop).map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><span class="muted">spent Rs ${fmtRs(v.exp)}${v.inc?` · sold Rs ${fmtRs(v.inc)}`:''}</span></div>`).join('')
+   +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}Rs ${fmtRs(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span></div></div>`;}).join('');
+}
+function openKhetiModal(existing){
+  const s=t(), today=todayIso();
+  openModal(`<h2>🌾 ${existing?'Edit':'Add'} agriculture entry</h2><form id="kForm">
+    <div class="amount-hero"><select id="kCurrency" aria-label="Currency"><option value="NPR" ${!existing||existing.currency!=='INR'?'selected':''}>NPR</option><option value="INR" ${existing&&existing.currency==='INR'?'selected':''}>INR</option></select><input autocomplete="off" id="kAmount" type="number" inputmode="numeric" min="1" required value="${existing?existing.originalAmount:''}" placeholder="0"></div>
+    <label for="kLabel">What for?</label><input autocomplete="off" id="kLabel" required placeholder="e.g. Urea fertilizer, combine cutting" value="${existing?esc(existing.label):''}">
+    <div class="form-grid"><div><label for="kKind">Type</label><select id="kKind"><option value="expense" ${!existing||existing.kind!=='sale'?'selected':''}>Expense</option><option value="sale" ${existing&&existing.kind==='sale'?'selected':''}>Crop sale (income)</option></select></div>
+    <div><label for="kCat">Category</label><select id="kCat">${KHETI_CATS.map(c=>`<option ${existing&&existing.category===c?'selected':''}>${c}</option>`).join('')}</select></div></div>
+    <div class="form-grid"><div><label for="kCrop">Crop</label><select id="kCrop">${KHETI_CROPS.map(c=>`<option ${existing&&existing.crop===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div><label for="kAccount">${esc(s.account)}</label><select id="kAccount"><option value="">${esc(s.noAccount)}</option>${accountOptions(existing?existing.accountId:'cash')}</select></div></div>
+    <label for="kDate">${esc(s.date)}</label><input autocomplete="off" id="kDate" type="date" required value="${existing?existing.date:today}">
+    <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="kCancel">${esc(s.cancel)}</button><button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
+  $('#kCancel').onclick=closeModal;
+  setTimeout(()=>{const a=$('#kAmount'); if(a)a.focus({preventScroll:true});},50);
+  $('#kForm').onsubmit=e=>{e.preventDefault();
+    const originalAmount=parseInt($('#kAmount').value,10), label=$('#kLabel').value.trim();
+    if(!originalAmount||originalAmount<=0||!label) return;
+    const currency=$('#kCurrency').value;
+    const data={label,kind:$('#kKind').value,category:$('#kCat').value,crop:$('#kCrop').value,amount:toNpr(originalAmount,currency),currency,originalAmount,accountId:$('#kAccount').value||null,date:$('#kDate').value||today};
+    state.agriculture=state.agriculture||[];
+    if(existing) Object.assign(existing,data); else state.agriculture.push({id:uid(),...data});
+    saveState(); closeModal(); render(); toast(s.saved);};
+}
+
 function renderMoney(){
   const s=t(), bal=accountBalances(state);
   const total=state.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+(bal[a.id]||0),0);
-  $('#app').innerHTML=`<h1>${esc(s.money)}</h1>${segHtml('money',[['accounts','Accounts'],['bills','Bills'],['events','Events'],['udharo','Udharo']],'accounts')}
+  $('#app').innerHTML=`<h1>${esc(s.money)}</h1>${segHtml('money',[['accounts','Accounts'],['bills','Bills'],['events','Events'],['udharo','Udharo'],['kheti','Kheti']],'accounts')}
     <section class="card" data-panel="money:accounts"><h2>${esc(s.accounts)}</h2>
       ${state.accounts.map(a=>`<div class="kv"><span>${esc(a.name)}${a.archived?` <span class="muted">(${esc(s.archived)})</span>`:''}</span>
         <span><b>${fmtMoney(bal[a.id]||0)}</b>
@@ -1892,7 +1929,13 @@ function renderMoney(){
           <button type="button" data-del-udharo="${u.id}" aria-label="${esc(s.delete)}">✕</button></span></div></div>`;}).join('')
         :`<div class="empty">—</div>`}
       <button class="btn secondary block" id="addUdharoBtn" type="button" style="margin-top:12px">+ ${esc(s.addUdharo)}</button>
+    </section>
+    <section class="card" data-panel="money:kheti"><h2>🌾 Agriculture hisab</h2>${khetiRows()}
+      <button class="btn block" id="addKhetiBtn" type="button" style="margin-top:12px">+ Add agriculture entry</button>
     </section>`;
+  $('#addKhetiBtn').onclick=()=>openKhetiModal(null);
+  document.querySelectorAll('[data-edit-kheti]').forEach(b=>b.onclick=()=>{const a=(state.agriculture||[]).find(x=>x.id===b.dataset.editKheti); if(a) openKhetiModal(a);});
+  document.querySelectorAll('[data-del-kheti]').forEach(b=>b.onclick=()=>{const i=(state.agriculture||[]).findIndex(x=>x.id===b.dataset.delKheti); if(i<0)return; const [r]=state.agriculture.splice(i,1); saveState(); render(); toast(t().deleted,t().undo,()=>{state.agriculture.splice(i,0,r);saveState();render();});});
   $('#addAccountBtn').onclick=()=>openAccountModal(null);
   const rb=$('#reconcileBtn'); if(rb) rb.onclick=()=>{ const bal=accountBalances(); const cash=state.accounts.find(a=>a.id==='cash')||state.accounts[0]; if(!cash)return;
     openModal(`<h2>Count your cash</h2><p class="muted">App says ${esc(cash.name)} has Rs ${(bal[cash.id]||0)<0?'−':''}${fmtRs(bal[cash.id]||0)}. Count actual money and enter it.</p>
@@ -2772,7 +2815,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=416; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=417; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
