@@ -1383,12 +1383,12 @@ function renderHistory(){
   const days=Object.keys(byDay).sort().reverse();
   $('#app').innerHTML = `<h1>${esc(s.history)}</h1>${segHtml('hist',[['overview','Overview'],['trends','Trends'],['entries','Entries']],'overview')}
     <section class="card" data-panel="hist:overview"><h2>${esc(s.analytics)}</h2>
-      <div class="stats" style="grid-template-columns:1fr 1fr 1fr">
-        <div class="stat"><small>${esc(s.income)}</small><strong>Rs ${fmtRs(an.income)}</strong></div>
-        <div class="stat"><small>${esc(s.spent)}</small><strong>Rs ${fmtRs(an.spent)}</strong></div>
-        <div class="stat"><small>${esc(s.topCategory)}</small><strong>${an.topCategory?esc(an.topCategory.name):'—'}</strong></div>
-      </div>
-      <h3>Where the money went — this cycle</h3>
+      ${(()=>{const days=Math.max(1,diffDays(todayIso(),cycle.start)+1);const avg=Math.round(an.spent/days);const has=an.income>0;const count=(cycle.entries||[]).length;return `<div class="an-grid">
+        <div class="an-card"><div class="an-label"><span class="an-dot" style="background:var(--accent)"></span>${esc(s.spent).toUpperCase()}</div><div class="an-value">Rs ${fmtRs(an.spent)}</div><div class="an-sub">${count} entries this cycle</div></div>
+        <div class="an-card"><div class="an-label"><span class="an-dot" style="background:${has?'#16a34a':'#2563eb'}"></span>${has?esc(s.income).toUpperCase():'AVG / DAY'}</div><div class="an-value">Rs ${fmtRs(has?an.income:avg)}</div><div class="an-sub">${has?(an.spent>an.income?'Over budget':'Within budget'):'Day '+days+' of cycle'}</div></div>
+        ${an.topCategory?`<div class="an-pill"><span class="an-pill-label">TOP SPEND</span><span class="an-pill-val">${esc(an.topCategory.name)} · Rs ${fmtRs(an.topCategory.amount)}</span></div>`:''}
+      </div>`;})()}
+      <h3 class="an-subhead">Where the money went — this cycle</h3>
       ${pieChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})),cycle)}
       <h3>By account</h3>
       ${barChart(Object.entries(an.byAccount).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})))}
@@ -2818,7 +2818,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=419; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=420; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
