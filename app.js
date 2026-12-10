@@ -1843,14 +1843,15 @@ function renderList(){ $('#app').innerHTML=shoppingPanel();
 const KHETI_CATS=['Tools','Fertilizer','Combine cutting','Seed','Labour','Tractor','Irrigation','Pesticide','Crop sale','Other'];
 const KHETI_CROPS=['Paddy','Wheat','Maize','Mustard','Vegetables','General'];
 function khetiRows(){
-  const list=(state.agriculture||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const fromExp=(state.cycles||[]).flatMap(c=>(c.entries||[]).filter(e=>{const cat=(c.fixed||[]).find(f=>f.id===e.categoryId);return cat&&/agriculture|kheti/i.test(cat.name);}).map(e=>({id:'exp:'+e.id,label:e.label||'Agriculture',kind:e.kind==='extra_in'?'sale':'expense',category:'From expenses',crop:/wheat|gehu/i.test(e.label||'')?'Wheat':/paddy|dhan/i.test(e.label||'')?'Paddy':'General',amount:e.amount,currency:e.currency,originalAmount:e.originalAmount,accountId:e.accountId,date:e.date,fromExpense:true})));
+  const list=[...(state.agriculture||[]),...fromExp].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   if(!list.length) return `<div class="empty">No agriculture entries yet — tools, fertilizer, combine cutting, seed…</div>`;
   const exp=list.filter(a=>a.kind!=='sale').reduce((x,a)=>x+a.amount,0);
   const inc=list.filter(a=>a.kind==='sale').reduce((x,a)=>x+a.amount,0);
   const byCrop={}; list.forEach(a=>{const c=a.crop||'General'; byCrop[c]=byCrop[c]||{exp:0,inc:0}; if(a.kind==='sale')byCrop[c].inc+=a.amount; else byCrop[c].exp+=a.amount;});
   return `<div class="event-stats"><div><small>Expense</small><b>${fmtMoney(exp)}</b></div><div><small>Crop sale</small><b>${fmtMoney(inc)}</b></div><div style="grid-column:1/-1"><small>Net</small><b class="${inc-exp<0?'neg':''}">${fmtMoney(inc-exp)}</b></div></div>`
    +Object.entries(byCrop).map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><span class="muted">spent Rs ${fmtRs(v.exp)}${v.inc?` · sold Rs ${fmtRs(v.inc)}`:''}</span></div>`).join('')
-   +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}Rs ${fmtRs(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span></div></div>`;}).join('');
+   +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}Rs ${fmtRs(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span>${a.fromExpense?'':`<span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span>`}</div></div>`;}).join('');
 }
 function openKhetiModal(existing){
   const s=t(), today=todayIso();
@@ -2801,7 +2802,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=421; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=422; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

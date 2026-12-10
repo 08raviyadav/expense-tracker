@@ -339,3 +339,4 @@ body.modal-open .bottom-nav,body.modal-open .shop-checkout{display:none}
 .an-pill-val{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an-subhead{margin:18px 2px 8px}
 [data-theme=dark] .an-card{background:color-mix(in srgb,var(--accent) 10%,#1c1c1e);border-color:rgba(255,255,255,.14)}
+.amount-hero select{width:auto;flex:none;border:0;background:transparent;font-weight:800;color:var(--accent)}

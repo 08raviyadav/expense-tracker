@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.21",
-    "code": 421,
+    "version": "4.0.22",
+    "code": 422,
     "minNativeCode": 12,
-    "notes": "Audit cleanup: dead code, hide balances, receipt OOM",
+    "notes": "Kheti amount field + show agriculture expenses",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "8e9c876cae1373863bbb7e4ab03931acee80b721d742ba756ab04a061d8eda6b"
+        "sha256": "a8dd1ad0eb096b6b685b5b0ad4f887ab6eca759e25cb262930eedd38211e331f"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "140c71d44ab163202ff0fb56102ceaa7a6f2354d45326b6a6a11b76c5bfad55e"
+        "sha256": "a86861a1171ba9269409bc6c424e2859280e5a4da55effd9efbcdb96125c5c13"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "d2RyIIN6juSD5eozBKA8jaz81rfNh3jRQsa9mc89jfrg2iZYXOl8WcjVRyV9sweZVRPeLZoRafyWPR4Quuv2BqZHSe130s4xf9L+fgarrP8Sg84rgaWmR+anfN8P/zbv5jfdJWIItlphR98cT+XevwuFFIkCgdA2VAe8KBzWcFAp2bK6fCx57i6L21Uxfh7ktLubcC/xzFvCz/L9979ODQjT8wax6UtxLuKC7rjmEGy22uVduS64DcMhJhHEwAcRmokyxiy8aqilXWMK0rDes7DR3zU/Dyo1rxDjYE0nejqs6fsxnNPsIxJh98cChWWPAEdviti+rDCtcptrbYJTYis4mq6tYfnjzqukpcubGzjxcVmHH5+EzdGZOjAxBQ20yW9yF5VQOatkMyM6xbZi4tgtCnUlZ2AK+imr8oHo9Ke88X8YfqDehDM9QYXl5q/bkn8Ark2QgXGlYIrfn1cNXlzu7o+aLSVsW/JXZqvsAABS8aK/O+92J7hDfK+lMpG4"
+  "signature": "IEgi2hH92OTU+HPSMGA5SL4RPsCQZO7Ld4RjH7zdFDOSUtv3ZPxVS7RlJmlxJqmpmIzahl1VSIwh3jq7pgShCKlkPUCbMnu+NeEKgJ3y5/C5pVQtiSrZo5oqgyeraCkrbTLpG0ggwBc1lJMd+M08Otc9YCuvIXY1jD2V00vdCVnhQPh28UShkAWLzImhvcRFqqOEQT2d0kIW7jWw502JPU8C9zC3WGqCtqkq63MdqAj+Fd8bNa7XgPTnUMJOm6jezwmntljTYleFCdZGZwWzkTsOTGhrEoWtl220DW49Dinu/uTbcl6PqcY1yCcg3cy2M+WsXUzFtx+wJbpAUoUAI92UG5k4qCwr4WngRbkC7m2x1nF5Fmt/0tVVfP7Mtv61qnmWjXGeMHYmqBSZoA8y2t384r/prVqCvnp/HdywMhPP7Iis1sn2m/mxWd0d8TbXa5MeCW8kmP98/sQvUeqKUHqj9UFXg0Z/NR5QK9HE0ER8ivcet5BXX+Srn4n+lxow"
 }
