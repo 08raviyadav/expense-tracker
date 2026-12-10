@@ -1317,7 +1317,7 @@ function entryRow(e){
   const cat = e.categoryId && activeCycle() ? activeCycle().fixed.find(f=>f.id===e.categoryId) : null;
   const acc = e.accountId ? state.accounts.find(a=>a.id===e.accountId) : null;
   const rd=receiptDataFor(e);
-  return `<div class="entry" data-entry-row="${e.id}">${(e.receiptId||rd)?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${rd&&!rd.startsWith('data:application/pdf')?`<img src="${rd}" alt="">`:'<span class="receipt-pdf">Receipt</span>'}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
+  return `<div class="entry" data-entry-row="${e.id}">${(e.receiptId||rd)?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${rd&&!rd.startsWith('data:application/pdf')?`<img src="${rd}" alt="">`:'<span class="receipt-pdf">Receipt</span>'}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.note?`<div class="muted" style="font-size:12px">📝 ${esc(e.note)}</div>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
     <div class="amt ${e.kind==='extra_in'?'in':''}">${state.settings.hideBalances?'•••':`${e.kind==='extra_in'?'+':'−'} ${e.currency==='INR'?`₹${fmtRs(e.originalAmount)} <span class="muted">(Rs ${fmtRs(e.amount)})</span>`:`Rs ${fmtRs(e.amount)}`}`}</div>
 </div>`;
 }
@@ -2595,6 +2595,8 @@ function openEntryModal(opts){
         <input autocomplete="off" id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
       </div>
       <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
+      <button type="button" id="eNoteToggle" class="note-toggle" ${opts.note?'hidden':''}>+ Add note</button>
+      <textarea id="eNote" rows="2" placeholder="Note (optional) — details…" autocomplete="off" ${opts.note?'':'hidden'}>${esc(opts.note||'')}</textarea>
       <div class="form-grid">
         ${opts.kind==='daily'?`<div><label for="eCategory">Category</label>
         <select id="eCategory"><option value="">Daily expense</option>
@@ -2627,6 +2629,7 @@ function openEntryModal(opts){
       if(past.accountId) $('#eAccount').value=past.accountId;
       if(!$('#eAmount').value) $('#eAmount').value=past.originalAmount||past.amount; } };
   $('#eCancel').onclick=closeModal;
+  const nt=$('#eNoteToggle'); if(nt) nt.onclick=()=>{ nt.hidden=true; const n=$('#eNote'); n.hidden=false; n.focus({preventScroll:true}); };
   const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus({preventScroll:true}); } };
   let receiptData=opts.receipt||receiptCache.get(opts.receiptId)||null;
   const bindReceiptRemove=()=>{ const r=$('#receiptRemove'); if(r) r.onclick=()=>{ receiptData=null; $('#receiptPreview').innerHTML=''; $('#eReceipt').value=''; }; };
@@ -2691,7 +2694,7 @@ function openEntryModal(opts){
     }
     const receiptId=receiptData?(receiptData===(opts.receipt||receiptCache.get(opts.receiptId))&&opts.receiptId?opts.receiptId:uid()):null;
     if(receiptData&&receiptId) receiptVaultPut(receiptId,receiptData);
-    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,receiptId,receipt:undefined};
+    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,note:($('#eNote')?$('#eNote').value.trim():'')||null,receiptId,receipt:undefined};
     if(opts.editingId){
       (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t) Object.assign(t,data); else cycle.entries.push({id:uid(),...data});})();
     } else {
@@ -2815,7 +2818,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=418; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=419; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
