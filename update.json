@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.17",
-    "code": 417,
+    "version": "4.0.18",
+    "code": 418,
     "minNativeCode": 12,
-    "notes": "Agriculture hisab in Money > Kheti",
+    "notes": "Premium analytics stat boxes",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "f453eb10f0a378a896a892c4a4fed91ab3fb16ad6ec451825a54ece1de379ca1"
+        "sha256": "07ba97c02d865a4c20c7838ee55b02c8f7f0c0d268d4aa6c845c5794c3694471"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "bfabf252d6acc0a107cb36481da2a19f1a4d12366306f143dfd77aadd6fb35c6"
+        "sha256": "ca312079dd6a4bb1a89aa75fec0d14c93b62108a0f5671ab1a8bdfa8ac84b2c5"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "MjFCfEK9c8K1cICYb6Ccuu2nEznMoCHr01QRBqV22yne6yiVbwc5jg2stn5bXNMHB/+mbB34j4IYKABZhQiTpYsh86ASa+r/uwRbE7ZtVzVq7DcSUxHOmtN9fJtbng/zt/P2ZeQh7n1pg1iIv2dH8PiPySvgGY8UjDeQAT4M3ZoKIr9ee+EjrAeX/6Vh2nBI1fuYwTOp1yKR1w9NRV4vTr4lx9cr99R/3WLUnKYg+kJbcQtp69oELwD28cGbw5MaiQeuIzzuCYJbWcGmmwib9pgH+bTETWBq0iN8OXoCwOCJ/hT1RA0I97mR1ouvg3zhrwPbEuQp7GAUXS0/QupAgq9EEzK+spn/Ul/Q8NIEh5rB2volOOYqp+wGKbmb+Vv2Ed0jTu0DRRjnd0yGhR1XoKnp67diRnIeCrwFm7kDieMSVOyHrSLMhO/J71tq4H80GBBMfHkn0t6ZN691Aybu9Nu0bOnWid5+RpummGeLZFrX+8/sBG5qr6hXGBSptNGA"
+  "signature": "Lgobo6MH+BO8uJrsjGn9EM3bRBAL55lxMA/Py+ZSHwiizaTABUEQRIYU+U2WMukpCeiA++5i/2JLzaXtJw/9YCbdA7gbvYlEu3+15MsPu/yVRVLf68f5HablE0SBrTdxCbtDM74B2GzLu5+uGba0ugqqYNvlauJJpXEG+1OC8kzwApa8Yff7AFKOK3XM0wyebGgJstu9odYuu4WCEW20FS6IHxq1keKN5CGva9WkYrWoC9Y4oiZopDL2xT0djnyEexGuSt3Z0i5EFh/6WoCJpFWN7k3W7i9ez9TCZQ/B5UL+ksVpAPhZYE8taQtVvVMM2e4tkUHYEz1cMGiZeVldsVKDii6HcX7fmaZx2KrpqtBJ7ePcgAWuklHR7xF+xn5lPeRhAG81hyRK+TlqEk2oOWLX+B0nDGsTt09knll765Dwb8DBABEnOV/Yp8lQBkIlfbrVYBVPJr9VKKtQ5HCCTK2tN9lOG1YwE6EYpdPbup1MMW6VFKVOZpLmKQv4+FGR"
 }
