@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.20",
-    "code": 420,
+    "version": "4.0.21",
+    "code": 421,
     "minNativeCode": 12,
-    "notes": "Bento analytics boxes",
+    "notes": "Audit cleanup: dead code, hide balances, receipt OOM",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "7958302df9919bcde665f1b08420a9774a9952b7d25d6e480d49d03d4d688d1c"
+        "sha256": "140c71d44ab163202ff0fb56102ceaa7a6f2354d45326b6a6a11b76c5bfad55e"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "A46/rqUkb5OOrdK6SZRQP9OKynjNRCQyqEcHyF04+jcVzD3/h6f8hwRIdImc2tAmit5BPCpMWh45B0zWSCx9Pk4QjeJurB4IqmDH8Vm1V40FGglCtdpFLQhfmJcaSmOJIsasRng786XtWQHm1WxPDWqiiGZ+NhjnIOkMcsUn6mEX7LerhrCbqERIgtJsc0o6xuMsI180iGqXe/9C+YnIGiiYlFJoTkeBmtW/RnZsXBBD1eRNL+JxXOcueLvgYt5QIjJuw3qTdnmTmUSUcMdsxeZCRTJiVGE9zlxIRnBZPlA8wqosCBkrf0TECeQmsQF20wR7O771rM8V9DV5PjXDjWE42dbUNzeyYzteCaA3KJdr3mm3fuobOhh5VGh7d19TyR0eP+2RxxU49zZy1C2AzbgceRxvAo91dnkRxncncF6soAV1vRqDY8IQggWJdj/KzAf/PuN+8wrNw7TZHAFFgsuGVVAegvShaQECUCh2SL7lzG1XTHbkBfXqKndITlQI"
+  "signature": "d2RyIIN6juSD5eozBKA8jaz81rfNh3jRQsa9mc89jfrg2iZYXOl8WcjVRyV9sweZVRPeLZoRafyWPR4Quuv2BqZHSe130s4xf9L+fgarrP8Sg84rgaWmR+anfN8P/zbv5jfdJWIItlphR98cT+XevwuFFIkCgdA2VAe8KBzWcFAp2bK6fCx57i6L21Uxfh7ktLubcC/xzFvCz/L9979ODQjT8wax6UtxLuKC7rjmEGy22uVduS64DcMhJhHEwAcRmokyxiy8aqilXWMK0rDes7DR3zU/Dyo1rxDjYE0nejqs6fsxnNPsIxJh98cChWWPAEdviti+rDCtcptrbYJTYis4mq6tYfnjzqukpcubGzjxcVmHH5+EzdGZOjAxBQ20yW9yF5VQOatkMyM6xbZi4tgtCnUlZ2AK+imr8oHo9Ke88X8YfqDehDM9QYXl5q/bkn8Ark2QgXGlYIrfn1cNXlzu7o+aLSVsW/JXZqvsAABS8aK/O+92J7hDfK+lMpG4"
 }

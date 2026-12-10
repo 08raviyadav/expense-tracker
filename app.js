@@ -738,6 +738,8 @@ function loadOcrScript(){
     sc.onload=resolve; sc.onerror=reject; document.head.appendChild(sc);
   });
 }
+async function prepareNativeReceipt(file){ try{ const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+  const prep=AndroidBridge.prepareReceiptImage(String(d).split(',')[1]||''); return prep?'data:image/jpeg;base64,'+prep:null; }catch(e){ return null; } }
 async function ocrReceiptImage(file, preparedDataUrl){
   // Native Android preprocessing (when available) downscales/grayscales the
   // screenshot before Tesseract, avoiding the WebView renderer OOM crash.
@@ -772,12 +774,6 @@ async function ocrReceiptImage(file, preparedDataUrl){
         data.data[i]=data.data[i+1]=data.data[i+2]=g;
       }
       ctx.putImageData(data,0,0);
-    }
-    if('TextDetector' in window){
-      try{ const blocks=await new window.TextDetector().detect(canvas);
-        const txt=blocks.map(b=>b.rawValue).join('\n');
-        if(parseReceiptText(txt,state.accounts)) return txt;
-      }catch(e){}
     }
     await loadOcrScript();
     worker=await window.Tesseract.createWorker('eng',1,{
@@ -1156,12 +1152,6 @@ function openSpendList(title, entries){
     <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
   document.querySelectorAll('#modalRoot [data-entry-row]').forEach((b,i)=>b.onclick=()=>{ const d=$('#spendGroup'+i); if(d) d.hidden=!d.hidden; });
-  document.querySelectorAll('[data-del-spend]').forEach(b=>b.onclick=()=>{
-    const cycle=activeCycle(); const i=cycle.entries.findIndex(e=>e.id===b.dataset.delSpend); if(i<0)return;
-    const [r]=cycle.entries.splice(i,1); saveState(); render();
-    openSpendList(title,cycle.entries.filter(e=>list.some(x=>x.id===e.id)));
-    toast('Deleted','Undo',()=>{cycle.entries.splice(i,0,r);saveState();render();});
-  });
   bindEntryButtons();
   $('#spendListClose').onclick=closeModal;
 }
@@ -1384,9 +1374,9 @@ function renderHistory(){
   $('#app').innerHTML = `<h1>${esc(s.history)}</h1>${segHtml('hist',[['overview','Overview'],['trends','Trends'],['entries','Entries']],'overview')}
     <section class="card" data-panel="hist:overview"><h2>${esc(s.analytics)}</h2>
       ${(()=>{const days=Math.max(1,diffDays(todayIso(),cycle.start)+1);const avg=Math.round(an.spent/days);const has=an.income>0;const count=(cycle.entries||[]).length;return `<div class="an-grid">
-        <div class="an-card"><div class="an-label"><span class="an-dot" style="background:var(--accent)"></span>${esc(s.spent).toUpperCase()}</div><div class="an-value">Rs ${fmtRs(an.spent)}</div><div class="an-sub">${count} entries this cycle</div></div>
-        <div class="an-card"><div class="an-label"><span class="an-dot" style="background:${has?'#16a34a':'#2563eb'}"></span>${has?esc(s.income).toUpperCase():'AVG / DAY'}</div><div class="an-value">Rs ${fmtRs(has?an.income:avg)}</div><div class="an-sub">${has?(an.spent>an.income?'Over budget':'Within budget'):'Day '+days+' of cycle'}</div></div>
-        ${an.topCategory?`<div class="an-pill"><span class="an-pill-label">TOP SPEND</span><span class="an-pill-val">${esc(an.topCategory.name)} · Rs ${fmtRs(an.topCategory.amount)}</span></div>`:''}
+        <div class="an-card"><div class="an-label"><span class="an-dot" style="background:var(--accent)"></span>${esc(s.spent).toUpperCase()}</div><div class="an-value">${fmtMoney(an.spent)}</div><div class="an-sub">${count} entries this cycle</div></div>
+        <div class="an-card"><div class="an-label"><span class="an-dot" style="background:${has?'#16a34a':'#2563eb'}"></span>${has?esc(s.income).toUpperCase():'AVG / DAY'}</div><div class="an-value">${fmtMoney(has?an.income:avg)}</div><div class="an-sub">${has?(an.spent>an.income?'Over budget':'Within budget'):'Day '+days+' of cycle'}</div></div>
+        ${an.topCategory?`<div class="an-pill"><span class="an-pill-label">TOP SPEND</span><span class="an-pill-val">${esc(an.topCategory.name)} · ${fmtMoney(an.topCategory.amount)}</span></div>`:''}
       </div>`;})()}
       <h3 class="an-subhead">Where the money went — this cycle</h3>
       ${pieChart(Object.entries(an.byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v})),cycle)}
@@ -1492,11 +1482,6 @@ function renderCycle(){
 }
 
 
-function accountRows(){
-  const bal=accountBalances(state);
-  return state.accounts.filter(a=>!a.archived).map(a=>
-    `<div class="kv"><span>${esc(a.name)}</span><b>Rs ${bal[a.id]<0?'−':''}${fmtRs(bal[a.id])}</b></div>`).join('') || `<div class="empty">—</div>`;
-}
 function accountOptions(selected){
   return state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${selected===a.id?'selected':''}>${esc(a.name)}</option>`).join('');
 }
@@ -1778,7 +1763,6 @@ function bindShopping(){
     const oldQty=i.qty||1; i.qty=Math.max(step,Math.round(((i.qty||1)+(b.dataset.shopPlus?step:-step))*100)/100);
     if(i.estPrice) i.estPrice=Math.round(i.estPrice*i.qty/oldQty);
     saveState(); render(); });
-  document.querySelectorAll('[data-shop-chip]').forEach(b=>b.onclick=()=>{ const [n,q,u]=b.dataset.shopChip.split('|'); addShoppingItem(n,parseFloat(q),u,0); });
   document.querySelectorAll('[data-shop-row]').forEach(el=>longPress(el,()=>{
     const i=state.shopping.items.find(x=>x.id===el.dataset.shopRow); if(!i)return;
     openModal(`<h2>${esc(i.name)}</h2><p class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?' · ~Rs '+fmtRs(i.estPrice):''}</p>
@@ -1845,8 +1829,6 @@ function bindShopping(){
         if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.estPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.estPrice,perUnit:c.lastPricePerUnit}); } });
       saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
-  const cp=$('#shopCopy'); if(cp) cp.onclick=()=>{ const txt='Shopping list:\n'+state.shopping.items.filter(i=>!i.bought).map(i=>`• ${i.name} — ${i.qty} ${i.unit}`).join('\n');
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('List copied')); };
 }
 
 function renderList(){ $('#app').innerHTML=shoppingPanel();
@@ -1866,7 +1848,7 @@ function khetiRows(){
   const exp=list.filter(a=>a.kind!=='sale').reduce((x,a)=>x+a.amount,0);
   const inc=list.filter(a=>a.kind==='sale').reduce((x,a)=>x+a.amount,0);
   const byCrop={}; list.forEach(a=>{const c=a.crop||'General'; byCrop[c]=byCrop[c]||{exp:0,inc:0}; if(a.kind==='sale')byCrop[c].inc+=a.amount; else byCrop[c].exp+=a.amount;});
-  return `<div class="event-stats"><div><small>Expense</small><b>Rs ${fmtRs(exp)}</b></div><div><small>Crop sale</small><b>Rs ${fmtRs(inc)}</b></div><div><small>Net</small><b class="${inc-exp<0?'neg':''}">Rs ${fmtRs(inc-exp)}</b></div></div>`
+  return `<div class="event-stats"><div><small>Expense</small><b>${fmtMoney(exp)}</b></div><div><small>Crop sale</small><b>${fmtMoney(inc)}</b></div><div style="grid-column:1/-1"><small>Net</small><b class="${inc-exp<0?'neg':''}">${fmtMoney(inc-exp)}</b></div></div>`
    +Object.entries(byCrop).map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><span class="muted">spent Rs ${fmtRs(v.exp)}${v.inc?` · sold Rs ${fmtRs(v.inc)}`:''}</span></div>`).join('')
    +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}Rs ${fmtRs(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span><span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span></div></div>`;}).join('');
 }
@@ -2668,10 +2650,11 @@ function openEntryModal(opts){
         bindReceiptRemove();
         applyReceiptParsed(parseReceiptText(text,state.accounts));
       } else {
-        receiptData=await compressReceipt(file);
+        receiptData=(window.AndroidBridge&&AndroidBridge.prepareReceiptImage)?await prepareNativeReceipt(file):null;
+        if(!receiptData) receiptData=await compressReceipt(file);
         $('#receiptPreview').innerHTML=`<img class="receipt-full" src="${receiptData}" alt="Receipt photo"><button class="btn secondary small" type="button" id="receiptRemove" style="margin-top:8px">Remove receipt</button>`;
         bindReceiptRemove();
-        const text=await ocrReceiptImage(file,null);
+        const text=await ocrReceiptImage(file,receiptData);
         applyReceiptParsed(parseReceiptText(text,state.accounts));
       }
     }catch(err){ $('#receiptStatus').textContent='Receipt attached, but it could not be read — please fill amount/category manually.'; }
@@ -2818,7 +2801,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=420; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=421; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
