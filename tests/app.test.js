@@ -260,7 +260,7 @@ test('Family mode: old state migrates with student default + family presets', ()
   const st=mig2({version:3,settings:{lang:'en'},presets:[],cycles:[{id:'c',entries:[],fixed:[]}]});
   assert.strictEqual(st.settings.mode,'student');
   assert.ok(st.presetsFamily.length>=5);
-  assert.deepStrictEqual(MEMBERS,['Self','Spouse','Kids','Parents','Home']);
+  assert.deepStrictEqual(MEMBERS,['Self','Spouse','Kids','Parents','Siblings','Home']);
 });
 
 const {pieSegments,sortedCategoriesByFrequency}=require('../app.js');
