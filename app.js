@@ -198,7 +198,7 @@ const FAMILY_PRESETS=[
   {id:'electricity',labelNe:'बिजुली',labelEn:'Electricity / water',amount:1000},
   {id:'other',labelNe:'अर्को',labelEn:'Other',amount:0},
 ];
-const MEMBERS=['Self','Spouse','Kids','Parents','Home'];
+const MEMBERS=['Self','Spouse','Kids','Parents','Siblings','Home'];
 function isFamily(){ return state.settings.mode==='family'; }
 function activePresets(){ return isFamily()?(state.presetsFamily||FAMILY_PRESETS):state.presets; }
 function monthlyCategories(){ const s=t();
@@ -2802,7 +2802,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=423; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=424; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

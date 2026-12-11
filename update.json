@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.23",
-    "code": 423,
+    "version": "4.0.24",
+    "code": 424,
     "minNativeCode": 12,
-    "notes": "Define accent color, swipe blur pause",
+    "notes": "Siblings member tag",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "8f015d5ac345ad3d4da4560b8f45f6153d79f2f3900dcd0e13e76e25931eadce"
+        "sha256": "698848380baccf241328045fd7ee4afe4133d438c9ab03a41541f22716cda071"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "aiO1Dsk1OgWOs3wTecN/8SLnPpnc7lBjoMywYIwIUULiV4QoZ2TYzQlxczqW7FhrjH0CuYS2pEcPXmiPp247jxhdrRPGjIoguYvkmtTi1g8zg0Pj3g3yl5f8nidXrKzLuqD3fXCThlSPTF14eUTZWJLt6a6l9rnu9Jtw/Zh89u85BCox2jJ9KkEPVbMo3DMqe9j2LfC9e8prlze2EaADSg+Ju8HKhb4X2qCi0zCERXx/snypNvfqCPhLyjblNTZ+J65GDLxH5QhIKTZsCYGMjtXKmCCkFiK02OQE8KmYb0Rknz9UUGhKJUrXgH7ZxXkPwUzvWNicAxoiCoV3v046y729OQlNwXcraEqYpj0HRjxi7KFsBCDb+LxOQ3EGHj3z7CHC2VpARwFN7VhQkTduXJ2lpc1WC9A3dVkWciPcFvdphTuMIPIWPF1G75Tso99mslmltAPXE6DgoJrwS1qtHPCR8W+hCYQmkVdCAsOR/sm4wQjUn2gWA/tmr1F3TR5B"
+  "signature": "d8QxD7QDP1FiTViit+LQBBatndLQMsg1TvomWtpvnXKcDIW9aggvMDju3M4XYHgOFs5T/GlIbQ/XjxRJwx5G9LFKcralY7/6bxzNYR13bQqdQgAFYRKlBfKkOCuMP3pcIXCMEM9QHkUQfiZNe0vcEpNJ2ddEyAVqNGut93SbHKL5Dk8Tghc+TtO3AQ2RscEldrEgr9U0hr7VWK5dkoMRConW8TUwRqTfcudbq1aeMfIZHBQZ2BnJjsiTaEBgMyC3qxGN86q4fh/S1nXBfIW935m35XJq25yAn1YjzP5N4xCTxE7E/U+40/w7wKXKxd0ceg4KzVYxJIU5V8osyb2ELHQzPx73w1UqyBrbqpuP1xz9DrcaIbm94gvFu3/hRuncyOCw369Sh5+6pMyTm9KNCA4+pCLu0ehUUc4G0OASkqRUc1fvVkpziL/9Bg7/8C2JJ6qv/+FI7X+UvZoAovu+10w9PNnt11kJc5UuZ/v7n5AcSk2fpVLmeXIOvpv0uU9J"
 }
