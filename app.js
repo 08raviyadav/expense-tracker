@@ -1886,7 +1886,7 @@ function renderMoney(){
         <button type="button" data-edit-account="${a.id}" aria-label="${esc(s.edit)}" style="background:none;border:0;color:var(--muted)">✎</button></span></div>`).join('')}
       <div class="kv"><span><b>${esc(s.totalBalance)}</b></span><b>${fmtMoney(total)}</b></div>
       <div class="row" style="margin-top:12px"><button class="btn secondary" id="addAccountBtn" type="button">+ ${esc(s.addAccount)}</button><button class="btn secondary" id="reconcileBtn" type="button">Count cash</button>
-      <button class="btn" id="addTransferBtn" type="button">⇄ ${esc(s.transfer)}</button></div>
+      <button class="btn" id="addTransferBtn" type="button">⇄ Withdraw / Transfer</button></div>
     </section>
     <section class="card" data-panel="money:accounts"><h2>${esc(s.transfer)}</h2>
       ${state.transfers.length?state.transfers.slice().reverse().map(tr=>{
@@ -2103,7 +2103,7 @@ function openAccountModal(acc){
 }
 function openTransferModal(){
   const s=t(), today=todayIso();
-  openModal(`<h2>${esc(s.addTransfer)}</h2><form id="trForm">
+  openModal(`<h2>Withdraw / Transfer</h2><p class="muted">Bank/wallet → Cash. Not an expense — total spent does not change, only balances move.</p><form id="trForm">
     <label for="trFrom">${esc(s.from)}</label><select id="trFrom">${accountOptions('bank')}</select>
     <label for="trTo">${esc(s.to)}</label><select id="trTo">${accountOptions('cash')}</select>
     ${currencyField('trCurrency','NPR')}
@@ -2802,7 +2802,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=425; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=426; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
