@@ -343,3 +343,11 @@ body.modal-open .bottom-nav,body.modal-open .shop-checkout{display:none}
 
 .swiping *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .sheet-grab{width:44px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--accent) 35%,transparent);margin:0 auto 14px;padding:10px 30px;background-clip:content-box;box-sizing:content-box;touch-action:none;cursor:grab}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.brand{min-width:0}.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+[data-theme=dark] .btn{color:#fff}
+.toast{top:calc(78px + env(safe-area-inset-top));bottom:auto}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(28px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 55%,transparent);pointer-events:none;z-index:14}
+.entry .amt{min-width:auto;white-space:nowrap}
+#app.swiping{will-change:transform,opacity}
+#app.swiping .card,#app.swiping .stat,#app.swiping .glass-action,#app.swiping .glass-tile{background:var(--surface)}

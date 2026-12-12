@@ -1003,7 +1003,7 @@ function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_s
   } else banner.hidden = true;
   const nav = $('#bottomNav');
   if(!cycle){ nav.innerHTML=''; renderOnboarding(); return; }
-  nav.innerHTML = [['home',t().home],['list','List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
+  nav.innerHTML = [['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ view=b.dataset.view; render(); window.scrollTo(0,0); });
   ({home:renderHome,list:renderList,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
@@ -2813,7 +2813,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=429; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=430; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2847,10 +2847,15 @@ if(typeof document!=='undefined'){
       const eat=ev=>{ev.preventDefault();ev.stopPropagation();};
       document.addEventListener('click',eat,{capture:true,once:true});
       setTimeout(()=>document.removeEventListener('click',eat,true),350);
-      reset(false);
+      cancelAnimationFrame(raf);
+      app.style.transition='none';
       view=tabs[next]; render(); window.scrollTo(0,0);
-      app.classList.remove('swipe-in-left','swipe-in-right'); void app.offsetWidth;
-      app.classList.add(dx<0?'swipe-in-left':'swipe-in-right');
+      app.style.transform='translate3d('+(dx<0?36:-36)+'px,0,0)'; app.style.opacity='0.35';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        app.style.transition='transform .22s cubic-bezier(.22,1,.36,1),opacity .22s ease';
+        app.style.transform=''; app.style.opacity='';
+        setTimeout(()=>{app.classList.remove('swiping');app.style.transition='';},240);
+      }));
     };
     app.addEventListener('touchend',finish,{passive:true});
     app.addEventListener('touchcancel',()=>{ dragging=false; reset(true); },{passive:true});
