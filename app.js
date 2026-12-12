@@ -2813,7 +2813,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=432; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=433; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2824,8 +2824,8 @@ if(typeof document!=='undefined'){
     const setup=d=>{ dir=d; fromView=view; scrollY=window.scrollY;
       const next=tabs.indexOf(view)+dir; if(next<0||next>=tabs.length) return false;
       const rect=app.getBoundingClientRect();
-      ghost=app.cloneNode(true); ghost.removeAttribute('id'); ghost.className='swipe-ghost swiping';
-      ghost.style.cssText='position:fixed;top:'+rect.top+'px;left:'+rect.left+'px;width:'+rect.width+'px;z-index:20;pointer-events:none;background:var(--bg);margin:0;transform:translate3d(0,0,0)';
+      ghost=app.cloneNode(true); ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id')); ghost.className='swipe-ghost swiping';
+      ghost.style.cssText='position:fixed;top:'+rect.top+'px;left:'+rect.left+'px;width:'+rect.width+'px;z-index:5;pointer-events:none;background:var(--bg);margin:0;transform:translate3d(0,0,0)';
       document.body.appendChild(ghost);
       view=tabs[next]; render(); window.scrollTo(0,0);
       app.classList.add('swiping'); app.style.transition='none';
@@ -2834,19 +2834,18 @@ if(typeof document!=='undefined'){
     app.addEventListener('touchstart',e=>{ if(busy) return; const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); dragging=false;
       skip = e.touches.length!==1 || sx<24 || sx>window.innerWidth-24
         || document.body.classList.contains('modal-open') || !activeCycle() || !tabs.includes(view)
-        || !!(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],.shop-pantry,.modal,button,a')); },{passive:true});
+        || !!(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],.shop-pantry,.modal')); },{passive:true});
     app.addEventListener('touchmove',e=>{ if(skip||busy) return; const t=e.touches[0];
       const dx=t.clientX-sx, dy=t.clientY-sy;
       if(!dragging){ if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.4) return;
         if(!setup(dx<0?1:-1)){ skip=true; return; } dragging=true; }
-      if((dir===1&&dx>0)||(dir===-1&&dx<0)) return;
-      e.preventDefault();
+      e.preventDefault(); const cdx=dir===1?Math.min(0,dx):Math.max(0,dx);
       cancelAnimationFrame(raf);
       raf=requestAnimationFrame(()=>{ const w=window.innerWidth;
-        if(ghost) ghost.style.transform='translate3d('+dx+'px,0,0)';
-        app.style.transform='translate3d('+(dir*w+dx)+'px,0,0)'; });
+        if(ghost) ghost.style.transform='translate3d('+cdx+'px,0,0)';
+        app.style.transform='translate3d('+(dir*w+cdx)+'px,0,0)'; });
     },{passive:false});
-    const finish=e=>{ if(skip||!dragging){ dragging=false; return; } dragging=false; busy=true;
+    const finish=e=>{ if(skip||!dragging){ dragging=false; return; } dragging=false; busy=true; cancelAnimationFrame(raf);
       const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st, w=window.innerWidth;
       const flick=Math.abs(dx)>40 && dt<280;
       const commit=(Math.abs(dx)>w*0.22||flick) && Math.abs(dx)>=Math.abs(dy)*1.4;
@@ -2859,7 +2858,7 @@ if(typeof document!=='undefined'){
         app.style.transform='translate3d(0,0,0)'; setTimeout(cleanup,260);
       } else { if(ghost) ghost.style.transform='translate3d(0,0,0)';
         app.style.transform='translate3d('+(dir*w)+'px,0,0)';
-        setTimeout(()=>{ view=fromView; render(); window.scrollTo(0,scrollY); cleanup(); },260); }
+        setTimeout(()=>{ if(ghost){ghost.remove();ghost=null;} view=fromView; render(); window.scrollTo(0,scrollY); cleanup(); },260); }
     };
     app.addEventListener('touchend',finish,{passive:true});
     app.addEventListener('touchcancel',e=>{ if(dragging) finish(e); },{passive:true});
