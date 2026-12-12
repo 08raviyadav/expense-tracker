@@ -2813,7 +2813,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=430; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=431; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2848,13 +2848,19 @@ if(typeof document!=='undefined'){
       document.addEventListener('click',eat,{capture:true,once:true});
       setTimeout(()=>document.removeEventListener('click',eat,true),350);
       cancelAnimationFrame(raf);
-      app.style.transition='none';
+      const dir=dx<0?1:-1, w=window.innerWidth, shift=dx*0.45;
+      const rect=app.getBoundingClientRect();
+      const ghost=app.cloneNode(true); ghost.removeAttribute('id'); ghost.className='swipe-ghost swiping';
+      ghost.style.cssText='position:fixed;top:'+rect.top+'px;left:'+(rect.left-shift)+'px;width:'+rect.width+'px;z-index:20;pointer-events:none;background:var(--bg);transform:translate3d('+shift+'px,0,0);margin:0';
+      document.body.appendChild(ghost);
       view=tabs[next]; render(); window.scrollTo(0,0);
-      app.style.transform='translate3d('+(dx<0?36:-36)+'px,0,0)'; app.style.opacity='0.35';
+      app.style.transition='none'; app.style.opacity='';
+      app.style.transform='translate3d('+(shift-dir*w)+'px,0,0)';
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        app.style.transition='transform .22s cubic-bezier(.22,1,.36,1),opacity .22s ease';
-        app.style.transform=''; app.style.opacity='';
-        setTimeout(()=>{app.classList.remove('swiping');app.style.transition='';},240);
+        const ease='transform .24s cubic-bezier(.22,1,.36,1)';
+        ghost.style.transition=ease; ghost.style.transform='translate3d('+(-dir*w)+'px,0,0)';
+        app.style.transition=ease; app.style.transform='translate3d(0,0,0)';
+        setTimeout(()=>{ghost.remove();app.classList.remove('swiping');app.style.transition='';app.style.transform='';},260);
       }));
     };
     app.addEventListener('touchend',finish,{passive:true});
