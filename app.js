@@ -1539,25 +1539,34 @@ function shoppingSuggestions(query){
 }
 
 const SHOP_AISLES=[
- ['tarkari','🥦 Tarkari & Fruits',/alu|potato|pyaj|onion|golbheda|tomato|saag|palungo|banda|cauli|kera|banana|apple|syau|lasun|aduwa|khursani|kagati|dhaniya|tarkari|fruit|veg/i],
- ['grains','🌾 Dal & Grains',/dal|chamal|rice|chiura|aata|atta|maida|suji|besan|chana|rajma|bhatmas|oats|noodle|chau|wai/i],
- ['dairy','🥛 Dairy & Bakery',/dudh|milk|dahi|curd|paneer|butter|cheese|anda|egg|bread|pauroti|biscuit/i],
- ['spices','🌶 Spices & Oil',/tel|oil|ghee|nun|salt|besar|masala|jeera|chini|sugar|chiya|tea|coffee|sauce|achar/i],
- ['home','🧼 Household',/sabun|soap|surf|detergent|harpic|paste|brush|shampoo|tissue|gas|cylinder|coil|battery/i],
+ ['home','🧼 Household & Care',/(?:hair|body|coconut|amla|navratna|parachute)\s*oil|mosquito\s*coil|toilet\s*paper|dish\s*wash|hand\s*wash|washing\s*powder|sanitary\s*pad|gas\s*lighter|surf\s*excel|good\s*knight|dabur\s*red|\b(?:sabun|soap|surf|ariel|tide|ghadi|detergent|harpic|lizol|phenyl|vim|dettol|toothpaste|colgate|brush|shampoo|facewash|lotion|vaseline|boroplus|deodorant|perfume|razor|tissue|whisper|diaper|pampers|gas|cylinder|coil|battery|bulb|foil|matchbox|machis|agarbatti|scrubber|jhadu|kucho|mop)\b|साबुन|सर्फ|ग्यास|झाडु/i],
+ ['spices','🌶 Spices, Oil & Pantry',/(?:ginger\s*garlic|garlic|ginger)\s*paste|peanut\s*butter|tata\s*salt|sendha\s*namak|sarso\s*tel|mustard\s*oil|\b(?:masala|everest|mdh|powder|ketchup|sauce|vinegar|achar|pickle|jam|honey|maha|tel|oil|ghee|salt|namak|nun|sugar|chini|shakkar|jaggery|gud|chaku|haldi|besar|turmeric|jeera|cumin|ajwain|saunf|hing|elaichi|laung|dalchini|pepper|marich|chiya|tea|coffee|horlicks|bournvita)\b|तेल|घिउ|नुन|नमक|चीनी|गुड|बेसार|मसला|जीरा|चिया|अचार|मह/i],
+ ['snacks','🥤 Drinks & Snacks',/\b(?:chips|lays|kurkure|namkeen|bhujia|haldiram|papad|chocolate|cadbury|kitkat|juice|frooti|maaza|coke|pepsi|sprite|thums\s*up|limca|soda|bisleri|momo|samosa|biscuit|parle|britannia|oreo|cookie|cake|rusk|maggi|noodle|noodles|wai\s*wai|rara|chowmein|chau)\b|चाउचाउ|बिस्कुट|जुस|चकलेट/i],
+ ['meat','🥩 Meat, Fish & Protein',/\b(?:chicken|murga|mutton|khasi|bakra|buff|pork|meat|masu|fish|machha|machhli|prawn|egg|eggs|anda|soya|soyabean|nutrela|tofu|whey|protein)\b|मासु|कुखुरा|खसी|माछा|अण्डा/i],
+ ['dairy','🥛 Dairy & Bakery',/\b(?:dudh|doodh|milk|amul|sudha|ddc|dahi|curd|yogurt|lassi|paneer|khoya|butter|makkhan|cheese|cream|bread|pauroti|bun|toast)\b|दूध|दही|पनिर|मक्खन|पाउरोटी/i],
+ ['tarkari','🥦 Tarkari & Fruits',/\b(?:alu|aloo|potato|pyaj|pyaaj|onion|golbheda|tamatar|tomato|saag|palungo|palak|methi|banda|cabbage|cauli|gobi|bhindi|lauka|lauki|ghiya|nenua|matar|peas|carrot|gajar|mula|muli|radish|simi|beans|karela|parwal|parora|brinjal|baigan|bhanta|eggplant|capsicum|shimla|broccoli|mushroom|chyau|cucumber|kheera|kakro|pumpkin|kaddu|farsi|kera|kela|banana|apple|seb|syau|mango|aam|orange|suntala|grapes|angur|papaya|mewa|anar|watermelon|tarbuj|guava|amrud|lemon|nimbu|kagati|lasun|garlic|aduwa|adrak|ginger|khursani|mirchi|chilli|dhaniya|coriander|pudina|mint|tarkari|fruit|veg|vegetable)\b|आलु|प्याज|गोलभेडा|टमाटर|साग|केरा|स्याउ|आँप|सुन्तला|अदुवा|लसुन|खुर्सानी|धनिया|कागती|तरकारी/i],
+ ['grains','🌾 Dal & Grains',/\b(?:dal|daal|arhar|rahar|masoor|musuro|moong|mung|urad|chamal|chawal|rice|gehu|chiura|poha|aata|atta|aashirvaad|sattu|maida|suji|besan|daliya|chana|rajma|bhatmas|lentil|oats|pasta|peanut|badam|kaju|kismis|almond|walnut)\b|दाल|चामल|गहुँ|चिउरा|आटा|सत्तु|मैदा|सुजी|चना|राजमा/i],
  ['other','🧺 Other',null]];
-function guessAisle(name){ const n=String(name||'');
-  const hit=SHOP_AISLES.find(([, ,re])=>re&&re.test(n)); return hit?hit[0]:'other'; }
+function guessAisle(name,override){ if(override&&SHOP_AISLES.some(a=>a[0]===override)) return override; const hit=SHOP_AISLES.find(([, ,re])=>re&&re.test(String(name||''))); return hit?hit[0]:'other'; }
 function aisleLabel(id){ const hit=SHOP_AISLES.find(a=>a[0]===id); return hit?hit[1]:'🧺 Other'; }
 function parseQuickShopLine(raw){
   let text=String(raw||'').trim(); if(!text) return null;
-  let qty=1, unit='pcs', estPrice=0;
-  const price=text.match(/\s(?:rs\.?|npr)?\s*([0-9][0-9,]{1,5})\s*$/i);
-  if(price && text.slice(0,price.index).trim()){ estPrice=parseInt(price[1].replace(/,/g,''),10)||0; text=text.slice(0,price.index).trim(); }
-  const qu=text.match(/(\d+(?:\.\d+)?)\s*(kg|gram|g|litre|l|ml|pcs|pkt|dozen)\b/i);
-  if(qu){ qty=parseFloat(qu[1])||1; const u=qu[2].toLowerCase();
-    unit=u==='gram'?'g':(u==='l'||u==='litre')?'L':u;
-    text=(text.slice(0,qu.index)+' '+text.slice(qu.index+qu[0].length)).replace(/\s+/g,' ').trim(); }
-  return {name:text||String(raw).trim(),qty,unit,estPrice};
+  let qty=1,unit='pcs',estPrice=0,cur=null;
+  const price=text.match(/\s(rs\.?|npr|inr|₹)?\s*([0-9][0-9,]{1,5})\s*$/i);
+  if(price&&text.slice(0,price.index).trim()){ const sym=(price[1]||'').toLowerCase(); if(sym==='₹'||sym==='inr')cur='INR'; else if(sym)cur='NPR'; estPrice=parseInt(price[2].replace(/,/g,''),10)||0; text=text.slice(0,price.index).trim(); }
+  const qu=text.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|gram|gm|g|litre|liter|ltr|l|ml|pcs|pc|piece|pieces|pkt|pack|packet|dozen|doz|दर्जन)(?=\s|$)/i);
+  if(qu){ qty=parseFloat(qu[1])||1; const u=qu[2].toLowerCase(); unit=u==='kilo'?'kg':(u==='gram'||u==='gm')?'g':['l','litre','liter','ltr'].includes(u)?'L':['pc','piece','pieces'].includes(u)?'pcs':['pack','packet'].includes(u)?'pkt':(u==='doz'||u==='दर्जन')?'dozen':u; text=(text.slice(0,qu.index)+' '+text.slice(qu.index+qu[0].length)).replace(/\s+/g,' ').trim(); }
+  else { const lead=text.match(/^(\d+(?:\.\d+)?)\s+(.+)$/); if(lead){qty=parseFloat(lead[1])||1;text=lead[2].trim();} }
+  const out={name:text||String(raw).trim(),qty,unit,estPrice}; if(cur)out.cur=cur; return out;
+}
+function guessShopExpenseCatId(cycle,itemName,aisle){
+  if(!cycle||!cycle.fixed||!cycle.fixed.length) return '';
+  if(itemName){ const key=normalizeItemLabel(itemName);
+    const prev=state.cycles.flatMap(c=>(c.entries||[]).filter(e=>e.kind==='daily'&&normalizeItemLabel(e.label)===key&&e.categoryId).map(e=>{const f=(c.fixed||[]).find(x=>x.id===e.categoryId);return f?f.name:null;})).filter(Boolean).pop();
+    if(prev){ const hit=cycle.fixed.find(f=>normalizeItemLabel(f.name)===normalizeItemLabel(prev)); if(hit)return hit.id; } }
+  const re=aisle==='meat'?/meat|fitness|protein|gym|food|mess|grocer/i:aisle==='home'?/household|home|personal|clean|gas|grocer/i:/grocer|tarkari|kirana|household|mess|food/i;
+  const hit=cycle.fixed.find(f=>re.test(f.name))||cycle.fixed.find(f=>/grocer|tarkari|kirana|household|mess|food/i.test(f.name));
+  return hit?hit.id:'';
 }
 function quickPantryChips(){
   const out=[], seen=new Set();
@@ -1611,7 +1620,7 @@ function shoppingPanel(){
   let openHtml='';
   if(!open.length) openHtml='<div class="empty">🧺 List is clear — type an item above or tap a pantry staple.</div>';
   else if(sh.groupByAisle){
-    openHtml=SHOP_AISLES.map(([id])=>{ const list=open.filter(i=>guessAisle(i.name)===id);
+    openHtml=SHOP_AISLES.map(([id])=>{ const list=open.filter(i=>guessAisle(i.name,i.aisle)===id);
       return list.length?`<div class="shop-aisle">${aisleLabel(id)} <span class="muted">· ${list.length}</span></div><div class="shop-group">${list.map(row).join('')}</div>`:''; }).join('');
   } else openHtml=`<div class="shop-group">${open.map(row).join('')}</div>`;
   const checkoutItems=inCart.length?inCart:open;
@@ -1621,8 +1630,8 @@ function shoppingPanel(){
     <div class="shop-hero">
       <div class="row-between"><span>${done} / ${items.length} picked</span>
       <button type="button" id="shopOpts" class="shop-icon-btn" aria-label="Shopping options">⋯</button></div>
-      <div class="shop-hero-amt">~Rs ${fmtRs(est)} <small>remaining${spent?' · Rs '+fmtRs(spent)+' spent':''}</small></div>
-      <div class="shop-progress"><div style="width:${pct}%"></div></div>
+      <div class="shop-hero-amt">${shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} <small>(Rs ${fmtRs(est)})</small>`:`~Rs ${fmtRs(est)} <small>remaining${spent?' · Rs '+fmtRs(spent)+' spent':''}</small>`}</div>
+      <div class="shop-progress"><div style="width:${pct}%"></div></div><div class="shop-mode" style="margin-top:10px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">NPR</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">INR</button></div>
       ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-hero-sub">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
       ${gcat&&gcat.amount&&gremain>0?`<div class="shop-hero-sub">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · over by Rs '+fmtRs(est-gremain):''}</div>`:''}
     </div>
@@ -1653,10 +1662,10 @@ function addShoppingItem(name,qty,unit,estPrice,cur){
   shoppingTab='current';
   state.shopping=state.shopping||{items:[]};
   const cat=catalogItem(name);
-  const est=estPrice?toNpr(estPrice,cur||'NPR'):(cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*qty):0);
+  const useCur=cur||'NPR'; const est=estPrice?toNpr(estPrice,useCur):(cat&&cat.lastPricePerUnit&&cat.unit===unit?Math.round(cat.lastPricePerUnit*qty):0); const estOrig=useCur==='INR'?(estPrice||Math.round(est/INR_TO_NPR)):0;
   const ex=state.shopping.items.find(i=>!i.bought&&i.name.toLowerCase()===name.toLowerCase()&&i.unit===unit);
-  if(ex){ ex.qty=Math.round((ex.qty+qty)*100)/100; ex.estPrice=est?(ex.estPrice||0)+est:ex.estPrice; }
-  else state.shopping.items.push({id:uid(),name,qty,unit,estPrice:est,cur:cur||'NPR',estOriginal:cur==='INR'?estPrice:0,bought:false});
+  if(ex){ ex.qty=Math.round((ex.qty+qty)*100)/100; ex.estPrice=est?(ex.estPrice||0)+est:ex.estPrice; if(ex.cur==='INR') ex.estOriginal=Math.round((ex.estPrice||0)/INR_TO_NPR); }
+  else state.shopping.items.push({id:uid(),name,qty,unit,estPrice:est,cur:useCur,estOriginal:estOrig,bought:false});
   saveState(); render();
 }
 function openShoppingEditModal(item,focusQty){
@@ -1669,7 +1678,7 @@ function openShoppingEditModal(item,focusQty){
         <div><label for="seQty">Quantity</label><input autocomplete="off" id="seQty" type="number" inputmode="decimal" min="0.01" step="any" required value="${item.qty}"></div>
         <div><label for="seUnit">Unit</label><select id="seUnit">${units.map(([v,l])=>`<option value="${v}" ${item.unit===v?'selected':''}>${l}</option>`).join('')}</select></div>
       </div>
-      <label for="seAmount">Amount <span class="muted">(blank = later)</span></label>
+      <label for="seAisle">Category / aisle</label><select id="seAisle">${SHOP_AISLES.map(([id,lbl])=>`<option value="${id}" ${guessAisle(item.name,item.aisle)===id?'selected':''}>${lbl}</option>`).join('')}</select><label for="seAmount">Amount <span class="muted">(blank = later)</span></label>
       <div class="form-grid"><input autocomplete="off" id="seAmount" type="number" inputmode="numeric" min="0" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Optional">
       <select id="seCur" aria-label="Currency"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>NPR</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>INR</option></select></div>
       <p class="muted" id="seCurConv"></p>
@@ -1689,7 +1698,7 @@ function openShoppingEditModal(item,focusQty){
     const amountRaw=$('#seAmount').value;
     if(!name||!(qty>0)){ $('#seError').textContent='Enter item name and a quantity above 0.'; return; }
     btn.disabled=true;
-    item.name=name; item.qty=Math.round(qty*100)/100; item.unit=$('#seUnit').value;
+    const pickedAisle=$('#seAisle').value; item.aisle=pickedAisle===guessAisle(name)?null:pickedAisle; item.name=name; item.qty=Math.round(qty*100)/100; item.unit=$('#seUnit').value;
     const amt=amountRaw===''?0:Math.max(0,parseInt(amountRaw,10)||0);
     item.cur=$('#seCur').value; item.estOriginal=item.cur==='INR'?amt:0; item.estPrice=toNpr(amt,item.cur);
     saveState(); closeModal(); render(); toast('Item updated');
@@ -1755,7 +1764,7 @@ function bindShopping(){
       const x=list[Number(btn.dataset.shopSuggest)]; if(!x)return;
       $('#shopAdd').value=x.name; $('#shopQty').value=x.qty;
       const unit=$('#shopUnit'); if([...unit.options].some(o=>o.value===x.unit)) unit.value=x.unit;
-      $('#shopEst').value=x.amount||'';
+      $('#shopEst').value=x.amount?(shopCurrency()==='INR'?Math.round(x.amount/INR_TO_NPR):x.amount):'';
       const man=$('#shopManual'); if(man) man.hidden=false;
       renderSuggestions(); $('#shopEst').focus({preventScroll:true}); $('#shopEst').select();
     });
@@ -1766,12 +1775,12 @@ function bindShopping(){
   form.onsubmit=e=>{ e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     const manual=$('#shopManual')&&!$('#shopManual').hidden;
     if(manual) addShoppingItem(txt,parseFloat($('#shopQty').value)||1,$('#shopUnit').value,parseInt($('#shopEst').value,10)||0,shopCurrency());
-    else { const q=parseQuickShopLine(txt); if(q) addShoppingItem(q.name,q.qty,q.unit,q.estPrice,shopCurrency()); } };
+    else { const q=parseQuickShopLine(txt); if(q) addShoppingItem(q.name,q.qty,q.unit,q.estPrice,q.cur||shopCurrency()); } };
   document.querySelectorAll('[data-shop-qty]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===b.dataset.shopQty); if(i) openShoppingEditModal(i,true); });
   document.querySelectorAll('[data-shop-plus],[data-shop-minus]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.find(x=>x.id===(b.dataset.shopPlus||b.dataset.shopMinus)); if(!i)return;
     const step=(i.unit==='gram'||i.unit==='g'||i.unit==='ml')?50:(i.unit==='pcs'||i.unit==='pkt'||i.unit==='dozen')?1:0.5;
     const oldQty=i.qty||1; i.qty=Math.max(step,Math.round(((i.qty||1)+(b.dataset.shopPlus?step:-step))*100)/100);
-    if(i.estPrice) i.estPrice=Math.round(i.estPrice*i.qty/oldQty);
+    if(i.estPrice){i.estPrice=Math.round(i.estPrice*i.qty/oldQty); if(i.cur==='INR')i.estOriginal=Math.round(i.estPrice/INR_TO_NPR);}
     saveState(); render(); });
   document.querySelectorAll('[data-shop-row]').forEach(el=>longPress(el,()=>{
     const i=state.shopping.items.find(x=>x.id===el.dataset.shopRow); if(!i)return;
@@ -1802,7 +1811,7 @@ function bindShopping(){
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
       <div class="amount-hero"><select id="shopPaidCur" aria-label="Currency" style="width:auto"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>NPR</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>INR</option></select><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Paid amount"></div>
       <p class="muted" id="shopPaidCurConv"></p>
-      <div class="form-grid"><select id="shopCat"><option value="">Daily expense</option>${cycle?cycle.fixed.map(f=>`<option value="${f.id}" ${/grocer|tarkari|kirana|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select>
+      <div class="form-grid"><select id="shopCat"><option value="">Daily expense</option>${cycle?cycle.fixed.map(f=>`<option value="${f.id}" ${f.id===guessShopExpenseCatId(cycle,item.name,guessAisle(item.name,item.aisle))?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select>
       <select id="shopAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
       ${isFamily()?`<select id="shopMember" style="margin-top:10px"><option value="">For whom? No tag</option>${MEMBERS.map(m=>`<option ${m==='Home'?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="shopCancel">Cancel</button><button class="btn" type="button" id="shopBuy">Bought ✓</button></div>`);
@@ -1821,22 +1830,22 @@ function bindShopping(){
       saveState(); closeModal(); render(); toast(pcur==='INR'?`Logged ₹${fmtRs(paidRaw)} = Rs ${fmtRs(paid)}`:`Logged Rs ${fmtRs(paid)}`); };
   });
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
-  const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.inCart=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
+  const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.inCart=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit&&cat.unit===i.unit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
   const sp=$('#shopPdf'); if(sp) sp.onclick=()=>{ const rows=state.shopping.items.map(i=>({date:todayIso(),label:i.name+'  '+i.qty+' '+i.unit+(i.bought?'  (bought)':''),amount:i.actualPrice||i.estPrice||0,kind:'daily'}));
     downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
   const bk=$('#shopBasket'); if(bk) bk.onclick=()=>{ const allOpen=state.shopping.items.filter(i=>!i.bought); const open=allOpen.some(i=>i.inCart)?allOpen.filter(i=>i.inCart):allOpen; const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const cycle=activeCycle();
     openModal(`<h2>Basket checkout</h2><p class="muted">${open.map(i=>esc(i.name)).join(', ')}</p>
     <div class="amount-hero"><select id="bkCur" aria-label="Currency" style="width:auto"><option value="NPR" ${shopCurrency()!=='INR'?'selected':''}>NPR</option><option value="INR" ${shopCurrency()==='INR'?'selected':''}>INR</option></select><input autocomplete="off" id="bkTotal" type="number" inputmode="numeric" min="1" value="${shopCurrency()==='INR'&&est?Math.round(est/INR_TO_NPR):(est||'')}" placeholder="Bill total"></div>
-    <select id="bkCat" style="margin-top:10px"><option value="">Daily expense</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${/grocer|kirana|tarkari|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
+    <p class="muted" id="bkCurConv"></p><select id="bkCat" style="margin-top:10px"><option value="">Daily expense</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${f.id===guessShopExpenseCatId(cycle,open.length===1?open[0].name:'',open.length===1?guessAisle(open[0].name,open[0].aisle):'')?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
     <select id="bkAcc" style="margin-top:10px">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
-    $('#bkCancel').onclick=closeModal;
+    $('#bkCancel').onclick=closeModal; bindConversion('bkTotal','bkCur');
     $('#bkBuy').onclick=()=>{ const totalRaw=parseInt($('#bkTotal').value,10); if(!totalRaw||totalRaw<=0)return;
       const bcur=$('#bkCur').value, total=toNpr(totalRaw,bcur);
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
-      const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0); open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=(estTotal>0&&i.estPrice)?Math.round(i.estPrice/estTotal*total):(i.estPrice||0);
-        if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.actualPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
+      const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0); open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=(estTotal>0&&open.every(x=>x.estPrice>0))?Math.round(i.estPrice/estTotal*total):(estTotal>0&&i.estPrice?i.estPrice:Math.round(total/open.length));
+        if(i.actualPrice&&open.every(x=>x.estPrice>0)){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.actualPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
       saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
 }
@@ -1847,7 +1856,7 @@ function renderList(){ $('#app').innerHTML=shoppingPanel();
   const open=state.shopping.items.filter(i=>!i.bought);
   const inCart=open.filter(i=>i.inCart), items=inCart.length?inCart:open;
   const est=items.reduce((a,i)=>a+(i.estPrice||0),0);
-  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ~Rs ${fmtRs(est)}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
+  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ${shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} (Rs ${fmtRs(est)})`:`~Rs ${fmtRs(est)}`}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
   bindShopping(); }
 
 const KHETI_CATS=['Tools','Fertilizer','Combine cutting','Seed','Labour','Tractor','Irrigation','Pesticide','Crop sale','Other'];
@@ -2819,7 +2828,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=438; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=439; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
