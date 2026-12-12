@@ -106,7 +106,8 @@ function compute(cycle, today){
   cats.forEach(c=>{
     const before = cycle.entries.filter(e=>e.kind==='daily' && e.categoryId===c.id && e.date<today)
       .reduce((sum,e)=>sum+e.amount,0);
-    spentToday += Math.max(0,c.spent-c.budget) - Math.max(0,before-c.budget);
+    const todayAmt=cycle.entries.filter(e=>e.kind==='daily'&&e.categoryId===c.id&&e.date===today).reduce((sum,e)=>sum+e.amount,0);
+    spentToday += Math.max(0,before+todayAmt-c.budget) - Math.max(0,before-c.budget);
   });
   const totalReceived = cycle.initial + extraIn;
   const poolLeft = totalReceived - categoryReserved - dailySpent;
@@ -301,6 +302,9 @@ function migrateState(p){
   p.accounts=p.accounts||defaultAccounts(); p.transfers=p.transfers||[]; p.udharo=p.udharo||[]; p.events=p.events||[]; p.subscriptions=p.subscriptions||[]; p.agriculture=p.agriculture||[]; p.shopping=p.shopping||{items:[]}; p.shoppingHistory=Array.isArray(p.shoppingHistory)?p.shoppingHistory:[]; p.itemCatalog=p.itemCatalog||[];
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
   p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
+  const cleanAmt=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>=0?n:0;};
+  p.cycles.forEach(c=>c.entries.forEach(e=>{e.amount=cleanAmt(e.amount);}));
+  (p.udharo||[]).forEach(u=>{u.amount=cleanAmt(u.amount);(u.repayments||[]).forEach(r=>{r.amount=cleanAmt(r.amount);});});
   healSplitItemCategories(p);
   if(p.settings && !p.settings.shoppingTestDataCleared20261209){
     const testRecords=new Set([
@@ -478,7 +482,7 @@ function eventStats(ev, today){
     savePerDay:daysLeft>0?Math.ceil(remaining/daysLeft):remaining,
     savePerMonth:daysLeft>0?Math.ceil(remaining/Math.max(1,daysLeft/30)):remaining};
 }
-function udharoOutstanding(u){ return u.amount-(u.repayments||[]).reduce((s,r)=>s+r.amount,0); }
+function udharoOutstanding(u){ return Math.max(0,u.amount-(u.repayments||[]).reduce((s,r)=>s+r.amount,0)); }
 function searchTransactions(st, query){
   const q=String(query||'').trim().toLowerCase(); if(!q) return [];
   const out=[];
@@ -1199,8 +1203,8 @@ function cleanPendingTxns(list){
 }
 function addPendingEntry(raw){
   const parsed=parsePaymentMessage(raw,state.accounts); if(!parsed||!parsed.amount) return false;
-  const cycle=activeCycle(); if(!cycle) return false;
   const dupDate=parsed.date||todayIso();
+  const cycle=(state.cycles||[]).find(c=>c.start<=dupDate&&dupDate<=c.end)||activeCycle(); if(!cycle) return false;
   if(cycle.entries.some(e=>e.date===dupDate&&e.amount===parsed.amount&&
     String(e.label||'').toLowerCase()===String(parsed.label||'').toLowerCase())) return false;
   let categoryId=null;
@@ -1825,8 +1829,8 @@ function bindShopping(){
       const bcur=$('#bkCur').value, total=toNpr(totalRaw,bcur);
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
-      open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=i.estPrice||0;
-        if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.estPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.estPrice,perUnit:c.lastPricePerUnit}); } });
+      const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0); open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=(estTotal>0&&i.estPrice)?Math.round(i.estPrice/estTotal*total):(i.estPrice||0);
+        if(i.estPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.actualPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
       saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
 }
@@ -1843,14 +1847,14 @@ function renderList(){ $('#app').innerHTML=shoppingPanel();
 const KHETI_CATS=['Tools','Fertilizer','Combine cutting','Seed','Labour','Tractor','Irrigation','Pesticide','Crop sale','Other'];
 const KHETI_CROPS=['Paddy','Wheat','Maize','Mustard','Vegetables','General'];
 function khetiRows(){
-  const fromExp=(state.cycles||[]).flatMap(c=>(c.entries||[]).filter(e=>{const cat=(c.fixed||[]).find(f=>f.id===e.categoryId);return cat&&/agriculture|kheti/i.test(cat.name);}).map(e=>({id:'exp:'+e.id,label:e.label||'Agriculture',kind:e.kind==='extra_in'?'sale':'expense',category:'From expenses',crop:/wheat|gehu/i.test(e.label||'')?'Wheat':/paddy|dhan/i.test(e.label||'')?'Paddy':'General',amount:e.amount,currency:e.currency,originalAmount:e.originalAmount,accountId:e.accountId,date:e.date,fromExpense:true})));
+  const fromExp=(state.cycles||[]).flatMap(c=>(c.entries||[]).filter(e=>{const cat=(c.fixed||[]).find(f=>f.id===e.categoryId);return cat&&/agriculture|kheti/i.test(cat.name);}).map(e=>({id:'exp:'+e.id,label:e.label||'Agriculture',kind:e.kind==='extra_in'?'sale':'expense',category:'From expenses',crop:/wheat|gehu/i.test(e.label||'')?'Wheat':/paddy|dhan/i.test(e.label||'')?'Paddy':/maize|makai|corn/i.test(e.label||'')?'Maize':/mustard|tori|sarso/i.test(e.label||'')?'Mustard':/veg|tarkari|aloo|pyaj|tomato/i.test(e.label||'')?'Vegetables':'General',amount:e.amount,currency:e.currency,originalAmount:e.originalAmount,accountId:e.accountId,date:e.date,fromExpense:true})));
   const list=[...(state.agriculture||[]),...fromExp].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   if(!list.length) return `<div class="empty">No agriculture entries yet — tools, fertilizer, combine cutting, seed…</div>`;
   const exp=list.filter(a=>a.kind!=='sale').reduce((x,a)=>x+a.amount,0);
   const inc=list.filter(a=>a.kind==='sale').reduce((x,a)=>x+a.amount,0);
   const byCrop={}; list.forEach(a=>{const c=a.crop||'General'; byCrop[c]=byCrop[c]||{exp:0,inc:0}; if(a.kind==='sale')byCrop[c].inc+=a.amount; else byCrop[c].exp+=a.amount;});
   return `<div class="event-stats"><div><small>Expense</small><b>${fmtMoney(exp)}</b></div><div><small>Crop sale</small><b>${fmtMoney(inc)}</b></div><div style="grid-column:1/-1"><small>Net</small><b class="${inc-exp<0?'neg':''}">${fmtMoney(inc-exp)}</b></div></div>`
-   +Object.entries(byCrop).map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><span class="muted">spent Rs ${fmtRs(v.exp)}${v.inc?` · sold Rs ${fmtRs(v.inc)}`:''}</span></div>`).join('')
+   +Object.entries(byCrop).map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><span class="muted">spent ${fmtMoney(v.exp)}${v.inc?` · sold ${fmtMoney(v.inc)}`:''}</span></div>`).join('')
    +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}Rs ${fmtRs(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span>${a.fromExpense?'':`<span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span>`}</div></div>`;}).join('');
 }
 function openKhetiModal(existing){
@@ -2802,7 +2806,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=426; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=427; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
