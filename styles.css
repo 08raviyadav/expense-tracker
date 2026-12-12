@@ -358,3 +358,4 @@ html,body{overflow-x:clip;max-width:100%}
 .swipe-ghost .card,.swipe-ghost .stat,.swipe-ghost .glass-action,.swipe-ghost .glass-tile,.swipe-ghost .glass-hero{background:var(--surface)!important;backdrop-filter:none!important}
 body:has(#app.swiping) .shop-checkout{display:none!important}
 .swipe-ghost .glass-hero,#app.swiping .glass-hero{background:linear-gradient(145deg,color-mix(in srgb,var(--orange) 78%,white),var(--orange))!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}

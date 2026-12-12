@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.37",
-    "code": 437,
+    "version": "4.0.38",
+    "code": 438,
     "minNativeCode": 12,
-    "notes": "Hero stays colored while swiping",
+    "notes": "Audit P1 web fixes",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "c54a553ff516fb65bd9ca7ba60dcaabfab1eb569cedf4b8da634c9d2893ce37d"
+        "sha256": "ea0b6af451a584f03b67dc120b457c758a833a11ee33a0ab8d6c19670c7dae73"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "81466df6bf10c0e168ca09397a46cf8f50f9fc7ad78b07616cb2e764f385e492"
+        "sha256": "4becf94d61517cada2641c690b62773f1103bd210ed19581523811016f563f0f"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "T+u/hPWFmZ5M42N2lFxeWAx2wst57ESQvjP4Sh63RGYHGqvDr6kxQVSaLc9BYJJ5AZtkOwhQ6NGXsFqmrezx2O7e2t6/5iLS6S25hRYI1e41j5QioZ8S/AWj0QufawiRDS930zdUZcFj3OTobpknrDCmutodfGLALXuUWgwU1jQuAy0y+1Yocv51yNIREWudQrEg+Jmo1VTvjxEg2+k3NjBAB8U75TQWaSj+26m1Sklpdcg6tIe5+2lejCYZ/n+NKvAmp3HZCVDffxKMfG+4DG1uJBczTYQAgCZGSrU620iGIRnmdRViv/QG5h3kF+t/can9+rS97P2k4PCgV990daps3GE2+5rah72Hv05ZQ0IB4VAWEaPHeukvH1Kf202yX9lxhXlxkcE8yFZRv3O56iao1hn/twSxWXcApWpJbg3zt8arowsa+k5sXDBo/DNTo6PgVs48uuZqX5LVlIeNEAVy+QaZ/xG2oQ5oHALxsHtzbOXP0DQRTtV/8/H1riiE"
+  "signature": "bgttjTI+PAx+GEDecbi+YO6IpSTgjY1jTxNQJTNlaNQaWHvEvf7HUaQZj1KMNCApKpT5qSI27WPJDPj0862BSBwTFWxlJrZdm9ltoM6XjaN39DhRDLdCJDgdkg9eyGgt5rjUDkVDmW8EdbbQ7H8PJu8KRk7hTyo+jjHCfK5PEZcT6fIS35/2x7VjKKzw3vE5rDSA8Vqv2VhmU+hSkU8AFPqYaEsEAKLMPRh1IG056VBHAnaa0rmD4Bsm+iZaq4hM0KPlyWZ0V63+sjmYTGeFV8e8XGweE+ooAjisSEFCnhE945Jd099Q97wAjQQfrsfGTfBFGJU/ZOHMUC3PvPwxUOREUSYiAXZorbtaUHzyEM+crKq+WGEKEiMnLLsWJXspP/r7YZx39ijn6r6WPb7OARdewp6/dr9sJde2p9cZx9qmRw0sGwJDTww8BR9EQkezC0c2w1ASFS40y3GdEFEw3I2F3cOmJ3FBVekdDgafYjBOYCMRe+xUkr+mlwnX81ry"
 }

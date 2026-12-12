@@ -303,7 +303,11 @@ function migrateState(p){
   p.settings=p.settings||defaultState().settings; p.settings.mode=p.settings.mode||'student'; p.presets=p.presets||JSON.parse(JSON.stringify(DEFAULT_PRESETS)); p.presetsFamily=p.presetsFamily||JSON.parse(JSON.stringify(FAMILY_PRESETS));
   p.cycles.forEach(c=>{ c.entries=Array.isArray(c.entries)?c.entries:[]; c.fixed=Array.isArray(c.fixed)?c.fixed:[]; c.entries.forEach(e=>{ if(e.receipt && !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(e.receipt)) delete e.receipt; if(e.receiptId && !/^[A-Za-z0-9_-]{6,80}$/.test(e.receiptId)) delete e.receiptId; }); });
   const cleanAmt=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>=0?n:0;};
-  p.cycles.forEach(c=>c.entries.forEach(e=>{e.amount=cleanAmt(e.amount);}));
+  p.cycles.forEach(c=>{ c.initial=cleanAmt(c.initial); (c.fixed||[]).forEach(f=>{f.amount=cleanAmt(f.amount); if(f.prepaid) f.prepaid.total=cleanAmt(f.prepaid.total);}); c.entries.forEach(e=>{e.amount=cleanAmt(e.amount);}); });
+  (p.accounts||[]).forEach(a=>{const n=Math.round(Number(a.openingBalance)); a.openingBalance=Number.isFinite(n)?n:0;});
+  (p.transfers||[]).forEach(tr=>{tr.amount=cleanAmt(tr.amount); tr.fee=cleanAmt(tr.fee);});
+  (p.events||[]).forEach(ev=>(ev.items||[]).forEach(it=>{it.total=cleanAmt(it.total); (it.payments||[]).forEach(pay=>{pay.amount=cleanAmt(pay.amount);});}));
+  (p.agriculture||[]).forEach(a=>{a.amount=cleanAmt(a.amount);});
   (p.udharo||[]).forEach(u=>{u.amount=cleanAmt(u.amount);(u.repayments||[]).forEach(r=>{r.amount=cleanAmt(r.amount);});});
   healSplitItemCategories(p);
   if(p.settings && !p.settings.shoppingTestDataCleared20261209){
@@ -489,7 +493,7 @@ function searchTransactions(st, query){
   (st.cycles||[]).forEach(c=>(c.entries||[]).forEach(e=>{
     const cat=(c.fixed||[]).find(f=>f.id===e.categoryId);
     const acc=(st.accounts||[]).find(a=>a.id===e.accountId);
-    const hay=[e.label,cat&&cat.name,acc&&acc.name,e.kind,String(e.amount)].join(' ').toLowerCase();
+    const hay=[e.label,e.note,e.member,cat&&cat.name,acc&&acc.name,e.kind,String(e.amount)].join(' ').toLowerCase();
     if(hay.includes(q)) out.push({...e,categoryName:cat?cat.name:'',accountName:acc?acc.name:''});
   }));
   return out.sort((a,b)=>b.date.localeCompare(a.date));
@@ -505,6 +509,7 @@ function monthlyAnalytics(cycle){
       const an=acc?acc.name:'No account'; byAccount[an]=(byAccount[an]||0)+e.amount;
     }
   });
+  (cycle.fixed||[]).forEach(f=>{ if(f.prepaid && prepaidActiveIn(f.prepaid,cycle)){ const logged=(cycle.entries||[]).filter(e=>e.kind==='daily'&&e.categoryId===f.id).reduce((a,e)=>a+e.amount,0); const extra=Math.max(0,(f.amount||0)-logged); if(extra>0){spent+=extra; byCategory[f.name]=(byCategory[f.name]||0)+extra;} } });
   const top=Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0]||null;
   return {income,spent,byCategory,byAccount,topCategory:top?{name:top[0],amount:top[1]}:null};
 }
@@ -520,6 +525,7 @@ function monthlySeries(st, today){
     if(e.kind==='daily') row.total+=e.amount;
     if(e.kind==='extra_in') row.income+=e.amount;
   }));
+  (st.cycles||[]).forEach(c=>{ if(c.initial){ const bs=adToBs(c.start); const row=bs&&out.find(r=>r.year===bs.year&&r.month===bs.month); if(row) row.income+=c.initial; } });
   // Prepaid payments and event advances are real cash out in their month too.
   const seenPrepaid=new Set();
   (st.cycles||[]).forEach(c=>(c.fixed||[]).forEach(f=>{
@@ -987,7 +993,7 @@ function openChatPreview(items){
 
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
-function applyAccent(){ const c=(state.settings&&state.settings.accent)||'#ea580c'; const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); const dark=state.settings.theme==='dark'; r.setProperty('--bg',dark?'#1c1917':'color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2',dark?'#3a332e':'color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border',dark?'#44403c':'color-mix(in srgb,'+c+' 22%,white)'); }
+function applyAccent(){ const raw=(state.settings&&state.settings.accent)||'#ea580c'; const c=(state.settings.theme==='dark'&&raw.toLowerCase()==='#292524')?'#a8a29e':raw; try{if(window.AndroidBridge&&AndroidBridge.setTheme)AndroidBridge.setTheme(state.settings.theme==='dark');}catch(_){} const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); const dark=state.settings.theme==='dark'; r.setProperty('--bg',dark?'#1c1917':'color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2',dark?'#3a332e':'color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border',dark?'#44403c':'color-mix(in srgb,'+c+' 22%,white)'); }
 function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_scr)_scr.innerHTML=''; applyAccent();
   document.documentElement.lang = state.settings.lang;
   document.documentElement.dataset.theme = state.settings.theme;
@@ -1666,14 +1672,14 @@ function openShoppingEditModal(item,focusQty){
       <label for="seAmount">Amount <span class="muted">(blank = later)</span></label>
       <div class="form-grid"><input autocomplete="off" id="seAmount" type="number" inputmode="numeric" min="0" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Optional">
       <select id="seCur" aria-label="Currency"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>NPR</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>INR</option></select></div>
-      <p class="muted" id="seConv"></p>
+      <p class="muted" id="seCurConv"></p>
       <p class="muted" id="seError" role="alert"></p>
       <div class="row" style="margin-top:14px">
         <button class="btn secondary" type="button" id="seCancel">Cancel</button>
         <button class="btn" type="submit" id="seSave">Save</button>
       </div>
     </form>`);
-  $('#seCancel').onclick=closeModal;
+  $('#seCancel').onclick=closeModal; bindConversion('seAmount','seCur');
   setTimeout(()=>{ const el=focusQty?$('#seQty'):$('#seName'); if(el){el.focus({preventScroll:true}); el.select();} },50);
   $('#shopEditForm').onsubmit=e=>{
     e.preventDefault();
@@ -1795,12 +1801,12 @@ function bindShopping(){
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
       <div class="amount-hero"><select id="shopPaidCur" aria-label="Currency" style="width:auto"><option value="NPR" ${(item.cur||shopCurrency())!=='INR'?'selected':''}>NPR</option><option value="INR" ${(item.cur||shopCurrency())==='INR'?'selected':''}>INR</option></select><input autocomplete="off" id="shopPaid" type="number" inputmode="numeric" min="1" value="${(item.cur==='INR'?item.estOriginal:item.estPrice)||''}" placeholder="Paid amount"></div>
-      <p class="muted" id="shopPaidConv"></p>
+      <p class="muted" id="shopPaidCurConv"></p>
       <div class="form-grid"><select id="shopCat"><option value="">Daily expense</option>${cycle?cycle.fixed.map(f=>`<option value="${f.id}" ${/grocer|tarkari|kirana|household/i.test(f.name)?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select>
       <select id="shopAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
       ${isFamily()?`<select id="shopMember" style="margin-top:10px"><option value="">For whom? No tag</option>${MEMBERS.map(m=>`<option ${m==='Home'?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="shopCancel">Cancel</button><button class="btn" type="button" id="shopBuy">Bought ✓</button></div>`);
-    $('#shopCancel').onclick=closeModal; $('#shopPaid').focus({preventScroll:true}); $('#shopPaid').select();
+    $('#shopCancel').onclick=closeModal; bindConversion('shopPaid','shopPaidCur'); $('#shopPaid').focus({preventScroll:true}); $('#shopPaid').select();
     $('#shopBuy').onclick=()=>{ const paidRaw=parseInt($('#shopPaid').value,10); if(!paidRaw||paidRaw<=0)return;
       const pcur=$('#shopPaidCur').value, paid=toNpr(paidRaw,pcur);
       item.bought=true; item.actualPrice=paid; item.cur=pcur; item.actualOriginal=pcur==='INR'?paidRaw:0;
@@ -1855,7 +1861,7 @@ function khetiRows(){
   const byCrop={}; list.forEach(a=>{const c=a.crop||'General'; byCrop[c]=byCrop[c]||{exp:0,inc:0}; if(a.kind==='sale')byCrop[c].inc+=a.amount; else byCrop[c].exp+=a.amount;});
   return `<div class="event-stats"><div><small>Expense</small><b>${fmtMoney(exp)}</b></div><div><small>Crop sale</small><b>${fmtMoney(inc)}</b></div><div style="grid-column:1/-1"><small>Net</small><b class="${inc-exp<0?'neg':''}">${fmtMoney(inc-exp)}</b></div></div>`
    +Object.entries(byCrop).map(([c,v])=>`<div class="kv"><span>${esc(c)}</span><span class="muted">spent ${fmtMoney(v.exp)}${v.inc?` · sold ${fmtMoney(v.inc)}`:''}</span></div>`).join('')
-   +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}Rs ${fmtRs(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span>${a.fromExpense?'':`<span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span>`}</div></div>`;}).join('');
+   +list.map(a=>{const acc=state.accounts.find(x=>x.id===a.accountId);return `<div class="cat-row"><div class="cat-head"><strong>${esc(a.label)}</strong><span class="${a.kind==='sale'?'':'neg'}">${a.kind==='sale'?'+':'−'}${fmtMoney(a.amount)}${a.currency==='INR'?` <span class="muted">(₹${fmtRs(a.originalAmount)})</span>`:''}</span></div><div class="cat-sub"><span>${esc(a.category||'Other')} · ${esc(a.crop||'General')} · ${esc(fmtBs(a.date,state.settings.lang))}${acc?` · ${esc(acc.name)}`:''}</span>${a.fromExpense?'':`<span class="cat-actions"><button type="button" data-edit-kheti="${a.id}" aria-label="Edit">✎</button><button type="button" data-del-kheti="${a.id}" aria-label="Delete">✕</button></span>`}</div></div>`;}).join('');
 }
 function openKhetiModal(existing){
   const s=t(), today=todayIso();
@@ -1896,7 +1902,7 @@ function renderMoney(){
       ${state.transfers.length?state.transfers.slice().reverse().map(tr=>{
         const from=state.accounts.find(a=>a.id===tr.fromAccountId), to=state.accounts.find(a=>a.id===tr.toAccountId);
         return `<div class="entry"><div>${esc(from?from.name:'?')} → ${esc(to?to.name:'?')}${tr.label?` <span class="muted">· ${esc(tr.label)}</span>`:''}<div class="muted">${esc(fmtBs(tr.date,state.settings.lang))}</div></div>
-          <div class="amt">Rs ${fmtRs(tr.amount)}</div>
+          <div class="amt">${fmtMoney(tr.amount)}</div>
           <button type="button" data-del-transfer="${tr.id}" aria-label="${esc(s.delete)}">✕</button></div>`;}).join('')
         :`<div class="empty">—</div>`}
     </section>
@@ -2813,7 +2819,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=437; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=438; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2874,6 +2880,7 @@ if(typeof document!=='undefined'){
         touchTarget.addEventListener('touchcancel',onCancel,{passive:true}); }
     },{passive:true});
   })();
+  window.__aajaCloseModal=closeModal;
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
   // Evening reminder: notify once when opened after reminder time with nothing logged.
