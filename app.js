@@ -2813,58 +2813,56 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=431; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=432; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
   (()=>{ const tabs=['home','list','history','money','cycle'];
-    let sx=0,sy=0,st=0,skip=false,dragging=false,raf=0,lastDx=0;
+    let sx=0,sy=0,st=0,skip=false,dragging=false,raf=0,ghost=null,dir=0,fromView=null,scrollY=0,busy=false;
     const app=$('#app');
-    const reset=animate=>{ cancelAnimationFrame(raf);
-      app.style.transition=animate?'transform .18s cubic-bezier(.22,1,.36,1)':'';
-      app.style.transform=''; app.classList.remove('swiping');
-      if(animate) setTimeout(()=>{app.style.transition='';},200); };
-    app.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); dragging=false; lastDx=0;
+    const cleanup=()=>{ if(ghost){ghost.remove();ghost=null;} app.classList.remove('swiping'); app.style.transition=''; app.style.transform=''; busy=false; };
+    const setup=d=>{ dir=d; fromView=view; scrollY=window.scrollY;
+      const next=tabs.indexOf(view)+dir; if(next<0||next>=tabs.length) return false;
+      const rect=app.getBoundingClientRect();
+      ghost=app.cloneNode(true); ghost.removeAttribute('id'); ghost.className='swipe-ghost swiping';
+      ghost.style.cssText='position:fixed;top:'+rect.top+'px;left:'+rect.left+'px;width:'+rect.width+'px;z-index:20;pointer-events:none;background:var(--bg);margin:0;transform:translate3d(0,0,0)';
+      document.body.appendChild(ghost);
+      view=tabs[next]; render(); window.scrollTo(0,0);
+      app.classList.add('swiping'); app.style.transition='none';
+      app.style.transform='translate3d('+(dir*window.innerWidth)+'px,0,0)';
+      return true; };
+    app.addEventListener('touchstart',e=>{ if(busy) return; const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); dragging=false;
       skip = e.touches.length!==1 || sx<24 || sx>window.innerWidth-24
         || document.body.classList.contains('modal-open') || !activeCycle() || !tabs.includes(view)
-        || !!(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],.shop-pantry,.modal')); },{passive:true});
-    app.addEventListener('touchmove',e=>{ if(skip) return; const t=e.touches[0];
+        || !!(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],.shop-pantry,.modal,button,a')); },{passive:true});
+    app.addEventListener('touchmove',e=>{ if(skip||busy) return; const t=e.touches[0];
       const dx=t.clientX-sx, dy=t.clientY-sy;
       if(!dragging){ if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.4) return;
-        dragging=true; app.classList.add('swiping'); app.style.transition='none'; }
-      e.preventDefault(); lastDx=dx;
-      const idx=tabs.indexOf(view), atEnd=(idx===0&&dx>0)||(idx===tabs.length-1&&dx<0);
-      const shift=dx*(atEnd?0.18:0.45);
+        if(!setup(dx<0?1:-1)){ skip=true; return; } dragging=true; }
+      if((dir===1&&dx>0)||(dir===-1&&dx<0)) return;
+      e.preventDefault();
       cancelAnimationFrame(raf);
-      raf=requestAnimationFrame(()=>{ app.style.transform='translate3d('+shift+'px,0,0)'; });
+      raf=requestAnimationFrame(()=>{ const w=window.innerWidth;
+        if(ghost) ghost.style.transform='translate3d('+dx+'px,0,0)';
+        app.style.transform='translate3d('+(dir*w+dx)+'px,0,0)'; });
     },{passive:false});
-    const finish=e=>{ if(skip||!dragging){ dragging=false; return; } dragging=false;
-      const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st;
-      const flick=Math.abs(dx)>34 && dt<260;
-      if((Math.abs(dx)<56 && !flick) || Math.abs(dx)<Math.abs(dy)*1.4){ reset(true); return; }
-      const next=tabs.indexOf(view)+(dx<0?1:-1);
-      if(next<0 || next>=tabs.length){ reset(true); return; }
+    const finish=e=>{ if(skip||!dragging){ dragging=false; return; } dragging=false; busy=true;
+      const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st, w=window.innerWidth;
+      const flick=Math.abs(dx)>40 && dt<280;
+      const commit=(Math.abs(dx)>w*0.22||flick) && Math.abs(dx)>=Math.abs(dy)*1.4;
       const eat=ev=>{ev.preventDefault();ev.stopPropagation();};
       document.addEventListener('click',eat,{capture:true,once:true});
       setTimeout(()=>document.removeEventListener('click',eat,true),350);
-      cancelAnimationFrame(raf);
-      const dir=dx<0?1:-1, w=window.innerWidth, shift=dx*0.45;
-      const rect=app.getBoundingClientRect();
-      const ghost=app.cloneNode(true); ghost.removeAttribute('id'); ghost.className='swipe-ghost swiping';
-      ghost.style.cssText='position:fixed;top:'+rect.top+'px;left:'+(rect.left-shift)+'px;width:'+rect.width+'px;z-index:20;pointer-events:none;background:var(--bg);transform:translate3d('+shift+'px,0,0);margin:0';
-      document.body.appendChild(ghost);
-      view=tabs[next]; render(); window.scrollTo(0,0);
-      app.style.transition='none'; app.style.opacity='';
-      app.style.transform='translate3d('+(shift-dir*w)+'px,0,0)';
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        const ease='transform .24s cubic-bezier(.22,1,.36,1)';
-        ghost.style.transition=ease; ghost.style.transform='translate3d('+(-dir*w)+'px,0,0)';
-        app.style.transition=ease; app.style.transform='translate3d(0,0,0)';
-        setTimeout(()=>{ghost.remove();app.classList.remove('swiping');app.style.transition='';app.style.transform='';},260);
-      }));
+      const ease='transform .24s cubic-bezier(.22,1,.36,1)';
+      if(ghost) ghost.style.transition=ease; app.style.transition=ease;
+      if(commit){ if(ghost) ghost.style.transform='translate3d('+(-dir*w)+'px,0,0)';
+        app.style.transform='translate3d(0,0,0)'; setTimeout(cleanup,260);
+      } else { if(ghost) ghost.style.transform='translate3d(0,0,0)';
+        app.style.transform='translate3d('+(dir*w)+'px,0,0)';
+        setTimeout(()=>{ view=fromView; render(); window.scrollTo(0,scrollY); cleanup(); },260); }
     };
     app.addEventListener('touchend',finish,{passive:true});
-    app.addEventListener('touchcancel',()=>{ dragging=false; reset(true); },{passive:true});
+    app.addEventListener('touchcancel',e=>{ if(dragging) finish(e); },{passive:true});
   })();
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
