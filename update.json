@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.33",
-    "code": 433,
+    "version": "4.0.34",
+    "code": 434,
     "minNativeCode": 12,
-    "notes": "Pager swipe bug fixes",
+    "notes": "Ghost swipe stuck fix",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "71adba6ced7f3b9f10302db5f06d77eafa1e889e19d38b4ad5314225a5baea94"
+        "sha256": "4dd3df5f1bc6cda4264d4a7fc2881ef5994ba19c694b0a5947003305bbcd7b88"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "I5GSu/cRKRVLd+IcNUxtAMan0DBcXXQZKd+BunZ7cZ61vWFIEu0/H4YZUKwz4enVaTTPeG6kEx6RmZSa0wPjBNfhoZqQx15tB/tIrsWbQtMhiJHvoKKjGSCGKdc/NAv2EHlb6sIFSVKs14Oy8HG1j49wKUhy8SgNAb91hbeW0VzlsorArnZlpUxXRh3A3IJ8ABIm/wnHuoykRFgue21FKn6LJ2Kmk0nPMPt9ItOioOdTwC9BXp6rcyKpSaPArtbBNzo+GWI2Sdson1kY8o51iiSEnCpZ0X9Z1+JzC+ZjAl08p2T1LOP7VQ5M34Nxuu0rpNsawKlnw2BCkOSoP2IeRZaMi8bGgNIKIrRTUpz+HoaYhsmc8MPUNU2CKYIAUtqzRYdc0ARvR3ayj6YCawUJQDTyQbsYpAtkud3NziWZmmfEorYLUzfhsGufjKEopZ+6PkyUNSJn5SED5DMkeSOd4pFDAHi7vu+JlaODM7Pk5oTF9U6socAnZLCholz0jxNb"
+  "signature": "bGCes96M9iKytWhlC2pMA6fsYY/DkvxBC9PGWr3WIn/OadIYqRCM7y6ajSf5avvVjrveUaFstyJGbw6N5Wrab/DK79BJ8tmIfn6Nx9nY6+jC9KaIX1lMVVPFFBlWQo/IwgqV7IWsXBq9QU+GvTDcgk+JWRoEOfobgnMaYgezCZeKZlAQOUcVYgKKBz/AJJbWsHDxriNllXfbmNaDwj6Ux0OCifWjS6ZrlryEkiGsFkzGlg5tMz+7vYuxpsck8+Vf/k1jqES88NZrLkzAMfAQoJGA8jhULWJ03PvwmANf9IkyIhJevUWE/dvY+DJ+e8MOtX21uxCEhvJsheVUjgvTCVvY+8Rv7vZ2smiC6cSEQu7d97vtOm/LcXreb0iW1xSSCBBq9VCURhsSgeSrGSv2mD2XbjH7ezXLApVw0eqA2y/8rK1bg+CJTB4juae+gIYxCb1tNn7T/0bJMN7OX488N1I/+w0Td+wxLvHQVj6FjvOW+KgLZSeu7rbv98dczgVL"
 }

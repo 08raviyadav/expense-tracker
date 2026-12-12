@@ -1005,7 +1005,7 @@ function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_s
   if(!cycle){ nav.innerHTML=''; renderOnboarding(); return; }
   nav.innerHTML = [['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
-  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ view=b.dataset.view; render(); window.scrollTo(0,0); });
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.swipe-ghost').forEach(el=>el.remove()); const a=$('#app'); if(a){a.style.transform='';a.classList.remove('swiping');} view=b.dataset.view; render(); window.scrollTo(0,0); });
   ({home:renderHome,list:renderList,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
 }
 
@@ -2813,7 +2813,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=433; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=434; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2835,7 +2835,7 @@ if(typeof document!=='undefined'){
       skip = e.touches.length!==1 || sx<24 || sx>window.innerWidth-24
         || document.body.classList.contains('modal-open') || !activeCycle() || !tabs.includes(view)
         || !!(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],.shop-pantry,.modal')); },{passive:true});
-    app.addEventListener('touchmove',e=>{ if(skip||busy) return; const t=e.touches[0];
+    document.addEventListener('touchmove',e=>{ if(skip||busy) return; const t=e.touches[0];
       const dx=t.clientX-sx, dy=t.clientY-sy;
       if(!dragging){ if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.4) return;
         if(!setup(dx<0?1:-1)){ skip=true; return; } dragging=true; }
@@ -2860,8 +2860,8 @@ if(typeof document!=='undefined'){
         app.style.transform='translate3d('+(dir*w)+'px,0,0)';
         setTimeout(()=>{ if(ghost){ghost.remove();ghost=null;} view=fromView; render(); window.scrollTo(0,scrollY); cleanup(); },260); }
     };
-    app.addEventListener('touchend',finish,{passive:true});
-    app.addEventListener('touchcancel',e=>{ if(dragging) finish(e); },{passive:true});
+    document.addEventListener('touchend',finish,{passive:true});
+    document.addEventListener('touchcancel',e=>{ if(dragging) finish(e); },{passive:true});
   })();
   $('#langBtn').onclick=()=>{ state.settings.lang = state.settings.lang==='ne'?'en':'ne'; saveState(); render(); };
   render();
