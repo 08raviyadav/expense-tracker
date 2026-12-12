@@ -1588,7 +1588,7 @@ function shoppingPanel(){
   const sh=state.shopping, items=sh.items, open=items.filter(i=>!i.bought), bought=items.filter(i=>i.bought);
   const inCart=open.filter(i=>i.inCart);
   const previous=previousShoppingLists();
-  const est=open.reduce((a,i)=>a+(i.estPrice||0),0);
+  const est=open.reduce((a,i)=>a+(i.estPrice||0),0); const estMissing=open.some(i=>!i.estPrice);
   const spent=bought.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0);
   const done=bought.length+inCart.length;
   const pct=items.length?Math.round(done/items.length*100):0;
@@ -1630,7 +1630,7 @@ function shoppingPanel(){
     <div class="shop-hero">
       <div class="row-between"><span>${done} / ${items.length} picked</span>
       <button type="button" id="shopOpts" class="shop-icon-btn" aria-label="Shopping options">⋯</button></div>
-      <div class="shop-hero-amt">${shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} <small>(Rs ${fmtRs(est)})</small>`:`~Rs ${fmtRs(est)} <small>remaining${spent?' · Rs '+fmtRs(spent)+' spent':''}</small>`}</div>
+      <div class="shop-hero-amt">${estMissing?`Estimate not set <small>${open.filter(i=>!i.estPrice).length} of ${open.length} items</small>`:(shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} <small>(Rs ${fmtRs(est)})</small>`:`~Rs ${fmtRs(est)} <small>remaining</small>`)}</div>
       <div class="shop-progress"><div style="width:${pct}%"></div></div><div class="shop-mode" style="margin-top:10px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">NPR</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">INR</button></div>
       ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-hero-sub">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
       ${gcat&&gcat.amount&&gremain>0?`<div class="shop-hero-sub">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · over by Rs '+fmtRs(est-gremain):''}</div>`:''}
@@ -1855,8 +1855,8 @@ function renderList(){ $('#app').innerHTML=shoppingPanel();
   if(!scr){ scr=document.createElement('div'); scr.id='shopCheckoutRoot'; document.body.appendChild(scr); }
   const open=state.shopping.items.filter(i=>!i.bought);
   const inCart=open.filter(i=>i.inCart), items=inCart.length?inCart:open;
-  const est=items.reduce((a,i)=>a+(i.estPrice||0),0);
-  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ${shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} (Rs ${fmtRs(est)})`:`~Rs ${fmtRs(est)}`}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
+  const est=items.reduce((a,i)=>a+(i.estPrice||0),0); const estMissing=items.some(i=>!i.estPrice);
+  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ${estMissing?'estimate not set':(shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} (Rs ${fmtRs(est)})`:`~Rs ${fmtRs(est)}`)}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
   bindShopping(); }
 
 const KHETI_CATS=['Tools','Fertilizer','Combine cutting','Seed','Labour','Tractor','Irrigation','Pesticide','Crop sale','Other'];
@@ -2828,7 +2828,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=439; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=440; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

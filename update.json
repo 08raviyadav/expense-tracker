@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.39",
-    "code": 439,
+    "version": "4.0.40",
+    "code": 440,
     "minNativeCode": 12,
-    "notes": "Border shopping aisles and currency fixes",
+    "notes": "Estimate not set display",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "9ddc51a6d33b0a38b11e4adc9cf671637b38471284146b454f7722f5096e2dee"
+        "sha256": "2f407a7885281860fe28873a5934272db53bfc2500327bb129ec75a1f0762dd9"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.9/AajaKati-1.2.9.apk",
     "sha256": "07fae2472200903eefc7b027bddae3e149eeb8179945a727e94a27a2b7098805"
   },
-  "signature": "CBjcBwJKY/lcvosNqMBG/IZst3KsDvgBnl3F0G6/6iOSGEn+U9GaUI2XYZQnYLFNzJDZi6NxQjvsp/Pl/IXXliiopwDKulsli2b2T7gWv4FT5/2ZmEqF1F8eDc7Z+0WNyiIn1MY2jfWMXvbPCsZ9Ipctzp+flHyEIoUFejPlNKjnfuutvRlzZWMObT8CsL3zWhgHMVB+F1E+OTmKEmsm+Egak4AYUfiCbiLVRIGChxM/Gmr1FKfOG6YgwnDtnSppOYYcZa17K3b2u3rvwW2jVfrzQgmsOMnSNCEYOkxUgqCfcAmK47i41oPtG6RIyBCHqvNF5/CVQmtzwwENOWh/V4hSafHQiRiLEoDtgoxgCK5wvnw8VS/k22lmZtfsnnlYY735oh0VhIm1rRsZ7+JSjKELl+LN9/yUHYHlCO7SITIvlR21f0I8mK9BNTDPM9bmowsJf50iZJL7CXgYpPTr9ZNwbY571AsKtoXYLD8PvEylQd+COOCZcED73ARGi6HG"
+  "signature": "ap/2/Uv+WSKAmwB04yeFkgI7Y8zUoycjv/OJwgMuuybKHRY5lle4M3ZjpRx8V7uZGSZN3C+De+oGiYWdaeRJw0zbclVGzctTzbCS/OPS4oTu/DGSZTls5x4FH5oYUF9HT2ez0pAKAtInsHSG233+Sm8ywhA9q8eTB2lCdBqmQd2n4E2Qy5mB50we0xEr7937wgK8pDUXdcaNH4+AdCTYd+7eGMcJfw0EC/xP2DpxubcEQHMuCY3lWNXWXTPHBj8da6kg7Ro1lTbkGuXT04dpL6SOWEEBZ/Ddbp4v/7xpVA1QZKrsMEh5QzkC9sz7q19bF5aHvWXAmHazdH+Jx/EDYlC1W5A5L1GFjZ2b056v/kcHyjJHcavuVKHLA9LC3VVrtx4RIsTgYE2CrIaxodhfCPE00Wu8tS10ZlBydSoZjtvB3/srfiZy15BxcZS+oHNlGbEThwHqTurRg+G/iUG/s2sD1b4Ul6Clqh2JGt9ff+1aVwUPaix55FK2VJjfaLan"
 }
