@@ -24,11 +24,11 @@
     ]
   },
   "feature": {
-    "version": "1.2.8",
-    "code": 21,
-    "notes": "Selective copy",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
-    "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
+    "version": "1.2.9",
+    "code": 22,
+    "notes": "P0 native fixes: back modal, dark bars, update streaming",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.9/AajaKati-1.2.9.apk",
+    "sha256": "07fae2472200903eefc7b027bddae3e149eeb8179945a727e94a27a2b7098805"
   },
-  "signature": "bgttjTI+PAx+GEDecbi+YO6IpSTgjY1jTxNQJTNlaNQaWHvEvf7HUaQZj1KMNCApKpT5qSI27WPJDPj0862BSBwTFWxlJrZdm9ltoM6XjaN39DhRDLdCJDgdkg9eyGgt5rjUDkVDmW8EdbbQ7H8PJu8KRk7hTyo+jjHCfK5PEZcT6fIS35/2x7VjKKzw3vE5rDSA8Vqv2VhmU+hSkU8AFPqYaEsEAKLMPRh1IG056VBHAnaa0rmD4Bsm+iZaq4hM0KPlyWZ0V63+sjmYTGeFV8e8XGweE+ooAjisSEFCnhE945Jd099Q97wAjQQfrsfGTfBFGJU/ZOHMUC3PvPwxUOREUSYiAXZorbtaUHzyEM+crKq+WGEKEiMnLLsWJXspP/r7YZx39ijn6r6WPb7OARdewp6/dr9sJde2p9cZx9qmRw0sGwJDTww8BR9EQkezC0c2w1ASFS40y3GdEFEw3I2F3cOmJ3FBVekdDgafYjBOYCMRe+xUkr+mlwnX81ry"
+  "signature": "gn01Fsd/g3PC5nPnzlIYOdf4nwxcJ0ME6Qrwszh6TjntEGadN+GEh9C1U0j/7SrJyHlCLAb+PN2FUsQCVJF900pVjAUTEwLSnF2Tc+SdFhdaPrlmw6GN9n8Lx2ZFKgUq+1CkZV7k2coAocmvcOQ3gB+aFi1V5Vdu11aNh5CQn0KcSM6bsvpF9j5a/FJ9X2pKj2Sddx3iXYTtePx47DHbAky12qGosR+IbhvncrbC76pSTxSILHprof7Z9P54oo63fPPlGQtZQOZcoR5KdLyr/YBxKszIKI3WtcCBs99YdvZpuAFAD8IyuFjJXhU5eOiQSna94D9GVPoWIzTd+ib8EF1cCGz/AVQylP+kNKJ0Ll05g/C7DUlTNNByzNM982z66bKa00ya+av8E6ilrff62bCqEvakyPmdfoiJdQAHSwX+w0PFnFZ/S/QwuBO2U5eiNNkTe7KN/1SGAahRWSnuUlBTnywDan43wdeBSKv0acYJ2y/jrZGcEriBsYOfkiy+"
 }
