@@ -353,3 +353,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(28px +
 #app.swiping .card,#app.swiping .stat,#app.swiping .glass-action,#app.swiping .glass-tile{background:var(--surface)}
 html,body{overflow-x:clip;max-width:100%}
 #gearBtn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:color-mix(in srgb,var(--text) 82%,transparent)}
+.swipe-ghost{background:var(--bg)!important;opacity:1!important}
+#app.swiping{background:var(--bg)}
+.swipe-ghost .card,.swipe-ghost .stat,.swipe-ghost .glass-action,.swipe-ghost .glass-tile,.swipe-ghost .glass-hero{background:var(--surface)!important;backdrop-filter:none!important}
+body:has(#app.swiping) .shop-checkout{display:none!important}
