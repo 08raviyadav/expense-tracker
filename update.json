@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.35",
-    "code": 435,
+    "version": "4.0.36",
+    "code": 436,
     "minNativeCode": 12,
-    "notes": "Opaque pager layers",
+    "notes": "Touch target pager fix",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "1e9db0445c538d118961856901de6396da9246218fa716bf801c6da2ca2ed80d"
+        "sha256": "981aa9783f0ef5d61fdbaf64571d795d747a123280e44f4dedc1cd950d6c564a"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "Xmimbg8OjMv2vh+tQBpc65iyyBKUUJAilX2xY9w96aMW+3cJrOA8Kp1nNd2RgFA4NGWhg2/fN8gm3b4gox4vPiY9y6gKa95QqyWOZvnvwykVtPTFysMmY/iY0UBszXRWHU/TGNJnjSuhBAyK8iEzWcyQ7l7LwpUwv/5UPbARewjdhH2tObp6uzMlMi7WZuVoIMK2KGleTvtgG4/5bqFGfhB1ENBhiPAQGy9ZxSH2rvaghBkheAnctBqY45wp4LqcNa0/wRNAupFuNqlI3H4a5cud/enFJIIT0pqkG1cCsTRmKWAWY+K30JIfCS/9F3cWziv9LKlUZZjn8+FpqaTQCdotjVrVAZz9y3UF2vpidcYSAxek8QgC5RozQs6rix8G6aM4CKeGGn7tnouAN95bcGSx48WKpAPVpkVd7L3syveHtQR/VE6gwDfSUX2gF4qlPAmIX2f+7IWz5DxtfK6uNAosmYUrQkqNjFMJik/Z5L0RU26dL7QEGCqXsgm4TUK5"
+  "signature": "e7KHtDFfzKfxJVcccYeAAIr/OQftTgXb2RHxI5eSGdIubFREV2TvH4QDYqxp3lN5qaIpi2MWwcmp6MVLHk7V+TG5n5ALVWi/pYDWRbEv+zbMB8XVN+HfFryKz8adk0U+TryWObDV2Rn/MGficUpKDWON0VLOIVST9NHa1q7cmbc0DET+qpsiH7dDdaCexSyAU58xmtOsfD2ig19SEkIJhTeMwzgEDxcPLI4x+OQRsM3265A+a3LUcDxBY5rvMQI4yucL6CcWRcEzrQyQ4NDSbhqGHzGT7yYAHhTDWQKZzP00OAUdd4lEUbIoNtFsihgW71SQu3yUTb8LvYrNejAuOK1I/qDTMtv3nMz8bFARp0lXabxpaZ4C1fdIKTHehRWJpJ5UpfEMRI8B2fmhhb/5MyELGOw3t6Jk31ScpyUXS0PKNsja1vtsuzKL7+xvBoRQjjau4BBajhRi4t5GrK38erSWQhiwITl2IU9koLZ6yZEgc8D/GyjFnI8KOdikwSab"
 }
