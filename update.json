@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.27",
-    "code": 427,
+    "version": "4.0.28",
+    "code": 428,
     "minNativeCode": 12,
-    "notes": "Gemini audit math/security fixes",
+    "notes": "Drag handle swipe down closes sheet",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "5ef47e3fdca9c8fbc889e86ea29238b0f7418370d629677fa7b19531b4022139"
+        "sha256": "3d49771a5c52436554596616e69a889fe419983bb4a4cf3bc1c05b0df67cf1f4"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "0a2333ab8c6fb74a14f7bfb8025ce4a12216209c7582259c3b2b786483ecd58c"
+        "sha256": "c1700f81c10ee4a297fa51c5a7e5e40a55920916c4e18e02e1bf9301aebe69cc"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.8/AajaKati-1.2.8.apk",
     "sha256": "cf83da47d3e961b609492b276acd7301935a9559406867be6e66c2d8228a9a7f"
   },
-  "signature": "eGd9NW1KGM4e1R9NCfGaOCAwdBDf7Ojwr7gemfRVr/stav2d9kHDULpP2s4qGxJ9ul3B8E6u97JGd+FmJ8EZubiEJcgaOZmL4E8Tsu3CBAKhE1TupBSR519go8Z2gVCgsfgd3kf/0yRLS7PA16JeiIK3eqwoyuIstZ6AMKXuS8fK0Olnxi3l/BhNA776nMet8783fM/ekSwd/v7vl6pfdzxiW4vppoMMUp+12iAbAeLyM/QroCMG4ni1LBak7xJmjuNwK2g49HZW0OTMBQbcjxRZgdYhsHo45EENq2tx18XBy7rJhZyS4SgG9Mqs/l3ZQX//5NoPkGdxSy95qJxT4qCyoSzPHo6yoML/loV6cSbtblp3BKi0KYG4hTah+vul3F6Xwvg4HJsPjwVjikkJgGMZUCxY2Qy5Sjv2CYKPQmRrsOVbSz6r5jfsH9lV5GRIpbuVKvK2GFNsBv3/MYOwlZxo7ISC50HPLwgNYzIPdnfM5zrQKcGoiza+YZTALADg"
+  "signature": "Ix7ueU6XnZckfPZDApdrUsdX8tpxPBHTrAR1tNrnpROp1/CsQw4IU8nhUGrRi9/x6kJv95mcCLs7AxAevNk5Irz0Kwsh0BuFqYmlJxlBmolnPwNmmx8XTVqpEFqV6VSjmLXP2fX0NpeYZeaYsz5qgjqpBEF6lblcTXLiFc1mpVvf1iamJNGb2fGxHtvViQsrKHiz5VLCuPMxwbpUq3GyHBdaOnJ1rXCJR9htF6Ms6B6+irbB5EXvO/dzdWOAVw7zKHRYuWQfLMJoOrZaBvwcUjaXcZEqYTDxxmp5m6IgexZbD4eAZk6F9glUvxHW/Ba4535RRPBWvL08/NwUa5VL62BHbsZ7TUDRbNEw+kMgwDJjriJvWyk7/Nsq6XgrMpi9SsIWyjn1tUgVHioNKIcKKRSPntP8OVpIOMOXL3NHH7Bj0JQIBm+HxsKvt+P4WJpqxGml5T1miOGHGd3dTAeY2hTDFDatfiuAUxXlnCR1JWgimtO7lnCEpylgymqzQRUv"
 }

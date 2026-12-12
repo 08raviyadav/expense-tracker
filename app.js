@@ -2490,6 +2490,13 @@ function openModal(html){ if(!document.body.classList.contains('modal-open')){ w
   if(window.visualViewport&&!window.__vvBound){ window.__vvBound=true; visualViewport.addEventListener('resize',()=>{ const m=document.querySelector('.modal'); if(m){m.style.maxHeight=(visualViewport.height-8)+'px'; const a=document.activeElement; if(a&&m.contains(a)) setTimeout(()=>a.scrollIntoView({block:'center'}),50);} const b=document.querySelector('.modal-back'); if(b) b.style.height=visualViewport.height+'px'; }); }
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
+  const modal=$('#modalRoot .modal'), grab=$('#modalRoot .sheet-grab');
+  if(modal&&grab){ let sy=0,dy=0,drag=false;
+    grab.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;dy=0;drag=true;modal.style.transition='none';},{passive:true});
+    grab.addEventListener('touchmove',e=>{if(!drag)return;dy=Math.max(0,e.touches[0].clientY-sy);modal.style.transform='translateY('+dy+'px)';e.preventDefault();},{passive:false});
+    const end=()=>{if(!drag)return;drag=false;modal.style.transition='transform .2s ease';if(dy>90){modal.style.transform='translateY(100%)';setTimeout(closeModal,180);}else modal.style.transform='';};
+    grab.addEventListener('touchend',end); grab.addEventListener('touchcancel',end);
+    grab.onclick=()=>{}; }
 }
 function closeModal(){ const y=window.__modalScrollY; window.__modalScrollY=null;
   document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
@@ -2806,7 +2813,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=427; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=428; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
