@@ -238,9 +238,9 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 .shop-pantry{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
 .shop-pantry::-webkit-scrollbar{display:none}.shop-pantry .chip{flex:0 0 auto}
 .shop-aisle{font-weight:800;margin:16px 4px 4px}
-.shop-check{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--orange);background:transparent;color:#fff;font-weight:700;font-size:18px}
-.shop-check.on{background:#22c55e;border-color:#22c55e}
-.shop-step{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700}
+.entry .shop-check{padding:0;display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--orange);background:transparent;color:#fff;font-weight:700;font-size:18px}
+.entry .shop-check.on{background:#22c55e;border-color:#22c55e}
+.entry .shop-step{flex:0 0 34px;padding:0;display:grid;place-items:center;color:var(--text);width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-size:18px;font-weight:700}
 .shop-bought-head{display:flex;justify-content:space-between;align-items:center;margin:18px 4px 6px}
 .shop-checkout{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:608px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:20px;padding:12px 16px;box-shadow:0 12px 32px rgba(60,30,5,.18);z-index:40}
 
@@ -263,7 +263,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 [data-theme=dark] .glass-tile,[data-theme=dark] .seg,[data-theme=dark] .bottom-nav,[data-theme=dark] .modal,
 [data-theme=dark] .shop-checkout{border-color:rgba(255,255,255,.15);
  box-shadow:0 14px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05)}
-.glass-action,.glass-tile,.bottom-nav button,.seg button,.btn,.chip,.shop-check{
+.glass-action,.glass-tile,.bottom-nav button,.seg button,.btn,.chip,.entry .shop-check{padding:0;display:grid;place-items:center;
  transition:transform .34s cubic-bezier(.34,1.56,.64,1),background-color .22s ease,box-shadow .22s ease}
 .glass-action:active,.bottom-nav button:active{transform:scale(.92)}
 .glass-tile:active,.btn:active{transform:scale(.96)}

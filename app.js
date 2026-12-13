@@ -2828,23 +2828,27 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=440; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=441; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
   (()=>{ const tabs=['home','list','history','money','cycle'];
     let sx=0,sy=0,st=0,skip=false,dragging=false,raf=0,ghost=null,dir=0,fromView=null,scrollY=0,busy=false,touchTarget=null;
     const app=$('#app');
+    const jumpY=y=>window.scrollTo({top:y,left:0,behavior:'instant'});
     const setNav=v=>document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
     const cleanup=()=>{ if(ghost){ghost.remove();ghost=null;} app.classList.remove('swiping'); app.style.transition=''; app.style.transform=''; busy=false; };
     const unbind=()=>{ if(!touchTarget) return; touchTarget.removeEventListener('touchmove',onMove); touchTarget.removeEventListener('touchend',finish); touchTarget.removeEventListener('touchcancel',onCancel); touchTarget=null; };
     const setup=d=>{ dir=d; fromView=view; scrollY=window.scrollY;
       const next=tabs.indexOf(view)+dir; if(next<0||next>=tabs.length) return false;
       const rect=app.getBoundingClientRect();
-      ghost=app.cloneNode(true); ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id')); ghost.className='swipe-ghost swiping';
-      ghost.style.cssText='position:fixed;top:'+rect.top+'px;left:'+rect.left+'px;width:'+rect.width+'px;z-index:5;pointer-events:none;background:var(--bg);margin:0;transform:translate3d(0,0,0)';
-      document.body.appendChild(ghost);
-      view=tabs[next]; render(); setNav(fromView); window.scrollTo(0,0);
+      const topH=Math.ceil((document.querySelector('.topbar')?.getBoundingClientRect().bottom)||0);
+      const wrap=document.createElement('div'); wrap.className='swipe-wrap swiping';
+      wrap.style.cssText='position:fixed;top:'+topH+'px;left:0;right:0;bottom:0;overflow:hidden;z-index:5;pointer-events:none;background:var(--bg);transform:translate3d(0,0,0)';
+      const inner=app.cloneNode(true); inner.removeAttribute('id'); inner.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id')); inner.className='swipe-ghost swiping';
+      inner.style.cssText='position:absolute;top:'+(rect.top-topH)+'px;left:'+rect.left+'px;width:'+rect.width+'px;margin:0;background:var(--bg)';
+      wrap.appendChild(inner); document.body.appendChild(wrap); ghost=wrap;
+      view=tabs[next]; render(); setNav(fromView); jumpY(0);
       app.classList.add('swiping'); app.style.transition='none';
       app.style.transform='translate3d('+(dir*window.innerWidth)+'px,0,0)';
       return true; };
@@ -2864,8 +2868,9 @@ if(typeof document!=='undefined'){
     };
     const finish=e=>{ unbind(); if(skip||!dragging){ dragging=false; return; } dragging=false; busy=true; cancelAnimationFrame(raf);
       const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st, w=window.innerWidth;
-      const flick=Math.abs(dx)>40 && dt<280;
-      const commit=(Math.abs(dx)>w*0.22||flick) && Math.abs(dx)>=Math.abs(dy)*1.4;
+      const cdx=dir===1?Math.min(0,dx):Math.max(0,dx);
+      const flick=Math.abs(cdx)>40 && dt<280;
+      const commit=(Math.abs(cdx)>w*0.22||flick) && Math.abs(cdx)>=Math.abs(dy)*1.4;
       const eat=ev=>{ev.preventDefault();ev.stopPropagation();};
       document.addEventListener('click',eat,{capture:true,once:true});
       setTimeout(()=>document.removeEventListener('click',eat,true),350);
@@ -2875,7 +2880,7 @@ if(typeof document!=='undefined'){
         app.style.transform='translate3d(0,0,0)'; setTimeout(cleanup,260);
       } else { if(ghost) ghost.style.transform='translate3d(0,0,0)';
         app.style.transform='translate3d('+(dir*w)+'px,0,0)';
-        setTimeout(()=>{ if(ghost){ghost.remove();ghost=null;} view=fromView; render(); window.scrollTo(0,scrollY); cleanup(); },260); }
+        setTimeout(()=>{ view=fromView; render(); app.classList.remove('swiping'); app.style.transition=''; app.style.transform=''; jumpY(scrollY); if(ghost){ghost.remove();ghost=null;} busy=false; },260); }
     };
     const onCancel=e=>{ if(dragging) finish(e); else unbind(); };
     app.addEventListener('touchstart',e=>{ if(busy) return; if(ghost) cleanup(); unbind();
