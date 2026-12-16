@@ -369,3 +369,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text"
 .seg button{padding:12px 4px;font-size:15px}
 .glass-tile{padding:16px}
 .chip{padding:12px 16px}
+
+.glass-tile{display:block;text-align:left;padding:16px}
+.glass-tile small{display:block;text-align:left;margin-bottom:6px}
+.glass-tile strong{display:block;text-align:left;line-height:1.35}
+
+.glass-tiles{grid-auto-rows:1fr}
+.glass-tile{min-height:84px;height:100%}
+
+.glass-tile{min-height:64px;padding:12px 14px}
+.glass-tile strong{font-size:15px}
