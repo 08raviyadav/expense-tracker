@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.41",
-    "code": 441,
+    "version": "4.0.43",
+    "code": 443,
     "minNativeCode": 12,
-    "notes": "Swipe scroll, tick circles, reversal",
+    "notes": "Cycle ended notice readable",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "6a1146899560698aa9e3d6a4603c9c95e1756dee8446a25b268d4f784e2bd35e"
+        "sha256": "d62d87ba7e0f60aa1d64ab99af82cd49f63f685bd1b7b055e1ec21d98a65974c"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "72c57b4ff14f02f6dd83f5caa5bbb58a145c6303d7896992120658d2578e724a"
+        "sha256": "de81e18907e27bcf6b84719573e4c6a1b8976702cd0c1f37a2761ab52f521f1c"
       }
     ]
   },
   "feature": {
     "version": "1.2.9",
     "code": 22,
-    "notes": "P0 native fixes",
+    "notes": "P0",
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.9/AajaKati-1.2.9.apk",
     "sha256": "07fae2472200903eefc7b027bddae3e149eeb8179945a727e94a27a2b7098805"
   },
-  "signature": "V9G4AJVanO+mJgOhZFQZQbWvFVjNJo6AFE+IRn4MfkiofnLdcEe9xf6Mfm5t2M2Qgtm3iuEjZIrZJ68rfqjA29bTTHj8tlJR6pAeH5V0ytggo+HOYynSzBglkpqBGJW3EIY+xSUiUDPZ3bnBt+SFT1fvy3VO+gofOtrHIPrjlmVGK5jc43uCkixF1g7Rifcfo1pi5haEU71H3acNCIp9QoBcm8ODLNs85UOEBzIbPXIVpCmK4I9MfkyKsBrde+HGfDKFXEzWklEXqX4fSoG4W4Y+lwTxkZrm862lkl1qj4xgB9PTTpmNPnEhl6vnR8OW/L1mpnpiAsYqRkCZGQi5kWiy5XlucgMNLJaxXWdF9MiP7395ARgEuabcb1SPDcJwZoHCPz04fkNe0Ml0kqF1t/M0rkv+MOTQ/WvbdvkWQ5rGQT04b6I6yMg1f7Y97gvsdCbqZzrCQfxyeIfKUEoXZ0vcyTxsuhn64nXgQZ5Si30YiVzLQbBYL0aVzlT8HE1y"
+  "signature": "dMN8ih4iqZaxGi/6T93TAcCZs5kApuGWVrJev7kRrkelP34HXSKR4JOOtmNQL96TSm5gQuI2EfqGEd37zFPuDNwMxTfoYmCMmLCulEq1xn83QKnmjtnSKxtP8+XYmMwViTNgE8K+ET+bG1wcu7zM691oldT28lPX7/J+ntpQUGxZtatXYhfKa8o6rkxcnHKWKdBotN8TQ63Bh6ocHesGcjmS8T+A938HTRHqdFleNI1eEWdYO/Rkx1GFULom5vkwRFJG4GTiXG39TYQOc2o8bXW/bQQ5UE5n5/FM9vDoy/ifpv0E9j8NdDpgVM4i+xohsXPhyBE0EOCzljymK0wRXuWHM8oFM2UH95l2keawadUb7ykI9x2JNJTliCZBksWHoigx1d+pN6nNPRDQUadOD4WYRs4SnCkGbcCFC/+ydWByWCe+J4XaIwBXeiLvZS4NAch7JQCS+G1pqjuhd0ONH60ikqjMWsKsv1fa0t+J/mF3cBGTSehM0MyL6LzZlxVo"
 }
