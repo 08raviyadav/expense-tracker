@@ -309,22 +309,43 @@ function healSplitItemCategories(st){
   });
   return changed;
 }
+/* The cycle containing a date, creating that BS month's cycle when it
+   does not exist yet — e.g. a Kartik expense entered after the app was
+   first set up in Mangsir. Without this the entry had nowhere to go and
+   stayed in the active cycle, inflating "Spent this cycle". The new
+   cycle is expense-only, closed, and inserted in date order so the
+   newest cycle stays last. Dates before the BS table return null. */
+function ensureCycleForDate(st, iso){
+  if(!st || !Array.isArray(st.cycles) || !iso) return null;
+  const existing=st.cycles.find(c=>iso>=c.start && iso<=c.end);
+  if(existing) return existing;
+  const bs=adToBs(iso); if(!bs) return null;
+  const start=bsToAd(bs.year,bs.month,1), end=endOfBsMonth(iso);
+  if(!start || !end) return null;
+  const cycle={id:uid(),start,end,initial:0,initialAccountId:null,
+    expenseOnly:true,closedAt:end,demo:false,fixed:[],entries:[]};
+  const at=st.cycles.findIndex(c=>c.start>start);
+  if(at===-1) st.cycles.push(cycle); else st.cycles.splice(at,0,cycle);
+  return cycle;
+}
 /* An entry belongs to the cycle containing its date. Older builds put a
    backdated entry in the active cycle, so it showed in Recent and counted
-   in "Spent this cycle". Move any such entry to its own cycle on load;
-   category IDs are per-cycle, so remap by category name. Entries whose
-   date matches no cycle stay where they are. */
+   in "Spent this cycle". Move any such entry to its own cycle on load,
+   creating that month's cycle when missing; category IDs are per-cycle,
+   so remap by category name. Future-dated entries stay where they are. */
 function healMisplacedEntries(st){
   if(!st || !Array.isArray(st.cycles)) return 0;
   let moved=0;
-  st.cycles.forEach(cycle=>{
+  st.cycles.slice().forEach(cycle=>{
     cycle.entries=Array.isArray(cycle.entries)?cycle.entries:[];
     const staying=[];
     cycle.entries.forEach(e=>{
-      const target=(e.date && (e.date<cycle.start || e.date>cycle.end))
-        ? st.cycles.find(c=>c!==cycle && e.date>=c.start && e.date<=c.end)
-        : null;
-      if(!target){ staying.push(e); return; }
+      const target=(e.date && e.date<cycle.start)
+        ? ensureCycleForDate(st,e.date)
+        : (e.date && e.date>cycle.end)
+          ? st.cycles.find(c=>c!==cycle && e.date>=c.start && e.date<=c.end)
+          : null;
+      if(!target || target===cycle){ staying.push(e); return; }
       const cat=(cycle.fixed||[]).find(f=>f.id===e.categoryId);
       if(cat) e.categoryId=categoryIdForCycle(target,cat.name);
       target.entries=Array.isArray(target.entries)?target.entries:[];
@@ -1022,7 +1043,9 @@ function openChatPreview(items){
         categoryId:it.kind==='daily'?categoryId:null,
         member:(document.querySelector(`[data-chat-member="${i}"]`)||{}).value||null,
         accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
-      const tc=state.cycles.find(c=>entry.date>=c.start&&entry.date<=c.end)||cycle; tc.entries.push(entry); added.push(entry);
+      const tc=(entry.date<cycle.start?ensureCycleForDate(state,entry.date):state.cycles.find(c=>entry.date>=c.start&&entry.date<=c.end))||cycle;
+      if(tc!==cycle && entry.categoryId){ const cat=cycle.fixed.find(f=>f.id===entry.categoryId); if(cat) entry.categoryId=categoryIdForCycle(tc,cat.name); }
+      tc.entries.push(entry); added.push(entry);
     });
     added.forEach(entry=>{
       if(entry.kind!=='daily') return;
@@ -2762,7 +2785,9 @@ function openEntryModal(opts){
     if(opts.editingId){
       (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t){ Object.assign(t,data); healMisplacedEntries(state); } else cycle.entries.push({id:uid(),...data});})();
     } else {
-      const targetCycle=state.cycles.find(c=>data.date>=c.start&&data.date<=c.end)||cycle; targetCycle.entries.push({id:uid(),...data});
+      const targetCycle=(data.date<cycle.start?ensureCycleForDate(state,data.date):state.cycles.find(c=>data.date>=c.start&&data.date<=c.end))||cycle;
+      if(targetCycle!==cycle && data.categoryId){ const cat=cycle.fixed.find(f=>f.id===data.categoryId); if(cat) data.categoryId=categoryIdForCycle(targetCycle,cat.name); }
+      targetCycle.entries.push({id:uid(),...data});
       if(opts.presetId && currency==='NPR'){
         const p=activePresets().find(x=>x.id===opts.presetId);
         if(p && p.id!=='other') p.amount=amount;
@@ -2882,7 +2907,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=454; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=455; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2967,5 +2992,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,ensureCycleForDate,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
