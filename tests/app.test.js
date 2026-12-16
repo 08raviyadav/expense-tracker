@@ -302,7 +302,7 @@ test('Receipt reader: bank transaction report uses main NPR amount, not charge',
   assert.strictEqual(r.categoryKey,'electricity');
 });
 
-const {rectifySameItemEntries,healSplitItemCategories} = require('../app.js');
+const {rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries} = require('../app.js');
 test('Same item split across categories heals to proper newer category', ()=>{
   const st={cycles:[{fixed:[{id:'mess',name:'Mess / food'},{id:'meat',name:'Meat/ Fitness'},{id:'transport',name:'Transport'}],
     entries:[
@@ -365,4 +365,20 @@ test('Cycle end: setup prefill derives from last cycle, none on first run', ()=>
   assert.strictEqual(pre.start,'2026-12-16');
   assert.strictEqual(pre.end,endOfBsMonth('2026-12-16'));
   assert.deepStrictEqual(pre.fixed.map(f=>f.name),['Mess']);
+});
+
+test('Misplaced backdated entry moves to its own cycle, category remapped by name', ()=>{
+  const st={cycles:[
+    {id:'old',start:'2026-11-16',end:'2026-12-15',fixed:[{id:'t-old',name:'Transport',amount:0}],entries:[]},
+    {id:'new',start:'2026-12-16',end:'2027-01-14',fixed:[{id:'t-new',name:'Transport',amount:0}],entries:[
+      {id:'e1',kind:'daily',label:'Car practice',amount:500,date:'2026-12-10',categoryId:'t-new'},
+      {id:'e2',kind:'daily',label:'Chiya',amount:50,date:'2026-12-16',categoryId:null},
+      {id:'e3',kind:'daily',label:'Ancient',amount:10,date:'2026-01-01',categoryId:null}
+    ]}
+  ]};
+  assert.strictEqual(healMisplacedEntries(st),1);
+  assert.deepStrictEqual(st.cycles[1].entries.map(e=>e.id),['e2','e3']); // in-range and no-cycle entries stay
+  assert.strictEqual(st.cycles[0].entries[0].id,'e1');
+  assert.strictEqual(st.cycles[0].entries[0].categoryId,'t-old');
+  assert.strictEqual(healMisplacedEntries(st),0); // idempotent
 });
