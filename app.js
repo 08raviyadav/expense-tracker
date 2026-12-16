@@ -118,6 +118,25 @@ function compute(cycle, today){
           daysLeft, rawDaysLeft, todayLimit, remainingToday: todayLimit - spentToday,
           pastEnd: rawDaysLeft < 1};
 }
+/* Cycle-end carry-over: recurring categories move to the new cycle even
+   when they have no budget (amount 0); an expired prepaid plan is dropped
+   so its budget is reserved again instead of looking already paid. */
+function carryFixedForNewCycle(cycle, start){
+  return (cycle.fixed||[]).filter(f=>f.recurring!==false).map(f=>{
+    const prepaid=f.prepaid && diffDays(prepaidUntil(f.prepaid),start)>=0 ? f.prepaid : null;
+    return {name:f.name,amount:f.amount||0,prepaid,carry:true};
+  });
+}
+/* When no cycle is active but an old one exists, setup is a new-cycle
+   setup, not first onboarding — derive its prefill from the last cycle so
+   gear/settings, tab switches and app restarts cannot lose the carry-over. */
+function newCyclePrefill(st, today){
+  const cycles=(st&&st.cycles)||[];
+  if(!cycles.length) return null;
+  const last=cycles[cycles.length-1];
+  return {initial:'',initialAccountId:last.initialAccountId||'bank',
+    start:today,end:endOfBsMonth(today),fixed:carryFixedForNewCycle(last,today)};
+}
 function cycleSummary(cycle){
   const c = compute(cycle, cycle.end);
   const daily = cycle.entries.filter(e=>e.kind==='daily');
@@ -1008,7 +1027,7 @@ function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_s
     $('#demoDelBtn').onclick = deleteDemo;
   } else banner.hidden = true;
   const nav = $('#bottomNav');
-  if(!cycle && view!=='settings'){ nav.innerHTML=''; renderOnboarding(); return; }
+  if(!cycle && view!=='settings'){ if(state.cycles.length){ nav.innerHTML=[['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]].map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join(''); nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.view==='home'||b.dataset.view==='list'){view=b.dataset.view;render();} else { const last=state.cycles[state.cycles.length-1]; last.closedAt=null; state.activeCycleId=last.id; saveState(); view=b.dataset.view; render(); } }); } else nav.innerHTML=''; if(view==='list') renderList(); else renderOnboarding(); return; }
   if(!cycle){ nav.innerHTML='<button type="button" id="navHome">'+esc(t().home)+'</button>'; const nh=$('#navHome'); if(nh)nh.onclick=()=>{view='home';render();}; renderSettings(); return; }
   nav.innerHTML = [['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
@@ -1018,6 +1037,7 @@ function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_s
 
 function renderOnboarding(prefill){
   const s = t(), today = todayIso();
+  if(!prefill) prefill = newCyclePrefill(state, today);
   const fixed = (prefill && prefill.fixed) || [s.hostel,s.mess,s.internet,s.electricity,s.gym,s.water,s.recharge,s.formFee]
     .map(name=>({name,amount:''}));
   $('#app').innerHTML = `
@@ -1035,7 +1055,7 @@ function renderOnboarding(prefill){
       <input autocomplete="off" id="onbEnd" type="date" required value="${prefill?prefill.end:endOfBsMonth(today)}">
       <h3 style="margin-top:20px">${esc(s.fixedTitle)}</h3>
       <p class="muted">${esc(s.monthlyHint)}</p>
-      ${fixed.map((f,i)=>`<label for="fx${i}">${esc(f.name)}</label><input autocomplete="off" id="fx${i}" data-fixed-name="${esc(f.name)}" ${f.prepaid?`data-prepaid="${esc(JSON.stringify(f.prepaid))}"`:''} type="number" inputmode="numeric" min="0" placeholder="0" value="${f.amount||''}">`).join('')}
+      ${fixed.map((f,i)=>`<label for="fx${i}">${esc(f.name)}</label><input autocomplete="off" id="fx${i}" data-fixed-name="${esc(f.name)}" ${f.carry?'data-carry="1"':''} ${f.prepaid?`data-prepaid="${esc(JSON.stringify(f.prepaid))}"`:''} type="number" inputmode="numeric" min="0" placeholder="0" value="${f.amount||''}">`).join('')}
       <div id="customFixedRows"></div>
       <button class="btn secondary block" id="addCategoryBtn" type="button" style="margin-top:12px">${esc(s.addCategory)}</button>
       <p id="onbError" class="muted" role="alert"></p>
@@ -1064,11 +1084,14 @@ function renderOnboarding(prefill){
     if(initial<0){ $('#onbError').textContent = s.invalidAmount; return; }
     if(!start || !end || diffDays(end,start)<0){ $('#onbError').textContent = s.invalidDates; return; }
     const fixedItems = [...document.querySelectorAll('[data-fixed-name]')]
-      .map(inp=>({id:uid(),name:inp.dataset.fixedName,amount:parseInt(inp.value,10)||0,recurring:true,prepaid:inp.dataset.prepaid?JSON.parse(inp.dataset.prepaid):null}))
+      .map(inp=>({id:uid(),name:inp.dataset.fixedName,amount:parseInt(inp.value,10)||0,recurring:true,prepaid:inp.dataset.prepaid?JSON.parse(inp.dataset.prepaid):null,carry:!!inp.dataset.carry}))
       .concat([...document.querySelectorAll('.custom-fixed-row')].map(row=>({
         id:uid(),name:row.querySelector('[data-custom-name]').value.trim(),
-        amount:parseInt(row.querySelector('[data-custom-amount]').value,10)||0,recurring:true})))
-      .filter(f=>f.amount>0 && f.name);
+        amount:parseInt(row.querySelector('[data-custom-amount]').value,10)||0,recurring:true,carry:true})))
+      /* Carried and explicitly added categories survive with no budget;
+         untouched first-time defaults (blank, not carried) are dropped. */
+      .filter(f=>f.name && (f.amount>0 || f.carry))
+      .map(({carry,...f})=>f);
     const cycle = {id:uid(),start,end,initial,initialAccountId:initial>0?($('#onbInitialAccount').value||null):null,expenseOnly:initial===0,closedAt:null,demo:false,fixed:fixedItems,entries:[]};
     state.cycles.push(cycle); state.activeCycleId = cycle.id; view='home';
     saveState(); render(); toast(s.saved);
@@ -1452,7 +1475,7 @@ function renderHistory(){
   $('#searchBox').oninput=e=>{
     $('#historyList').style.display = e.target.value ? 'none' : '';
     const res=searchTransactions(state,e.target.value);
-    $('#searchResults').innerHTML=res.length?res.map(x=>entryRow(x)).join(''):(e.target.value?`<div class="empty">—</div>`:'');
+    const tot=res.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0); $('#searchResults').innerHTML=res.length?`<div class="day-head"><span>${res.length} entries</span><span>Total Rs ${fmtRs(tot)}</span></div>`+res.map(x=>entryRow(x)).join(''):(e.target.value?`<div class="empty">—</div>`:'');
     bindEntryButtons();
   };
   bindEntryButtons(); bindSeg('hist','overview');
@@ -2491,12 +2514,16 @@ function download(name, content, type){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function endCycleAndStartNew(){
-  const cycle=activeCycle();
+  const cycle=activeCycle(); if(!cycle) return;
+  /* Ending early is one tap in Cycle summary — confirm so an accidental
+     tap cannot close a running cycle. Past-end needs no confirm. */
+  if(diffDays(cycle.end,todayIso())>=0 &&
+     !confirm(state.settings.lang==='ne'?'महिना अझै सकिएको छैन। सकाएर नयाँ सुरु गर्ने?':'This cycle has not ended yet. End it and start a new one?')) return;
   cycle.closedAt=new Date().toISOString();
-  const carry=cycle.fixed.filter(f=>f.recurring!==false).map(f=>({name:f.name,amount:f.amount,prepaid:f.prepaid||null}));
-  state.activeCycleId=null; saveState();
-  renderOnboarding({initial:'',initialAccountId:cycle.initialAccountId||'bank',start:todayIso(),end:endOfBsMonth(todayIso()),fixed:carry});
-  $('#bottomNav').innerHTML='';
+  state.activeCycleId=null; view='home'; saveState();
+  /* Go through render() so the tab bar stays and setup prefill is derived
+     from the closed cycle (same path as restart / gear / tab switch). */
+  render(); window.scrollTo(0,0);
 }
 
 // ---------- Modals & toast ----------
@@ -2829,7 +2856,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=444; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=447; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2914,5 +2941,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,compute,cycleSummary,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
