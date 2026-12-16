@@ -382,3 +382,29 @@ test('Misplaced backdated entry moves to its own cycle, category remapped by nam
   assert.strictEqual(st.cycles[0].entries[0].categoryId,'t-old');
   assert.strictEqual(healMisplacedEntries(st),0); // idempotent
 });
+
+test('Backdated entry before first cycle creates its BS month cycle (Kartik case)', ()=>{
+  // Real case 2026-12-16: app set up in Mangsir, Rs 650 form expense dated
+  // 26 Kartik (2026-11-12) sat in Poush, so Spent this cycle read Rs 1,200
+  // instead of Rs 550. No Kartik cycle existed for the heal to move it to.
+  const st={accounts:[{id:'bank',openingBalance:10000},{id:'cash',openingBalance:0}],cycles:[
+    {id:'mangsir',start:'2026-11-17',end:'2026-12-15',initial:0,closedAt:'2026-12-15',fixed:[],entries:[]},
+    {id:'poush',start:'2026-12-16',end:'2027-01-14',initial:0,closedAt:null,
+     fixed:[{id:'t-poush',name:'Transport',amount:0}],entries:[
+      {id:'trial',kind:'daily',label:'Car Trial',amount:550,date:'2026-12-16',categoryId:null,accountId:'cash'},
+      {id:'form',kind:'daily',label:'Car Trail Form',amount:650,date:'2026-11-12',categoryId:'t-poush',accountId:'bank'}
+    ]}
+  ]};
+  assert.strictEqual(healMisplacedEntries(st),1);
+  assert.deepStrictEqual(st.cycles.map(c=>c.start),['2026-10-18','2026-11-17','2026-12-16']); // Kartik created, order kept
+  const kartik=st.cycles[0];
+  assert.strictEqual(kartik.end,'2026-11-16');
+  assert.ok(kartik.closedAt); // shows under Past cycles
+  assert.deepStrictEqual(kartik.entries.map(e=>e.id),['form']);
+  assert.strictEqual(kartik.fixed.find(f=>f.id===kartik.entries[0].categoryId).name,'Transport');
+  const poush=st.cycles[2];
+  assert.strictEqual(poush.entries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0),550);
+  assert.strictEqual(accountBalances(st).bank,10000-650); // balance unchanged by the move
+  assert.strictEqual(healMisplacedEntries(st),0); // idempotent, no second Kartik cycle
+  assert.strictEqual(st.cycles.length,3);
+});
