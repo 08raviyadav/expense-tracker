@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const {compute, cycleSummary, categoryStats, accountBalances, eventStats, monthlySeries, dailySeries, prepaidUntil, udharoOutstanding, searchTransactions, migrateState, adToBs, bsToAd, endOfBsMonth, addDays, toNpr} = require('../app.js');
+const {compute, cycleSummary, carryFixedForNewCycle, newCyclePrefill, categoryStats, accountBalances, eventStats, monthlySeries, dailySeries, prepaidUntil, udharoOutstanding, searchTransactions, migrateState, adToBs, bsToAd, endOfBsMonth, addDays, toNpr} = require('../app.js');
 
 function demoCycle(today){
   const spends=[420,350,380,300,410,340,360];
@@ -342,4 +342,27 @@ test('Quick shop line parser + aisle guess', ()=>{
   assert.deepStrictEqual(parseQuickShopLine('dudh 2L 220'),{name:'dudh',qty:2,unit:'L',estPrice:220});
   assert.strictEqual(guessAisle('Arhar dal'),'grains');
   assert.strictEqual(guessAisle('Golbheda'),'tarkari');
+});
+
+test('Cycle end: recurring no-budget categories carry, one-off and expired prepaid do not', ()=>{
+  const cycle={fixed:[
+    {name:'Internet',amount:1000,recurring:true},
+    {name:'Transport',amount:0,recurring:true},
+    {name:'Form fee',amount:500,recurring:false},
+    {name:'Gym',amount:834,recurring:true,prepaid:{start:'2026-08-26',months:3,total:2500}},
+    {name:'Hostel',amount:9500,recurring:true,prepaid:{start:'2026-12-01',months:3,total:28500}},
+  ]};
+  const carry=carryFixedForNewCycle(cycle,'2026-12-16');
+  assert.deepStrictEqual(carry.map(f=>f.name),['Internet','Transport','Gym','Hostel']);
+  assert.strictEqual(carry[1].amount,0);
+  assert.strictEqual(carry[2].prepaid,null); // prepaid ended before the new cycle starts
+  assert.ok(carry[3].prepaid);
+});
+test('Cycle end: setup prefill derives from last cycle, none on first run', ()=>{
+  assert.strictEqual(newCyclePrefill({cycles:[]},'2026-12-16'),null);
+  const pre=newCyclePrefill({cycles:[{initialAccountId:'esewa',fixed:[{name:'Mess',amount:6000,recurring:true}]}]},'2026-12-16');
+  assert.strictEqual(pre.initialAccountId,'esewa');
+  assert.strictEqual(pre.start,'2026-12-16');
+  assert.strictEqual(pre.end,endOfBsMonth('2026-12-16'));
+  assert.deepStrictEqual(pre.fixed.map(f=>f.name),['Mess']);
 });
