@@ -309,6 +309,31 @@ function healSplitItemCategories(st){
   });
   return changed;
 }
+/* An entry belongs to the cycle containing its date. Older builds put a
+   backdated entry in the active cycle, so it showed in Recent and counted
+   in "Spent this cycle". Move any such entry to its own cycle on load;
+   category IDs are per-cycle, so remap by category name. Entries whose
+   date matches no cycle stay where they are. */
+function healMisplacedEntries(st){
+  if(!st || !Array.isArray(st.cycles)) return 0;
+  let moved=0;
+  st.cycles.forEach(cycle=>{
+    cycle.entries=Array.isArray(cycle.entries)?cycle.entries:[];
+    const staying=[];
+    cycle.entries.forEach(e=>{
+      const target=(e.date && (e.date<cycle.start || e.date>cycle.end))
+        ? st.cycles.find(c=>c!==cycle && e.date>=c.start && e.date<=c.end)
+        : null;
+      if(!target){ staying.push(e); return; }
+      const cat=(cycle.fixed||[]).find(f=>f.id===e.categoryId);
+      if(cat) e.categoryId=categoryIdForCycle(target,cat.name);
+      target.entries=Array.isArray(target.entries)?target.entries:[];
+      target.entries.push(e); moved++;
+    });
+    cycle.entries=staying;
+  });
+  return moved;
+}
 function migrateState(p){
   if(!p || !Array.isArray(p.cycles)) return null;
   if(p.version===1){ p.version=2; if(p.settings) p.settings.lang='en'; }
@@ -328,6 +353,7 @@ function migrateState(p){
   (p.events||[]).forEach(ev=>(ev.items||[]).forEach(it=>{it.total=cleanAmt(it.total); (it.payments||[]).forEach(pay=>{pay.amount=cleanAmt(pay.amount);});}));
   (p.agriculture||[]).forEach(a=>{a.amount=cleanAmt(a.amount);});
   (p.udharo||[]).forEach(u=>{u.amount=cleanAmt(u.amount);(u.repayments||[]).forEach(r=>{r.amount=cleanAmt(r.amount);});});
+  healMisplacedEntries(p);
   healSplitItemCategories(p);
   if(p.settings && !p.settings.shoppingTestDataCleared20261209){
     const testRecords=new Set([
@@ -996,7 +1022,7 @@ function openChatPreview(items){
         categoryId:it.kind==='daily'?categoryId:null,
         member:(document.querySelector(`[data-chat-member="${i}"]`)||{}).value||null,
         accountId:document.querySelector(`[data-chat-account="${i}"]`).value||null};
-      cycle.entries.push(entry); added.push(entry);
+      const tc=state.cycles.find(c=>entry.date>=c.start&&entry.date<=c.end)||cycle; tc.entries.push(entry); added.push(entry);
     });
     added.forEach(entry=>{
       if(entry.kind!=='daily') return;
@@ -1005,7 +1031,7 @@ function openChatPreview(items){
     });
     saveState(); closeModal(); render();
     toast(`Added ${added.length} expense${added.length>1?'s':''}`,t().undo,()=>{
-      cycle.entries=cycle.entries.filter(e=>!added.includes(e)); added.forEach(a=>{ if(a.prepaidCat){ a.prepaidCat.prepaid=null; } }); saveState(); render();
+      state.cycles.forEach(c=>{ c.entries=(c.entries||[]).filter(e=>!added.includes(e)); }); added.forEach(a=>{ if(a.prepaidCat){ a.prepaidCat.prepaid=null; } }); saveState(); render();
     });
   };
 }
@@ -1283,7 +1309,7 @@ function renderHome(){ state.pendingTxns=cleanPendingTxns(state.pendingTxns); se
   const spentCycle=cycle.entries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
   const spentTodayActual=todayEntries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
   const elapsedDays=Math.max(1,diffDays(today,cycle.start)+1);
-  const recent=cycle.entries.filter(e=>e.kind==='daily').slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  const recent=cycle.entries.filter(e=>e.kind==='daily'&&e.date>=cycle.start&&e.date<=cycle.end).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
   const nextEvent=state.events.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
   const evStats=nextEvent?eventStats(nextEvent):null;
   const billsDue=state.subscriptions.filter(x=>subscriptionStatus(x).days<=7).length;
@@ -2734,9 +2760,9 @@ function openEntryModal(opts){
     if(receiptData&&receiptId) receiptVaultPut(receiptId,receiptData);
     const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,note:($('#eNote')?$('#eNote').value.trim():'')||null,receiptId,receipt:undefined};
     if(opts.editingId){
-      (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t) Object.assign(t,data); else cycle.entries.push({id:uid(),...data});})();
+      (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t){ Object.assign(t,data); healMisplacedEntries(state); } else cycle.entries.push({id:uid(),...data});})();
     } else {
-      cycle.entries.push({id:uid(),...data});
+      const targetCycle=state.cycles.find(c=>data.date>=c.start&&data.date<=c.end)||cycle; targetCycle.entries.push({id:uid(),...data});
       if(opts.presetId && currency==='NPR'){
         const p=activePresets().find(x=>x.id===opts.presetId);
         if(p && p.id!=='other') p.amount=amount;
@@ -2856,7 +2882,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=449; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=451; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -2941,5 +2967,5 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
