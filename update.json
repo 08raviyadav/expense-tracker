@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.47",
-    "code": 447,
+    "version": "4.0.48",
+    "code": 448,
     "minNativeCode": 12,
-    "notes": "Search total",
+    "notes": "Chunky buttons back",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "d62d87ba7e0f60aa1d64ab99af82cd49f63f685bd1b7b055e1ec21d98a65974c"
+        "sha256": "ac6cbdd77d83efeb75e38f364586fd850dbf9816db0333830e536feca7fba606"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "0b1c3e0b1ca68c04b84b687c15fffb31be6bd600b17e490b29dce9444529226e"
+        "sha256": "978ddb6c9597f9e16662da3d7022bcae855320f6a17b12ef0b5c6503127482c3"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.9/AajaKati-1.2.9.apk",
     "sha256": "07fae2472200903eefc7b027bddae3e149eeb8179945a727e94a27a2b7098805"
   },
-  "signature": "ChUZjizZR23Ss2viYXPdXkLeulGdsP/n9NJBLC9rN8J/KG6dM3OIm5X+StB2JJcM/2aTW9xrsNcqGGiWElgyeD76TPpx+/tYzqb3ti30TkfzGKwfb6NwivucydFFOtRvQTFSk31ZQNAwbNhvrHIe0qAgP0+HAnUL6NGUfeaSId4HYarRHavy7PmTeOA6PVCKXbPdbuAC3/s4Ypar+sgBuqizNJGldDfcNYNflHaECSbdQtSxHz+1WsXy39b7+xp+vRqzKhjzaw4EFYiKuUddqvKD7fkk424lK4C+XgS0NDe3z1KZfVFJuSaEmiPkeXPXAZ+hSuDOueSU7WUR9Q6xVIkwCjoWd2eq0QRoKGmvZTDoFz7Z/xnf5iCqG1iJ6zWZX9KDypu/DK1X+jFhN8sycZJ5ui+cEUSvqpEs+ttvdKzLS7H0y4AHJNE3Rue1uAyJ8N3Rmwrgu2z6omxtFZShydJFSzt8IycfDOKzMJwbc+vhmZDxtdsu9jxP9oSk/o5U"
+  "signature": "I8UZIqPcdyoDgYJ9YldhXH5bNWlVBCxO+Gd5JHtPd38obMNGRzBPTebeyu9cgzPwKN0Qn7QyTrBP06Se5FLRnr8XkHGHTeiSWHAAMp0dBO3YCrksbz4NNiskDb9QFqP7F3Pv4B5doeVNyjNt2HoO0M4Q7dk2XA9qoc6RiYILy/kSpVaNjftPT56jQl2q8r8iuVAAVVX7oRJt6inmqxjT06wtl8xQeozQyUUnqdpVW5xi98uKQOvwtnDVC1n7f+Rh6StzqBozGEQR83RIZ+a6iaP1qcqyl9sIoo7Tvm5mNs4CM+RH83oBAlxBHOHpPjD/0QA5ON1nj2jre3/juxdbPQmJmPEVfRC80HbQotVaVz1W6cxjTAd7es6bb0ePzMFrszfy9iwXeKzdrIvWpDQpVO9gBSexCqcAabIUIE2s18H/op9Cihc30t0EcDHzDJWvg0/IRV9yshGGZw5QtvhJUaIT2obTL26P+LIXN/vHcphowy5Yfoj+PAjvmuC4uWAq"
 }

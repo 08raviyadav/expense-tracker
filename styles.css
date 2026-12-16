@@ -361,3 +361,6 @@ body:has(#app.swiping) .shop-checkout{display:none!important}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 
 .glass-hero .notice{color:var(--text)}
+
+.btn{padding:16px 18px;font-size:16px;border-radius:16px}
+.btn.small{padding:10px 14px;font-size:14px}
