@@ -263,7 +263,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 [data-theme=dark] .glass-tile,[data-theme=dark] .seg,[data-theme=dark] .bottom-nav,[data-theme=dark] .modal,
 [data-theme=dark] .shop-checkout{border-color:rgba(255,255,255,.15);
  box-shadow:0 14px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05)}
-.glass-action,.glass-tile,.bottom-nav button,.seg button,.btn,.chip,.entry .shop-check{padding:0;display:grid;place-items:center;
+.glass-action,.glass-tile,.bottom-nav button,.seg button,.chip,.entry .shop-check{display:grid;place-items:center;
  transition:transform .34s cubic-bezier(.34,1.56,.64,1),background-color .22s ease,box-shadow .22s ease}
 .glass-action:active,.bottom-nav button:active{transform:scale(.92)}
 .glass-tile:active,.btn:active{transform:scale(.96)}
@@ -364,3 +364,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text"
 
 .btn{padding:16px 18px;font-size:16px;border-radius:16px}
 .btn.small{padding:10px 14px;font-size:14px}
+
+.bottom-nav button{padding:13px 4px;font-size:15px}
+.seg button{padding:12px 4px;font-size:15px}
+.glass-tile{padding:16px}
+.chip{padding:12px 16px}
