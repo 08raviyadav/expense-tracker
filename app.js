@@ -1009,7 +1009,7 @@ function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_s
   } else banner.hidden = true;
   const nav = $('#bottomNav');
   if(!cycle && view!=='settings'){ nav.innerHTML=''; renderOnboarding(); return; }
-  if(!cycle){ nav.innerHTML=''; renderSettings(); return; }
+  if(!cycle){ nav.innerHTML='<button type="button" id="navHome">'+esc(t().home)+'</button>'; const nh=$('#navHome'); if(nh)nh.onclick=()=>{view='home';render();}; renderSettings(); return; }
   nav.innerHTML = [['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.swipe-ghost').forEach(el=>el.remove()); const a=$('#app'); if(a){a.style.transform='';a.classList.remove('swiping');} view=b.dataset.view; render(); window.scrollTo(0,0); });
@@ -2829,7 +2829,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=443; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=444; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
