@@ -1471,7 +1471,7 @@ function renderHistory(){
     </section>
     <section class="card" data-panel="hist:trends"><h2>This year (BS) · ${monthlySeries(state)[0]?monthlySeries(state)[0].year:''}</h2>
       ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total,monthKey:m.year+'-'+m.month})))}
-      ${monthlySeries(state).filter(m=>m.total>0).map(m=>`<div class="row-between"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year}</span><strong>Rs ${fmtRs(m.total)}</strong></div>`).join('')||'<p class="muted">No spending yet this year.</p>'}
+      ${monthlySeries(state).filter(m=>m.total>0).map(m=>{const ents=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.kind==='daily'&&(()=>{const bs=adToBs(e.date);return bs&&bs.year===m.year&&bs.month===m.month;})()).sort((a,b)=>b.date.localeCompare(a.date));return `<button type="button" class="row-between month-row" data-month="${m.year}-${m.month}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:14px 2px;font:inherit;color:var(--text);cursor:pointer"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year} <span class="muted">▾</span></span><strong>Rs ${fmtRs(m.total)}</strong></button><div class="month-entries" id="month-${m.year}-${m.month}" style="display:none">${ents.map(e=>entryRow(e)).join('')||'<p class="muted">—</p>'}</div>`;}).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
     <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="form-grid" style="margin-top:12px"><div><label>From</label><input autocomplete="off" id="histFrom" type="date"></div><div><label>To</label><input autocomplete="off" id="histTo" type="date"></div></div>
@@ -1527,6 +1527,7 @@ function renderHistory(){
     const tot=res.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0); $('#searchResults').innerHTML=res.length?`<div class="day-head"><span>${res.length} entries</span><span>Total Rs ${fmtRs(tot)}</span></div>`+res.map(x=>entryRow(x)).join(''):(e.target.value?`<div class="empty">—</div>`:'');
     bindEntryButtons();
   };
+  document.querySelectorAll('.month-row').forEach(b=>b.onclick=()=>{const d=document.getElementById('month-'+b.dataset.month); if(d)d.style.display=d.style.display==='none'?'':'none';});
   bindEntryButtons(); bindSeg('hist','overview');
 }
 function renderCycle(){
@@ -2907,7 +2908,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=455; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=456; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
