@@ -470,7 +470,7 @@ function idbOpen(){ if(_idbPromise) return _idbPromise; _idbPromise=new Promise(
   const r=indexedDB.open('aaja-kati',2);
   r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); if(!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts'); };
   r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
-});}
+}); return _idbPromise; }
 function idbSave(){ idbOpen().then(db=>{ const tx=db.transaction('kv','readwrite');
   tx.objectStore('kv').put(JSON.stringify(serializeState(state)),'state'); }).catch(()=>{}); }
 function receiptVaultPut(id,data){
@@ -1449,13 +1449,29 @@ function bindSeg(scope,active){
   document.querySelectorAll(`[data-seg^="${scope}:"]`).forEach(b=>b.onclick=()=>show(b.dataset.seg.split(':')[1]));
   show(active);
 }
+
+let topScope='cycle';
+function topPanel(cycle){
+  const ents=(topScope==='all'?state.cycles.flatMap(c=>c.entries||[]):(cycle.entries||[])).filter(e=>e.kind==='daily');
+  const groups={};
+  ents.forEach(e=>{ const k=normalizeItemLabel(e.label||'Other'); (groups[k]=groups[k]||{label:e.label,total:0,count:0,dates:[]}); groups[k].total+=e.amount; groups[k].count++; groups[k].dates.push(e.date); });
+  const list=Object.values(groups); const total=ents.reduce((a,e)=>a+e.amount,0)||1;
+  const byMoney=list.slice().sort((a,b)=>b.total-a.total).slice(0,10);
+  const byFreq=list.filter(g=>g.count>1).sort((a,b)=>b.count-a.count||b.total-a.total).slice(0,10);
+  const row=(g,val,bar)=>`<div style="padding:10px 2px;border-bottom:1px solid var(--border)"><div class="row-between"><span>${esc(g.label)} <span class="muted">×${g.count}</span></span><b>${val}</b></div><div style="height:8px;border-radius:99px;background:var(--surface2);margin-top:6px"><div style="height:8px;border-radius:99px;background:var(--accent);width:${bar}%"></div></div></div>`;
+  return `<section class="card" data-panel="hist:top"><div class="row" style="margin-bottom:10px">
+    <button type="button" class="btn ${topScope==='cycle'?'':'secondary'} small" data-top-scope="cycle">This cycle</button>
+    <button type="button" class="btn ${topScope==='all'?'':'secondary'} small" data-top-scope="all">All time</button></div>
+    ${list.length?`<h2>Most money spent on</h2>${byMoney.map(g=>row(g,'Rs '+fmtRs(g.total)+' · '+Math.round(g.total/total*100)+'%',Math.max(2,Math.round(g.total/total*100)))).join('')}
+    <h2 style="margin-top:18px">Most repetitive</h2>${byFreq.length?byFreq.map(g=>row(g,'×'+g.count+' · Rs '+fmtRs(g.total),Math.max(2,Math.round(g.count/(byFreq[0].count||1)*100)))).join(''):'<p class="muted">No repeats yet.</p>'}`:'<p class="muted">No expenses yet.</p>'}</section>`;
+}
 function renderHistory(){
   const s=t(), cycle=activeCycle(), lang=state.settings.lang, an=monthlyAnalytics(cycle);
   const byDay={};
   (cycle.entries||[]).filter(e=>!memberFilter||e.member===memberFilter)
     .forEach(e=>{ if(e&&e.date) (byDay[e.date]=byDay[e.date]||[]).push(e); });
   const days=Object.keys(byDay).sort().reverse();
-  $('#app').innerHTML = `<h1>${esc(s.history)}</h1>${segHtml('hist',[['overview','Overview'],['trends','Trends'],['entries','Entries']],'overview')}
+  $('#app').innerHTML = `<h1>${esc(s.history)}</h1>${segHtml('hist',[['overview','Overview'],['trends','Trends'],['top','Top'],['entries','Entries']],'overview')}
     <section class="card" data-panel="hist:overview"><h2>${esc(s.analytics)}</h2>
       ${(()=>{const days=Math.max(1,diffDays(todayIso(),cycle.start)+1);const avg=Math.round(an.spent/days);const has=an.income>0;const count=(cycle.entries||[]).length;return `<div class="an-grid">
         <div class="an-card"><div class="an-label"><span class="an-dot" style="background:var(--accent)"></span>${esc(s.spent).toUpperCase()}</div><div class="an-value">${fmtMoney(an.spent)}</div><div class="an-sub">${count} entries this cycle</div></div>
@@ -1474,6 +1490,7 @@ function renderHistory(){
       ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total,monthKey:m.year+'-'+m.month})))}
       ${monthlySeries(state).filter(m=>m.total>0).map(m=>{const ents=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.kind==='daily'&&(()=>{const bs=adToBs(e.date);return bs&&bs.year===m.year&&bs.month===m.month;})()).sort((a,b)=>b.date.localeCompare(a.date));return `<button type="button" class="row-between month-row" data-month="${m.year}-${m.month}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:14px 2px;font:inherit;color:var(--text);cursor:pointer"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year} <span class="muted">▾</span></span><strong>Rs ${fmtRs(m.total)}</strong></button><div class="month-entries" id="month-${m.year}-${m.month}" style="display:none">${ents.map(e=>entryRow(e)).join('')||'<p class="muted">—</p>'}</div>`;}).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
+    ${topPanel(cycle)}
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
     <button class="btn block" type="button" id="stmtBtn" style="margin-top:12px">Statement PDF · date range</button><div class="form-grid" style="margin-top:12px"><div><label>From</label><input autocomplete="off" id="histFrom" type="date"></div><div><label>To</label><input autocomplete="off" id="histTo" type="date"></div></div>
     <div class="row" style="margin-top:8px"><button type="button" class="btn" id="histView" style="flex:2">View range</button><button type="button" class="btn secondary" id="histYesterday" style="flex:1">Yesterday</button><button type="button" class="btn secondary" id="histToday" style="flex:1">Today</button></div>
@@ -1529,6 +1546,7 @@ function renderHistory(){
     bindEntryButtons();
   };
   document.querySelectorAll('.month-row').forEach(b=>b.onclick=()=>{const d=document.getElementById('month-'+b.dataset.month); if(d)d.style.display=d.style.display==='none'?'':'none';});
+  document.querySelectorAll('[data-top-scope]').forEach(b=>b.onclick=()=>{topScope=b.dataset.topScope;render();});
   bindEntryButtons(); bindSeg('hist','overview');
 }
 function renderCycle(){
@@ -1659,6 +1677,22 @@ function quickPantryChips(){
 }
 function shopCurrency(){ return (state.shopping&&state.shopping.currency)==='INR'?'INR':'NPR'; }
 function fmtShopAmt(i,npr,orig){ return i&&i.cur==='INR'&&orig?`₹${fmtRs(orig)} <span class="muted">(Rs ${fmtRs(npr)})</span>`:`Rs ${fmtRs(npr)}`; }
+
+function ratesPanel(){
+  const cats=(state.itemCatalog||[]).filter(c=>(c.history||[]).length);
+  if(!cats.length) return '<div class="empty">Buy items first — rates will appear here.</div>';
+  return cats.sort((a,b)=>String(b.lastPaidDate).localeCompare(String(a.lastPaidDate))).map(c=>{
+    const h=c.history.slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const last=h[h.length-1], prev=h[h.length-2];
+    const chg=prev&&prev.perUnit?Math.round((last.perUnit-prev.perUnit)/prev.perUnit*100):null;
+    const max=Math.max(...h.map(x=>x.perUnit||0),1);
+    const bars=h.slice(-6).map(x=>`<span title="${x.date}" style="display:inline-block;width:14px;margin-right:3px;border-radius:4px 4px 0 0;background:${x===last?'var(--orange)':'var(--green)'};height:${Math.max(6,Math.round((x.perUnit||0)/max*44))}px"></span>`).join('');
+    return `<section class="card"><div class="row-between"><b>${esc(c.name)}</b><strong>Rs ${fmtRs(last.perUnit)}/${esc(c.unit||'pcs')}</strong></div>
+    <div class="muted">${chg===null?'first record':(chg>0?'▲ '+chg+'% vs last':chg<0?'▼ '+Math.abs(chg)+'% vs last':'same as last')} · avg Rs ${fmtRs(Math.round(h.reduce((a,x)=>a+(x.perUnit||0),0)/h.length))}/${esc(c.unit||'pcs')}</div>
+    <div style="display:flex;align-items:flex-end;margin:10px 0">${bars}</div>
+    ${h.slice().reverse().slice(0,5).map(x=>`<div class="kv"><span>${esc(fmtBs(x.date,state.settings.lang))} · ${x.qty} ${esc(c.unit||'')}</span><b>Rs ${fmtRs(x.perUnit)}/${esc(c.unit||'pcs')}</b></div>`).join('')}</section>`;
+  }).join('');
+}
 function shoppingPanel(){
   state.shopping=state.shopping||{items:[]};
   if(!Array.isArray(state.shopping.items)) state.shopping.items=[];
@@ -1685,6 +1719,7 @@ function shoppingPanel(){
   const tabs=`<div class="shop-top"><h1>Shopping list</h1><div class="shop-tabs" role="tablist" aria-label="Shopping list tabs">
       <button type="button" data-shop-tab="current" class="${shoppingTab==='current'?'on':''}">Current${open.length?' · '+open.length:''}</button>
       <button type="button" data-shop-tab="previous" class="${shoppingTab==='previous'?'on':''}">Previous</button>
+      <button type="button" data-shop-tab="rates" class="${shoppingTab==='rates'?'on':''}">Rates</button>
     </div></div>`;
   const previousHtml=previous.length?previous.map((list,li)=>`
     <div class="shop-prev-list">
@@ -1697,6 +1732,7 @@ function shoppingPanel(){
     </div>`).join('')
     :'<div class="empty">No previous shopping list yet — bought items will appear here.</div>';
   if(shoppingTab==='previous') return `<div>${tabs}${previousHtml}</div>`;
+  if(shoppingTab==='rates') return `<div>${tabs}${ratesPanel()}</div>`;
   let openHtml='';
   if(!open.length) openHtml='<div class="empty">🧺 List is clear — type an item above or tap a pantry staple.</div>';
   else if(sh.groupByAisle){
@@ -2914,7 +2950,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=458; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=460; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

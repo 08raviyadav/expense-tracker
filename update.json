@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.58",
-    "code": 458,
+    "version": "4.0.60",
+    "code": 460,
     "minNativeCode": 12,
-    "notes": "Gemini audit fixes",
+    "notes": "Rates and Top spend",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "9623a2aa1429cf7e417ee61d48b717f7150ae571ad542b05a0499c7209950f29"
+        "sha256": "d18ff0c99491a281f1e33b57486d0d3136c1b691e4565f9e6cf56e7f9de42fb5"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.9/AajaKati-1.2.9.apk",
     "sha256": "07fae2472200903eefc7b027bddae3e149eeb8179945a727e94a27a2b7098805"
   },
-  "signature": "KKFp7+nJf8ehk09+9Ay1ttfCxh8A44f3hMfM4Q/fPPcEhoQNwiVKOsXpTaRbNxPM8fNxU0dPDgfbVFhpgv7IAgtg6hvBGX30jXhFELo7GSOnqpG7YKNy+om3JZDetLgBWerfXVDAfQVjlb8hiaytc9P4bCjRMrixMYTd1l+60SaEjIpeo7f04oRrtPhW1r8nEamBNyaUuktHjCDXwX35OJ7GX+rbSOMxPPOS+V+okHr731H6p6M8PjPn5+GH0qqIvxwy9p9zgVN6eBQltMFHKE29U7z2CD/0jgyHmJHMppTEMv/h1jCm2lxebqhgpMbdlxDJFhh12LZowd4Be+miJHoKh4cgB36UMWUxl9tI5M0KcXFj6kPNXpPn6BnRg+rvARikNIyujyd70DcRF7/E26A4FyBRXeTyY+h7iqMarjkEpKc2Fcfiw8TnPQ0Gtk4yXlz6ZmyKw0OF853c7Vfagie648dmi2OSVX+QD5y7mV6dcXFiUXZozLrufqGR3yeU"
+  "signature": "WVsyYi4j5FGAVpyvuE1Q+cNJa1U2GloWMxAnoAnljBMg41vwgfdEOGFihue8nTzzoJDhi6G4RREeNt1BQPTSRCCoodOWuv4IKIWaNOMn5tcGdYuXgVhqRFUKTE0AAUm+0ZNjarVe/mvzol8gxTyMz/BRE2JqaVJP+GYB6/fBZLWGIbcJoJyZuAoHCzOkS53kSKERZl0RAMg7G8THx40ATQ6IKvUgQyWIgIv5GmduprC7Zt5F0ld35+5JT3vv/8XaaORzRLKqjw//HcuqSc+peNUnL6J8ewt1hnhgXlgu08L2ZRZlceYCZGbsIkp2v2uQ837SC/QovIT3qlfpNqlfOUkzH8GjzMW6SLFyzNQDhqRUZFPHKTN86BW6pw1c6AyFoanYzaLmUagXDQi+bREcngrIA4SPCe9ZcvQFShBBIO0VyiOt10GISt9SlnWdfYaqa7YOXLwBXeoWN7IJ5rtDIno0Lkfh64EzA7hEJalZ5SgNKAxzAtytTPrWS9iwzXnB"
 }
