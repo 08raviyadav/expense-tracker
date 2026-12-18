@@ -1915,7 +1915,7 @@ function bindShopping(){
     const le=$('#lpEdit'); if(le) le.onclick=()=>openShoppingEditModal(i,false);
     $('#lpCopy').onclick=()=>copyText(i.name+' '+i.qty+' '+i.unit+(i.estPrice?' ~Rs '+fmtRs(i.estPrice):''));
     $('#lpHist').onclick=()=>{ const b=document.querySelector('[data-shop-hist="'+CSS.escape(i.name)+'"]'); if(b)b.click(); };
-    $('#lpDel').onclick=()=>{ state.shopping.items=state.shopping.items.filter(x=>x.id!==i.id); saveState(); closeModal(); render(); };
+    $('#lpDel').onclick=()=>{ const idx=state.shopping.items.findIndex(x=>x.id===i.id); const [r]=state.shopping.items.splice(idx,1); saveState(); closeModal(); render(); toast(t().deleted,t().undo,()=>{state.shopping.items.splice(idx,0,r);saveState();render();}); };
   }));
   document.querySelectorAll('[data-shop-del]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.findIndex(x=>x.id===b.dataset.shopDel); if(i<0)return; const [r]=state.shopping.items.splice(i,1); saveState(); render(); toast(t().deleted,t().undo,()=>{state.shopping.items.splice(i,0,r);saveState();render();}); });
   document.querySelectorAll('[data-shop-hist]').forEach(b=>b.onclick=()=>{ const cat=catalogItem(b.dataset.shopHist);
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=467; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=468; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
