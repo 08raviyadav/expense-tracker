@@ -1925,7 +1925,7 @@ function bindShopping(){
     const item=state.shopping.items.find(x=>x.id===b.dataset.shopTick); if(!item)return;
     if(!item.bought && state.shopping.mode==='cart'){ item.inCart=!item.inCart; saveState(); render(); return; }
     if(item.bought){ if(!confirm('Untick bought item? Expense may double-count if you checkout again.')) return; const shared=item.entryId&&state.shopping.items.some(x=>x.id!==item.id&&x.entryId===item.entryId);
-      if(item.entryId&&!shared) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); });
+      if(item.entryId&&!shared) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); }); if(shared&&item.actualPrice) state.cycles.forEach(c=>{ const e=c.entries.find(x=>x.id===item.entryId); if(e)e.amount=Math.max(0,e.amount-item.actualPrice); });
       item.bought=false; item.actualPrice=0; item.entryId=null; saveState(); render(); toast(shared?'Unticked (combined bill kept)':'Unticked, expense removed'); return; }
     const cycle=activeCycle(); const cat=catalogItem(item.name);
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=469; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=470; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
