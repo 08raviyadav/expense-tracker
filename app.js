@@ -1906,13 +1906,13 @@ function bindShopping(){
   document.querySelectorAll('[data-shop-row]').forEach(el=>longPress(el,()=>{
     const i=state.shopping.items.find(x=>x.id===el.dataset.shopRow); if(!i)return;
     openModal(`<h2>${esc(i.name)}</h2><p class="muted">${i.qty} ${esc(i.unit)}${i.estPrice?' · ~Rs '+fmtRs(i.estPrice):''}</p>
-    <button class="btn block" type="button" id="lpEdit">Edit item</button>
+    <button class="btn block" type="button" id="lpEdit">Edit item</button>${!i.bought?'<button class="btn secondary block" type="button" id="lpPaid" style="margin-top:10px">Mark bought (already paid)</button>':''}
     <button class="btn secondary block" type="button" id="lpCopy" style="margin-top:10px">Copy</button>
     <button class="btn secondary block" type="button" id="lpHist" style="margin-top:10px">Price history</button>
     <button class="btn secondary block" type="button" id="lpDel" style="margin-top:10px">Remove from list</button>
     <button class="btn secondary block" type="button" id="lpClose" style="margin-top:10px">Close</button>`);
     $('#lpClose').onclick=closeModal;
-    const le=$('#lpEdit'); if(le) le.onclick=()=>openShoppingEditModal(i,false);
+    const le=$('#lpEdit'); if(le) le.onclick=()=>openShoppingEditModal(i,false); const lp=$('#lpPaid'); if(lp) lp.onclick=()=>{i.bought=true;i.inCart=false;i.actualPrice=i.actualPrice||i.estPrice||0;saveState();closeModal();render();toast('Marked bought (no expense added)');};
     $('#lpCopy').onclick=()=>copyText(i.name+' '+i.qty+' '+i.unit+(i.estPrice?' ~Rs '+fmtRs(i.estPrice):''));
     $('#lpHist').onclick=()=>{ const b=document.querySelector('[data-shop-hist="'+CSS.escape(i.name)+'"]'); if(b)b.click(); };
     $('#lpDel').onclick=()=>{ const idx=state.shopping.items.findIndex(x=>x.id===i.id); const [r]=state.shopping.items.splice(idx,1); saveState(); closeModal(); render(); toast(t().deleted,t().undo,()=>{state.shopping.items.splice(idx,0,r);saveState();render();}); };
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=468; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=469; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
