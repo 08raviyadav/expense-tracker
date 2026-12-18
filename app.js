@@ -2371,8 +2371,8 @@ function renderSettings(){
     }catch(e){ toast('Update check failed'); }
   };
   $('#resetOta').onclick=()=>{ if(window.AndroidBridge && AndroidBridge.resetOta) AndroidBridge.resetOta(); };
-  $('#expJson').onclick=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  $('#expJsonTop').onclick=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
+  $('#expJson').onclick=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
+  $('#expJsonTop').onclick=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
   const rp=$('#restorePrev'); if(rp) rp.onclick=()=>{ try{
     const migrated=migrateState(JSON.parse(localStorage.getItem('aaja-kati-prev-state')));
     if(!migrated) throw new Error('bad'); state=migrated; view='home'; saveState(); render(); toast(s.imported);
@@ -2709,7 +2709,7 @@ function compressReceipt(file){
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(file); const img=new Image();
     img.onload=()=>{ try{
-      const scale=Math.min(1,1024/Math.max(img.width,img.height));
+      const scale=Math.min(1,800/Math.max(img.width,img.height));
       const canvas=document.createElement('canvas');
       canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
       canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
@@ -2954,8 +2954,8 @@ if(typeof document!=='undefined'){
     if(ok) lpTimer=setTimeout(()=>{ try{navigator.vibrate&&navigator.vibrate(25);}catch(_){} },450);
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
-  window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=472; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=473; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
