@@ -447,7 +447,9 @@ function loadState(){
   loadedUpdatedAt=state.updatedAt||0;
   idbLoad();
 }
-function saveState(){
+function syncShoppingNotification(){ try{ const marked=(state.shopping&&state.shopping.items||[]).filter(i=>!i.bought&&i.inCart);
+ if(window.AndroidBridge&&AndroidBridge.updateShoppingNotif) AndroidBridge.updateShoppingNotif(marked.length?`To buy (${marked.length})`:'',marked.map(i=>`• ${i.name} — ${i.qty} ${i.unit}`).join('\n'),!!marked.length); }catch(e){} }
+function saveState(){ syncShoppingNotification();
   state.updatedAt=Date.now();
   try{ if(window.AndroidBridge && AndroidBridge.setReminder)
     AndroidBridge.setReminder(!!state.settings.reminder, state.settings.reminderTime||'20:00'); }catch(e){}
@@ -1679,18 +1681,19 @@ function shopCurrency(){ return (state.shopping&&state.shopping.currency)==='INR
 function fmtShopAmt(i,npr,orig){ return i&&i.cur==='INR'&&orig?`₹${fmtRs(orig)} <span class="muted">(Rs ${fmtRs(npr)})</span>`:`Rs ${fmtRs(npr)}`; }
 
 function ratesPanel(){
+  const rateOf=(c,x)=>x.paid&&x.qty?x.paid/x.qty:(x.perUnit||0); const norm=(c,v)=>c.unit==='g'?[Math.round(v*1000),'kg']:c.unit==='ml'?[Math.round(v*1000),'L']:[v,c.unit||'pcs'];
   const cats=(state.itemCatalog||[]).filter(c=>(c.history||[]).length);
   if(!cats.length) return '<div class="empty">Buy items first — rates will appear here.</div>';
   return cats.sort((a,b)=>String(b.lastPaidDate).localeCompare(String(a.lastPaidDate))).map(c=>{
     const h=c.history.slice().sort((a,b)=>a.date.localeCompare(b.date));
     const last=h[h.length-1], prev=h[h.length-2];
-    const chg=prev&&prev.perUnit?Math.round((last.perUnit-prev.perUnit)/prev.perUnit*100):null;
-    const max=Math.max(...h.map(x=>x.perUnit||0),1);
-    const bars=h.slice(-6).map(x=>`<span title="${x.date}" style="display:inline-block;width:14px;margin-right:3px;border-radius:4px 4px 0 0;background:${x===last?'var(--orange)':'var(--green)'};height:${Math.max(6,Math.round((x.perUnit||0)/max*44))}px"></span>`).join('');
-    return `<section class="card"><div class="row-between"><b>${esc(c.name)}</b><strong>Rs ${fmtRs(last.perUnit)}/${esc(c.unit||'pcs')}</strong></div>
-    <div class="muted">${chg===null?'first record':(chg>0?'▲ '+chg+'% vs last':chg<0?'▼ '+Math.abs(chg)+'% vs last':'same as last')} · avg Rs ${fmtRs(Math.round(h.reduce((a,x)=>a+(x.perUnit||0),0)/h.length))}/${esc(c.unit||'pcs')}</div>
+    const chg=prev&&rateOf(c,prev)?Math.round((rateOf(c,last)-rateOf(c,prev))/rateOf(c,prev)*100):null;
+    const max=Math.max(...h.map(x=>rateOf(c,x)),0.001);
+    const bars=h.slice(-6).map(x=>`<span title="${x.date}" style="display:inline-block;width:14px;margin-right:3px;border-radius:4px 4px 0 0;background:${x===last?'var(--orange)':'var(--green)'};height:${Math.max(6,Math.round(rateOf(c,x)/max*44))}px"></span>`).join('');
+    return `<section class="card"><div class="row-between"><b>${esc(c.name)}</b><strong>Rs ${fmtRs(norm(c,rateOf(c,last))[0])}/${norm(c,1)[1]}</strong></div>
+    <div class="muted">${chg===null?'first record':(chg>0?'▲ '+chg+'% vs last':chg<0?'▼ '+Math.abs(chg)+'% vs last':'same as last')} · avg Rs ${fmtRs(norm(c,h.reduce((a,x)=>a+rateOf(c,x),0)/h.length)[0])}/${norm(c,1)[1]}</div>
     <div style="display:flex;align-items:flex-end;margin:10px 0">${bars}</div>
-    ${h.slice().reverse().slice(0,5).map(x=>`<div class="kv"><span>${esc(fmtBs(x.date,state.settings.lang))} · ${x.qty} ${esc(c.unit||'')}</span><b>Rs ${fmtRs(x.perUnit)}/${esc(c.unit||'pcs')}</b></div>`).join('')}</section>`;
+    ${h.slice().reverse().slice(0,5).map(x=>`<div class="kv"><span>${esc(fmtBs(x.date,state.settings.lang))} · ${x.qty} ${esc(c.unit||'')}</span><b>Rs ${fmtRs(norm(c,rateOf(c,x))[0])}/${norm(c,1)[1]} <span class="muted">(paid Rs ${fmtRs(x.paid||0)})</span></b></div>`).join('')}</section>`;
   }).join('');
 }
 function shoppingPanel(){
@@ -1714,7 +1717,7 @@ function shoppingPanel(){
     return `<div class="entry ${checked?'shop-checked':''}" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick item" class="shop-check ${checked?'on':''}">${checked?'✓':''}</button>
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
     <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~${fmtShopAmt(i,i.estPrice,i.estOriginal)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
-    ${i.bought?`<span class="muted"><b>${fmtShopAmt(i,i.actualPrice||i.estPrice||0,i.actualOriginal||i.estOriginal)}</b></span>`:`<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" data-shop-minus="${i.id}" class="shop-step">−</button><button type="button" data-shop-plus="${i.id}" class="shop-step">+</button></div>`}
+    ${i.bought?`<span class="muted"><b>${fmtShopAmt(i,i.actualPrice||i.estPrice||0,i.actualOriginal||i.estOriginal)}</b></span>`:`<div class="shop-stepper"><button type="button" data-shop-minus="${i.id}" class="shop-step">−</button><button type="button" data-shop-plus="${i.id}" class="shop-step">+</button></div>`}
 </div>`; };
   const tabs=`<div class="shop-top"><h1>Shopping list</h1><div class="shop-tabs" role="tablist" aria-label="Shopping list tabs">
       <button type="button" data-shop-tab="current" class="${shoppingTab==='current'?'on':''}">Current${open.length?' · '+open.length:''}</button>
@@ -1914,7 +1917,7 @@ function bindShopping(){
   }));
   document.querySelectorAll('[data-shop-del]').forEach(b=>b.onclick=()=>{ const i=state.shopping.items.findIndex(x=>x.id===b.dataset.shopDel); if(i<0)return; const [r]=state.shopping.items.splice(i,1); saveState(); render(); toast(t().deleted,t().undo,()=>{state.shopping.items.splice(i,0,r);saveState();render();}); });
   document.querySelectorAll('[data-shop-hist]').forEach(b=>b.onclick=()=>{ const cat=catalogItem(b.dataset.shopHist);
-    openModal(`<h2>${esc(b.dataset.shopHist)} — price history</h2>${cat&&cat.history&&cat.history.length?cat.history.slice().reverse().map(h=>`<div class="kv"><span>${esc(fmtBs(h.date,state.settings.lang))} · ${h.qty} ${esc(cat.unit)}</span><b>Rs ${fmtRs(h.perUnit)}/${esc(cat.unit)}</b></div>`).join(''):'<p class="muted">No purchases recorded yet. Tick it bought and price will be remembered.</p>'}<button class="btn block" type="button" id="histClose" style="margin-top:14px">Close</button>`);
+    openModal(`<h2>${esc(b.dataset.shopHist)} — price history</h2>${cat&&cat.history&&cat.history.length?cat.history.slice().reverse().map(h=>`<div class="kv"><span>${esc(fmtBs(h.date,state.settings.lang))} · ${h.qty} ${esc(cat.unit)}</span><b>Rs ${fmtRs(Math.round((h.paid&&h.qty?h.paid/h.qty:h.perUnit)*(cat.unit==='g'||cat.unit==='ml'?1000:1)))}/${cat.unit==='g'?'kg':cat.unit==='ml'?'L':esc(cat.unit)}</b></div>`).join(''):'<p class="muted">No purchases recorded yet. Tick it bought and price will be remembered.</p>'}<button class="btn block" type="button" id="histClose" style="margin-top:14px">Close</button>`);
     $('#histClose').onclick=closeModal; });
   document.querySelectorAll('[data-shop-tick]').forEach(b=>b.onclick=()=>{
     const item=state.shopping.items.find(x=>x.id===b.dataset.shopTick); if(!item)return;
@@ -1961,7 +1964,7 @@ function bindShopping(){
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
       const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0); open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=(estTotal>0&&open.every(x=>x.estPrice>0))?Math.round(i.estPrice/estTotal*total):(estTotal>0&&i.estPrice?i.estPrice:Math.round(total/open.length));
-        if(i.actualPrice&&open.every(x=>x.estPrice>0)){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.actualPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
+        if(i.actualPrice&&open.every(x=>x.estPrice>0)){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=i.actualPrice/i.qty; c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
       archiveBoughtShoppingList(open); saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
 }
@@ -2950,7 +2953,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=460; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=464; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
