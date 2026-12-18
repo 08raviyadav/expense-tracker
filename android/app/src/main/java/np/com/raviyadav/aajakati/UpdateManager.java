@@ -15,13 +15,11 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.security.DigestOutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -33,6 +31,7 @@ import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Signed update channel.
@@ -42,8 +41,8 @@ import java.util.concurrent.Executors;
  * to Android's installer. User data is never sent anywhere. */
 public final class UpdateManager {
     static final String MANIFEST_URL = "https://aaja-kati.pages.dev/update.json";
-    static final int BUNDLED_BASIC_CODE = 412;
-    static final String BUNDLED_BASIC_VERSION = "4.0.12";
+    static final int BUNDLED_BASIC_CODE = 464;
+    static final String BUNDLED_BASIC_VERSION = "4.0.64";
     private static final String PUBLIC_KEY_B64 = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoygc0Q7vI3jSmU4BcIUlPpUU3l0/0rrNK7lygsBrr63UihfID5UUZKAwgBIJ3M3QIISRxcIOyhjgmEhmcwSXkkpICP0fuRFpDBm002p39HSMXK1Ppk8yE+WistY10tc6tdVTdwzGPAh2tBtp9Dqqtix9HYAB89rWRSDIoG/cAhYjEvLkuIBhllPdqqoMrgySuJG7gCBqHIQ+lv6l8nK6SWC/wtkbWPaXKtE7vsNkdoc7QT04VaiYrp4xmPxnYhG2Sxc9A2qY61MWtZ/PwztP97PzOAx7S9BIc3gsHzT+hHX0QId1bhF4S0e5Ah7XGheVBu204dNXQs09mDtS3t4sbesqabVUU41CSL2jwGj/5L4hKhd0tItlHYOc4k2zC/LlwDJ0h6Tn4zPmlFnWd9xsAk8SrfErtJq+c57GF9XLS7rYwTD5IAI5jhhoQFmDWoWVvxNr9VsrnP3L/PVdnnJ8dGEBqeOKUsFgNGx/1KyG5yq2M1L9YyFrv+SKYR3MrAjNAgMBAAE=";
     private static final Set<String> BASIC_FILES = new HashSet<>();
     static {
@@ -52,6 +51,8 @@ public final class UpdateManager {
         BASIC_FILES.add("app.js");
     }
 
+    private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();
+    private static boolean alive(Activity a){ return a!=null && !a.isFinishing() && !a.isDestroyed(); }
     private UpdateManager() { }
 
     static int nativeCode(Activity a) {
@@ -131,7 +132,7 @@ public final class UpdateManager {
     }
 
     static void check(Activity a, boolean manual, Runnable reload) {
-        Executors.newSingleThreadExecutor().execute(() -> {
+        EXEC.execute(() -> {
             // First launch after a fresh install: apply a basic update
             // silently and defer a feature prompt to the next launch, so a
             // new user is not asked to back up an empty hisab. Manual checks
@@ -161,7 +162,7 @@ public final class UpdateManager {
                                     + "\n\n" + basic.optString("notes")
                                     + "\n\nDownload a backup before updating?")
                             .setPositiveButton("Update now", (d, w) ->
-                                    Executors.newSingleThreadExecutor().execute(() -> {
+                                    EXEC.execute(() -> {
                                         try {
                                             downloadBasic(a, basic);
                                             a.runOnUiThread(() -> new AlertDialog.Builder(a)
@@ -240,6 +241,8 @@ public final class UpdateManager {
         prefs(a).edit().putInt("otaCode", code)
                 .putString("otaVersion", basic.optString("version"))
                 .putString("otaHashes", hashes.toString()).apply();
+        File otaRoot=new File(a.getFilesDir(),"ota"); File[] oldDirs=otaRoot.listFiles();
+        if(oldDirs!=null) for(File d:oldDirs){ if(!d.getName().equals(String.valueOf(code))) deleteRecursively(d); }
     }
 
     private static void downloadFeature(Activity a, JSONObject feature) {
@@ -247,17 +250,14 @@ public final class UpdateManager {
         progress.setMessage("Downloading Aaja Kati " + feature.optString("version") + "…");
         progress.setCancelable(false);
         progress.show();
-        Executors.newSingleThreadExecutor().execute(() -> {
+        EXEC.execute(() -> {
             try {
-                byte[] bytes = fetchBytes(feature.getString("apkUrl"), 40_000_000);
-                if (!sha256(bytes).equalsIgnoreCase(feature.getString("sha256"))) {
-                    throw new Exception("APK hash mismatch");
-                }
                 File dir = new File(a.getCacheDir(), "updates");
                 if (!dir.exists() && !dir.mkdirs()) throw new Exception("cache dir");
                 File apk = new File(dir, "update.apk");
-                try (OutputStream out = new FileOutputStream(apk)) { out.write(bytes); }
-                a.runOnUiThread(() -> { progress.dismiss(); installApk(a); });
+                String gotSha = downloadToFile(feature.getString("apkUrl"), apk, 40_000_000);
+                if (!gotSha.equalsIgnoreCase(feature.getString("sha256"))) { apk.delete(); throw new Exception("APK hash mismatch"); }
+                a.runOnUiThread(() -> { if(alive(a)){ progress.dismiss(); installApk(a); } });
             } catch (Exception e) {
                 a.runOnUiThread(() -> {
                     progress.dismiss();
@@ -268,6 +268,25 @@ public final class UpdateManager {
         });
     }
 
+    private static String downloadToFile(String url, File dest, int maxBytes) throws Exception {
+        String current=url;
+        for(int redirects=0; redirects<6; redirects++){
+            if(!current.startsWith("https://")) throw new Exception("https only");
+            HttpURLConnection conn=(HttpURLConnection)new URL(current).openConnection();
+            conn.setConnectTimeout(15000); conn.setReadTimeout(60000); conn.setInstanceFollowRedirects(false);
+            conn.setRequestProperty("User-Agent","AajaKati-Android");
+            int status=conn.getResponseCode();
+            if(status>=300 && status<400){ String loc=conn.getHeaderField("Location"); conn.disconnect(); if(loc==null) throw new Exception("bad redirect"); current=new URL(new URL(current),loc).toString(); continue; }
+            if(status!=200) throw new Exception("HTTP "+status);
+            MessageDigest md=MessageDigest.getInstance("SHA-256");
+            try(InputStream in=conn.getInputStream(); DigestOutputStream out=new DigestOutputStream(new FileOutputStream(dest),md)){
+                byte[] buf=new byte[16384]; int total=0,read;
+                while((read=in.read(buf))!=-1){ total+=read; if(total>maxBytes) throw new Exception("download too large"); out.write(buf,0,read); }
+            } finally { conn.disconnect(); }
+            StringBuilder sb=new StringBuilder(); for(byte b:md.digest()) sb.append(String.format("%02x",b)); return sb.toString();
+        }
+        throw new Exception("too many redirects");
+    }
     private static void installApk(Activity a) {
         if (Build.VERSION.SDK_INT >= 26
                 && !a.getPackageManager().canRequestPackageInstalls()) {

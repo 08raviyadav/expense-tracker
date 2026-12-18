@@ -103,6 +103,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public void setCopyable(boolean ok){ copyableTouch=ok; }
+        @JavascriptInterface public void setTheme(boolean dark){ runOnUiThread(()->{ int bg=android.graphics.Color.parseColor(dark?"#1C1917":"#FDF6EC"); getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg); getWindow().getDecorView().setSystemUiVisibility(dark?0:android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); if(webView!=null) webView.setBackgroundColor(bg); }); }
         @JavascriptInterface public String getPendingTxns(){ android.content.SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE); String v=p.getString("pending",""); p.edit().remove("pending").apply(); return v; }
         @JavascriptInterface public void openNotificationAccess(){ try{ startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }catch(Exception ignored){} }
         @JavascriptInterface public void saveFile(String name, String content, String type) {
@@ -249,6 +250,20 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> UpdateManager.resetOta(MainActivity.this,
                     MainActivity.this::loadApp));
         }
+
+        @JavascriptInterface public void updateShoppingNotif(String title, String body, boolean show) {
+            runOnUiThread(() -> {
+                android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+                if(!show){ nm.cancel(8); return; }
+                if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){ requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIF); return; }
+                if(Build.VERSION.SDK_INT>=26) nm.createNotificationChannel(new android.app.NotificationChannel("shopping","Shopping list",android.app.NotificationManager.IMPORTANCE_LOW));
+                Intent open=new Intent(MainActivity.this,MainActivity.class); open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                android.app.PendingIntent pi=android.app.PendingIntent.getActivity(MainActivity.this,8,open,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_IMMUTABLE);
+                android.app.Notification.Builder b=Build.VERSION.SDK_INT>=26?new android.app.Notification.Builder(MainActivity.this,"shopping"):new android.app.Notification.Builder(MainActivity.this);
+                b.setSmallIcon(android.R.drawable.ic_menu_agenda).setContentTitle(title).setContentText(body).setStyle(new android.app.Notification.BigTextStyle().bigText(body)).setOnlyAlertOnce(true).setContentIntent(pi);
+                nm.notify(8,b.build());
+            });
+        }
         @JavascriptInterface public void setReminder(boolean enabled, String time) {
             runOnUiThread(() -> {
                 getSharedPreferences("aaja-kati", MODE_PRIVATE).edit()
@@ -313,6 +328,8 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setBuiltInZoomControls(false);
@@ -376,7 +393,7 @@ public class MainActivity extends Activity {
         if (webView == null) { super.onBackPressed(); return; }
         webView.evaluateJavascript(
                 "(function(){var m=document.getElementById('modalRoot');" +
-                "if(m&&m.innerHTML){m.innerHTML='';return 'closed';}return 'open';})()",
+                "if(m&&m.innerHTML){if(window.__aajaCloseModal)window.__aajaCloseModal();else m.innerHTML='';return 'closed';}return 'open';})()",
                 value -> {
                     if (value == null || !value.contains("closed")) moveTaskToBack(true);
                 });
