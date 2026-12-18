@@ -1576,13 +1576,18 @@ function priceHike(cat){ if(!cat||!cat.history||cat.history.length<2) return '';
 
 function previousShoppingLists(){
   state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
+  if(!state.shoppingHistory.length&&(state.itemCatalog||[]).length){
+    const byDate={};
+    (state.itemCatalog||[]).forEach(c=>(c.history||[]).forEach(h=>{ if(!h.date)return; (byDate[h.date]=byDate[h.date]||[]).push({name:c.name,qty:h.qty||1,unit:c.unit,estPrice:h.paid||0,actualPrice:h.paid||0}); }));
+    state.shoppingHistory=Object.keys(byDate).sort().reverse().map(d=>({id:'cat-'+d,key:'cat|'+d,date:d,items:byDate[d],total:byDate[d].reduce((a,i)=>a+i.actualPrice,0)}));
+  }
   return state.shoppingHistory
     .map(l=>({...l,items:Array.isArray(l.items)?l.items:[]}))
     .filter(l=>l.items.length)
     .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
-function archiveBoughtShoppingList(){
-  const bought=(state.shopping&&state.shopping.items||[]).filter(i=>i.bought);
+function archiveBoughtShoppingList(only){
+  const bought=only||(state.shopping&&state.shopping.items||[]).filter(i=>i.bought);
   if(!bought.length) return;
   state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
   const items=bought.map(i=>({name:i.name,qty:i.qty,unit:i.unit,
@@ -1901,7 +1906,7 @@ function bindShopping(){
       if(!c){ c={id:uid(),name:item.name,unit:item.unit,buyCount:0,history:[]}; state.itemCatalog.push(c); }
       c.unit=item.unit; c.lastQty=item.qty; c.buyCount=(c.buyCount||0)+1; c.lastPricePerUnit=Math.round(paid/item.qty); c.lastPaidDate=todayIso();
       c.history=c.history||[]; c.history.push({date:todayIso(),qty:item.qty,paid,perUnit:c.lastPricePerUnit});
-      saveState(); closeModal(); render(); toast(pcur==='INR'?`Logged ₹${fmtRs(paidRaw)} = Rs ${fmtRs(paid)}`:`Logged Rs ${fmtRs(paid)}`); };
+      archiveBoughtShoppingList([item]); saveState(); closeModal(); render(); toast(pcur==='INR'?`Logged ₹${fmtRs(paidRaw)} = Rs ${fmtRs(paid)}`:`Logged Rs ${fmtRs(paid)}`); };
   });
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
   const ru=$('#shopReuse'); if(ru) ru.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items.forEach(i=>{ if(i.bought){ i.bought=false;i.inCart=false;i.actualPrice=0;i.entryId=null; const cat=catalogItem(i.name); i.estPrice=cat&&cat.lastPricePerUnit&&cat.unit===i.unit?Math.round(cat.lastPricePerUnit*i.qty):i.estPrice; } }); saveState(); render(); };
@@ -1920,7 +1925,7 @@ function bindShopping(){
       if(cycle) cycle.entries.push(entry);
       const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0); open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=(estTotal>0&&open.every(x=>x.estPrice>0))?Math.round(i.estPrice/estTotal*total):(estTotal>0&&i.estPrice?i.estPrice:Math.round(total/open.length));
         if(i.actualPrice&&open.every(x=>x.estPrice>0)){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=Math.round(i.actualPrice/i.qty); c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
-      saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
+      archiveBoughtShoppingList(open); saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
 }
 
@@ -2908,7 +2913,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=456; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=457; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
