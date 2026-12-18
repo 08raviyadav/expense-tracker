@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.66",
-    "code": 466,
+    "version": "4.0.67",
+    "code": 467,
     "minNativeCode": 12,
-    "notes": "More shopping categories",
+    "notes": "Bought untick confirm",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "1a1edc477c250c51a6bfb58e3b64ad3c51d5bef8e6a8ad72cb9cec5e0d55d572"
+        "sha256": "4569836efbc48b81f72b500291eebd3cdba3dd165b8eb759fd87a3cf9a30c24c"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "6b2310f8825607234715eeba7446b83c8b8f0dcc7f4f155cebd5cc82b92a4b8d"
+        "sha256": "9d515c7bbd081a85587689946ab32fea862b8c30dece93948d42372fb344679c"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.10/AajaKati-1.2.10.apk",
     "sha256": "951c497ea445ee5f31158b958b31e015cf51120fc614659e353c3656d76b7cf8"
   },
-  "signature": "DjbaQHpd+CTlCCMDoLPnRYNL/XpTMhr6UuMWmq9mLhpD0kKriq7izpU5KqxlHqfcUfLmPD1eGKkgxREcJRjBlsRe8xnYJp3VuEvwjlBkxbtxrRJ/Rqx4L6pqTmP3YVaTR48Oj4pQoZi5Nds49jG4a+4yW8RKqfz9/PDeTaIbYdO7I+yFY4UcIG94hm7FLa+bvYY97PE4khWkK4naU2gQkxn8v9HjLvt49skW7VMxRjiPBSMlo7Dy63l/9XY5SuduXK3SGCr3r6X5PcFvhN6eUwTqB1pHAd84eormp6kmexZpWPgoBCwBsUsxDhnkOhiaFtjRTcxqvZ5DJeC5FcGzP8WxWTbxlXWJwgM7d8ZF0PpZPZIiRL4Qw2247L9eXZG39dO0+qOKmF+TE1KfkvkePD9eAf5q7BVllTVbBgb4s4dj0yH6GansCvNejevVWy2qHQS3wNKRLa7Fo3P7Bf6c6cfRRrP9sGcuvN8Vpo+k+laIicLUUzZzX7T1IEqA+SIb"
+  "signature": "l9IWbBfVpB0CLYptFyNuLGZEmFF+GUVlg2GKz/L/1Lm5ps7BCya0eZSjoroNEKfq/+10XkN1VA/dcRuBreBbDbD5i0kFWf/bcSHM4MKBy/4Pelmg7iONq5Re9FO6I+d01ghLm3G9bzyBzTMeExb77bV5ax26NFf7B80LnS0+lVyC6V7sP+ljuTL63JmGB8Gc/Spxu0TCCgASsa6HXi/Gty+8G4ghRroSlrd1hb+2QZTkyF+UdF1wZyUsujmpMvnZ++WgKxxSFHOYSZmu6eD41LNwuAMbh+KOJIHVSw06A6rl1fC5W2AZHwhqLTdOO22n2eNwvyegtYqUbQrr5FJpGbfmaxUSCfsoi7bvsi/NNNR5BwxhtskmbrsS2wVzWujrh8bebWrTMeIvZCytMSpPP5f6gkZkd6vCRzIVYrAsvUfMlrL3t8sM/ZufSIgJXOXz/uEDitx/ophYmw5alyl4+oXy0uL+g8obYFewjMZ/aYoZRAn9uWATj40n+ZHIX5bb"
 }

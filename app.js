@@ -1716,7 +1716,7 @@ function shoppingPanel(){
   const gspent=gcat?cycle.entries.filter(e=>e.kind==='daily'&&e.categoryId===gcat.id).reduce((a,e)=>a+e.amount,0):0;
   const gremain=gcat?Math.max(0,(gcat.amount||0)-gspent):null;
   const row=i=>{ const cat=catalogItem(i.name); const checked=i.bought||(sh.mode==='cart'&&i.inCart);
-    return `<div class="entry ${checked?'shop-checked':''}" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick item" class="shop-check ${checked?'on':''}">${checked?'✓':''}</button>
+    return `<div class="entry ${checked?'shop-checked':''}" data-shop-row="${i.id}"><button type="button" data-shop-tick="${i.id}" aria-label="Tick item" class="shop-check ${i.bought?'on':checked?'sel':''}">${checked?'✓':''}</button>
     <div style="flex:1;min-width:0"><button type="button" data-shop-hist="${esc(i.name)}" style="background:none;border:0;padding:0;font:inherit;text-align:left;${i.bought?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(i.name)}</b>${priceHike(cat)}</button>
     <div class="muted"><button type="button" data-shop-qty="${i.id}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted">${i.qty} ${esc(i.unit)}</button>${i.estPrice?` · ~${fmtShopAmt(i,i.estPrice,i.estOriginal)}`:''}${cat&&cat.lastPricePerUnit?` · last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(i.unit)}`:''}</div></div>
     ${i.bought?`<span class="muted"><b>${fmtShopAmt(i,i.actualPrice||i.estPrice||0,i.actualOriginal||i.estOriginal)}</b></span>`:`<div class="shop-stepper"><button type="button" data-shop-minus="${i.id}" class="shop-step">−</button><button type="button" data-shop-plus="${i.id}" class="shop-step">+</button></div>`}
@@ -1924,7 +1924,7 @@ function bindShopping(){
   document.querySelectorAll('[data-shop-tick]').forEach(b=>b.onclick=()=>{
     const item=state.shopping.items.find(x=>x.id===b.dataset.shopTick); if(!item)return;
     if(!item.bought && state.shopping.mode==='cart'){ item.inCart=!item.inCart; saveState(); render(); return; }
-    if(item.bought){ const shared=item.entryId&&state.shopping.items.some(x=>x.id!==item.id&&x.entryId===item.entryId);
+    if(item.bought){ if(!confirm('Untick bought item? Expense may double-count if you checkout again.')) return; const shared=item.entryId&&state.shopping.items.some(x=>x.id!==item.id&&x.entryId===item.entryId);
       if(item.entryId&&!shared) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); });
       item.bought=false; item.actualPrice=0; item.entryId=null; saveState(); render(); toast(shared?'Unticked (combined bill kept)':'Unticked, expense removed'); return; }
     const cycle=activeCycle(); const cat=catalogItem(item.name);
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=466; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=467; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

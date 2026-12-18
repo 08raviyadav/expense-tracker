@@ -386,3 +386,5 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text"
 .entry .shop-check::after{content:"";position:absolute;inset:-9px}
 .shop-stepper{display:inline-flex;align-items:center;background:var(--surface2);border-radius:999px;padding:2px;gap:2px}
 .entry .shop-step{flex:0 0 28px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent}
+
+.entry .shop-check.sel{background:var(--orange)!important;border-color:var(--orange)!important;color:#fff}
