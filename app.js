@@ -464,7 +464,8 @@ function saveState(){
   idbSave();
 }
 // IndexedDB mirror: localStorage loads instantly, IDB is the durable store.
-function idbOpen(){ return new Promise((res,rej)=>{
+let _idbPromise=null;
+function idbOpen(){ if(_idbPromise) return _idbPromise; _idbPromise=new Promise((res,rej)=>{
   if(typeof indexedDB==='undefined') return rej(new Error('no idb'));
   const r=indexedDB.open('aaja-kati',2);
   r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); if(!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts'); };
@@ -1076,11 +1077,11 @@ function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_s
     $('#demoDelBtn').onclick = deleteDemo;
   } else banner.hidden = true;
   const nav = $('#bottomNav');
-  if(!cycle && view!=='settings'){ if(state.cycles.length){ nav.innerHTML=[['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]].map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join(''); nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.view==='home'||b.dataset.view==='list'){view=b.dataset.view;render();} else { const last=state.cycles[state.cycles.length-1]; last.closedAt=null; state.activeCycleId=last.id; saveState(); view=b.dataset.view; render(); } }); } else nav.innerHTML=''; if(view==='list') renderList(); else renderOnboarding(); return; }
+  if(!cycle && view!=='settings'){ if(state.cycles.length){ nav.innerHTML=[['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]].map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join(''); nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.view==='home'||b.dataset.view==='list'){view=b.dataset.view;render();} else { const last=state.cycles[state.cycles.length-1]; state.activeCycleId=last.id; saveState(); view=b.dataset.view; render(); } }); } else nav.innerHTML=''; if(view==='list') renderList(); else renderOnboarding(); return; }
   if(!cycle){ nav.innerHTML='<button type="button" id="navHome">'+esc(t().home)+'</button>'; const nh=$('#navHome'); if(nh)nh.onclick=()=>{view='home';render();}; renderSettings(); return; }
   nav.innerHTML = [['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
     .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
-  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.swipe-ghost').forEach(el=>el.remove()); const a=$('#app'); if(a){a.style.transform='';a.classList.remove('swiping');} view=b.dataset.view; render(); window.scrollTo(0,0); });
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.swipe-wrap,.swipe-ghost').forEach(el=>el.remove()); const a=$('#app'); if(a){a.style.transform='';a.classList.remove('swiping');} view=b.dataset.view; render(); window.scrollTo(0,0); });
   ({home:renderHome,list:renderList,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
 }
 
@@ -1590,12 +1591,12 @@ function archiveBoughtShoppingList(only){
   const bought=only||(state.shopping&&state.shopping.items||[]).filter(i=>i.bought);
   if(!bought.length) return;
   state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
-  const items=bought.map(i=>({name:i.name,qty:i.qty,unit:i.unit,
-    estPrice:i.estPrice||0,actualPrice:i.actualPrice||i.estPrice||0}));
-  const total=items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0);
-  const key=todayIso()+'|'+items.map(i=>[i.name,i.qty,i.unit,i.actualPrice].join(':')).join('|');
-  if(state.shoppingHistory.some(l=>l.key===key)) return;
-  state.shoppingHistory.unshift({id:uid(),key,date:todayIso(),items,total});
+  const d=todayIso(); let trip=state.shoppingHistory.find(l=>l.date===d&&!String(l.id).startsWith('cat-'));
+  if(!trip){ trip={id:uid(),key:'trip|'+d,date:d,items:[],total:0}; state.shoppingHistory.unshift(trip); }
+  bought.forEach(i=>{ const paid=i.actualPrice||i.estPrice||0;
+    if(!trip.items.some(x=>x.name===i.name&&x.qty===i.qty&&x.unit===i.unit&&x.actualPrice===paid))
+      trip.items.push({name:i.name,qty:i.qty,unit:i.unit,estPrice:i.estPrice||0,actualPrice:paid}); });
+  trip.total=trip.items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0);
   state.shoppingHistory=state.shoppingHistory.slice(0,30);
 }
 function shoppingSuggestions(query){
@@ -2789,7 +2790,7 @@ function openEntryModal(opts){
     if(receiptData&&receiptId) receiptVaultPut(receiptId,receiptData);
     const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,note:($('#eNote')?$('#eNote').value.trim():'')||null,receiptId,receipt:undefined};
     if(opts.editingId){
-      (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t){ Object.assign(t,data); healMisplacedEntries(state); } else cycle.entries.push({id:uid(),...data});})();
+      (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t){ Object.assign(t,data); healMisplacedEntries(state); } else { const tc=ensureCycleForDate(state,data.date)||cycle; tc.entries.push({id:uid(),...data}); }})();
     } else {
       const targetCycle=(data.date<cycle.start?ensureCycleForDate(state,data.date):state.cycles.find(c=>data.date>=c.start&&data.date<=c.end))||cycle;
       if(targetCycle!==cycle && data.categoryId){ const cat=cycle.fixed.find(f=>f.id===data.categoryId); if(cat) data.categoryId=categoryIdForCycle(targetCycle,cat.name); }
@@ -2913,7 +2914,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup(),null,2), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=457; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=458; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

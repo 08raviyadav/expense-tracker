@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.57",
-    "code": 457,
+    "version": "4.0.58",
+    "code": 458,
     "minNativeCode": 12,
-    "notes": "Previous shopping list fix",
+    "notes": "Gemini audit fixes",
     "files": [
       {
         "path": "index.html",
@@ -14,12 +14,12 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "de66bc036681a0f3e184b455322d9309ac2e6cfec9a038436b6fc5c5f14d17c6"
+        "sha256": "c505ce7648efcef13da8a5941edf25fe71fea37029b1395469c95705c4780144"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "f422902c0936fabc3a40302a70c5a7c1b696aa2825f14279c5200acfb8eb2b3b"
+        "sha256": "9623a2aa1429cf7e417ee61d48b717f7150ae571ad542b05a0499c7209950f29"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.9/AajaKati-1.2.9.apk",
     "sha256": "07fae2472200903eefc7b027bddae3e149eeb8179945a727e94a27a2b7098805"
   },
-  "signature": "XhAbW0xPYk7GMKY7RKySJH0hGMESaAvkYd6E9fjEuolzxxS4rIzoPO28xS4iTu++fA+PfCAifHL0DyINIt3jnXsONyWroqo785a6bKoRjz3CAeUyiDOncQMDrFQGkD++8Uz6c7gw0xuQphid2l9+vaqf9FCZ6gjTEWa6eweAgSSU167puAfF/YStHUSOJi7AT0vsRDQmr7DmqTi88t2xLLddvPD/xn/LYhgDgiwRerMu0iJLiC1V34aAG+dNqp4K0ekMkvpg+CWoYAOASZT/6vvgWCuToSFv2lps81nEAL2XaG+tflvvMkKBXrHtp7eNFc/2qq8T3TtId96Bqpn5rtlrSIktpTWSgZFiyGRPFOFTudb6ZbNweOWs+KIjtUMAaHExEiIRjWIgAwIBtmSSEE6CJw1eRmKkLPxAxxTjKP9H5iB72xcisVBG+LwAenEZhwDFKdKqBWCO18VwRh5awmzO5jy4JgNL2I0ckkksPEnp7hm5FLrisHVOB3uNAwxY"
+  "signature": "KKFp7+nJf8ehk09+9Ay1ttfCxh8A44f3hMfM4Q/fPPcEhoQNwiVKOsXpTaRbNxPM8fNxU0dPDgfbVFhpgv7IAgtg6hvBGX30jXhFELo7GSOnqpG7YKNy+om3JZDetLgBWerfXVDAfQVjlb8hiaytc9P4bCjRMrixMYTd1l+60SaEjIpeo7f04oRrtPhW1r8nEamBNyaUuktHjCDXwX35OJ7GX+rbSOMxPPOS+V+okHr731H6p6M8PjPn5+GH0qqIvxwy9p9zgVN6eBQltMFHKE29U7z2CD/0jgyHmJHMppTEMv/h1jCm2lxebqhgpMbdlxDJFhh12LZowd4Be+miJHoKh4cgB36UMWUxl9tI5M0KcXFj6kPNXpPn6BnRg+rvARikNIyujyd70DcRF7/E26A4FyBRXeTyY+h7iqMarjkEpKc2Fcfiw8TnPQ0Gtk4yXlz6ZmyKw0OF853c7Vfagie648dmi2OSVX+QD5y7mV6dcXFiUXZozLrufqGR3yeU"
 }
