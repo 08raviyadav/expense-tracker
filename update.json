@@ -24,11 +24,11 @@
     ]
   },
   "feature": {
-    "version": "1.2.11",
-    "code": 24,
-    "notes": "Sticky shopping notification",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.11/AajaKati-1.2.11.apk",
-    "sha256": "9015d4df2f1530d45b98c8c6ab0d1146edf4a23a5c0d17459ad398c93cd4db28"
+    "version": "1.2.12",
+    "code": 25,
+    "notes": "Notification reposts if cleared",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.12/AajaKati-1.2.12.apk",
+    "sha256": "cb7aaa42cf2ff49d2bf8998fecf37e02b4e9b2d0163b0e8652d84c4d2ff28646"
   },
-  "signature": "Sp3mwC5wjg1LVUfLWKZh5iCggjDCjJD7pgYGwPJb6GMIC1ff+cCtAR7jrEofiiP04NSDgs2dgNUVX20x7/ZoXMGRaIHoeCQsg1xV8fvJJoBdXcnalNacch1sHBPI7U8pJSUvPaTjrB6gBL+TbWXCdnhWFQtjzz10ieEvW7tzPbzgMpZ6Y4EGB9aYyj+N0OYdeJdWxRSfOew6/cu8Ul+sNq5pT55wDJBdBT9pLdp7/hSEhl6mJZzLZ8hf7z4iH3cfTDTAPQAN1O8E5OWDxOjvrK/H9SO8tfwpKjUkDu7bT5IFkcFrWH/9aGZRuI+FzwfgKctbVC8jZYqKdGVger36LX8tpLT2dUIOf8AU3m2YVSo4Fo5uu+MOtRnVRElbP0QZOL6DsM7GSPB75IoA9n6SpdTyV9kpnh5o4CTqqAly5UqB5JAQMn+PVmrTiwrauoGhhgxnQDXhJSfJDqSMPk6MtPHqFMw6yFPMAxGSgOlqApBDH4drW4VO1mjDmc6blzB6"
+  "signature": "N+LjLETGUmioCBdrt0nt9Hv8K/r7T37+xY6obLBTXC34cfi6GZf9nHrkyNHdhwiRUUDB37aVRyGiLN5JODTT6pnrtSiNV+PysI0ypJDwcVajMzsdkS3dM91JuiBZma1dl3Zh7dCHVuDGfaig+oX0v21huEebZWuC/pKh3CxnXwWzZsS5LASuOYmqGpfPiG7BdObHJfhN71W3yOpBAVmnYNM07F5CZQ24d6hTGgYf8ZMkGdHCjCwW3u1Gl5f0Ym0H6hrZWUTgT/DoMkWwWDdpYoKoDZpnYBC0SHTx2vYuuaJXL5xyKrDVIqwHlckdv7Sx1h9N5Pw99IbVHwHlSA+xXFrRHgQi/TxYyD+824K+55RozQ0hzSypuzOGHc7BjKQ8HgWtE8vgPnl5LG480n+ds3O41L5Iu2eepuSsXK86u0suHp9yqibuYqvHLMe6qqVjWhN7qc421NiCymLeaAJN9BlGsaic6v+BMK8r8s1EnhsnXNaI5KGpVq21KLxlKLwx"
 }
