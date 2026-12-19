@@ -391,3 +391,4 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text"
 body.kb-open .shop-checkout,body.kb-open .bottom-nav{display:none!important}
 .modal .sheet-grab{position:sticky;top:0;z-index:5}
 .modal .btn.block:last-child{position:sticky;bottom:0;z-index:5}
+.modal .sheet-title{position:sticky;top:18px;z-index:5;background:var(--surface,#fff);padding:6px 0}
