@@ -2729,7 +2729,7 @@ function openEntryModal(opts){
         <input autocomplete="off" id="eAmount" type="number" inputmode="numeric" min="1" required placeholder="0" value="${shownAmount}" aria-label="Amount">
       </div>
       <input id="eLabel" type="text" placeholder="What for? e.g. Car practice" value="${esc(opts.label||'')}" autocomplete="off">
-      ${(()=>{const bi=(opts.billItems&&opts.billItems.length?opts.billItems:(state.shopping.items||[]).filter(i=>i.entryId===opts.id).map(i=>({name:i.name,qty:i.qty,unit:i.unit,amount:i.actualPrice||0})));return bi.length?`<div><b>Items in this bill</b>${bi.map((b,idx)=>`<div class="kv"><span>${esc(b.name)} · ${b.qty} ${esc(b.unit||'')}</span><input data-bill-amt="${idx}" type="number" value="${b.amount}" style="width:90px"></div>`).join('')}<p class="muted">Change item amount, total updates on save.</p></div>`:''})()}
+      ${(()=>{const bi=(opts.billItems&&opts.billItems.length?opts.billItems:(opts.id?(state.shopping.items||[]).filter(i=>i.entryId===opts.id):[]).map(i=>({name:i.name,qty:i.qty,unit:i.unit,amount:i.actualPrice||0})));return bi.length?`<div><b>Items in this bill</b>${bi.map((b,idx)=>`<div class="kv"><span>${esc(b.name)} · ${b.qty} ${esc(b.unit||'')}</span><input data-bill-amt="${idx}" type="number" value="${b.amount}" style="width:90px"></div>`).join('')}<p class="muted">Change item amount, total updates on save.</p></div>`:''})()}
       <button type="button" id="eNoteToggle" class="note-toggle" ${opts.note?'hidden':''}>+ Add note</button>
       <textarea id="eNote" rows="2" placeholder="Note (optional) — details…" autocomplete="off" ${opts.note?'':'hidden'}>${esc(opts.note||'')}</textarea>
       <div class="form-grid">
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=474; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=475; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
