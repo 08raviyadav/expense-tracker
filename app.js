@@ -1975,9 +1975,9 @@ function renderList(){ $('#app').innerHTML=shoppingPanel();
   let scr=document.getElementById('shopCheckoutRoot');
   if(!scr){ scr=document.createElement('div'); scr.id='shopCheckoutRoot'; document.body.appendChild(scr); }
   const open=state.shopping.items.filter(i=>!i.bought);
-  const inCart=open.filter(i=>i.inCart), items=inCart.length?inCart:open;
+  const inCart=open.filter(i=>i.inCart), items=inCart;
   const est=items.reduce((a,i)=>a+(i.estPrice||0),0); const estMissing=items.some(i=>!i.estPrice);
-  scr.innerHTML=(shoppingTab==='current'&&open.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ${estMissing?'estimate not set':(shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} (Rs ${fmtRs(est)})`:`~Rs ${fmtRs(est)}`)}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
+  scr.innerHTML=(shoppingTab==='current'&&items.length)?`<div class="shop-checkout"><span><b>${items.length} item${items.length===1?'':'s'} · ${estMissing?'estimate not set':(shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} (Rs ${fmtRs(est)})`:`~Rs ${fmtRs(est)}`)}</b></span><button class="btn" type="button" id="shopBasket">Checkout ✓</button></div>`:'';
   bindShopping(); }
 
 const KHETI_CATS=['Tools','Fertilizer','Combine cutting','Seed','Labour','Tractor','Irrigation','Pesticide','Crop sale','Other'];
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=476; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=477; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
