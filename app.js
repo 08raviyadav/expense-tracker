@@ -1065,7 +1065,7 @@ function openChatPreview(items){
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
 function applyAccent(){ const raw=(state.settings&&state.settings.accent)||'#ea580c'; const c=(state.settings.theme==='dark'&&raw.toLowerCase()==='#292524')?'#a8a29e':raw; try{if(window.AndroidBridge&&AndroidBridge.setTheme)AndroidBridge.setTheme(state.settings.theme==='dark');}catch(_){} const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); const dark=state.settings.theme==='dark'; r.setProperty('--bg',dark?'#1c1917':'color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2',dark?'#3a332e':'color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border',dark?'#44403c':'color-mix(in srgb,'+c+' 22%,white)'); }
-function render(){ const _scr=document.getElementById('shopCheckoutRoot'); if(_scr)_scr.innerHTML=''; applyAccent();
+function render(){ document.body.classList.remove('kb-open'); const _scr=document.getElementById('shopCheckoutRoot'); if(_scr)_scr.innerHTML=''; applyAccent();
   document.documentElement.lang = state.settings.lang;
   document.documentElement.dataset.theme = state.settings.theme;
   $('#brandSub').textContent = t().sub;
@@ -2955,7 +2955,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=477; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=478; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
