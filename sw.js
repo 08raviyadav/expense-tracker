@@ -14,8 +14,7 @@ self.addEventListener('fetch', e=>{
   if(networkFirst){ e.respondWith(fetch(e.request).then(res=>{ if(res.ok){const c2=res.clone(); caches.open(CACHE).then(c=>c.put(e.request,c2));} return res; }).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html')))); return; }
   e.respondWith(
     caches.match(e.request, {ignoreSearch:true}).then(hit=>hit || fetch(e.request).then(res=>{
-      const copy=res.clone();
-      caches.open(CACHE).then(c=>c.put(e.request,copy));
+      if(res.ok){ const copy=res.clone(); caches.open(CACHE).then(c=>c.put(e.request,copy)); }
       return res;
     }).catch(()=>caches.match('index.html')))
   );

@@ -510,6 +510,10 @@ function idbLoad(){ idbOpen().then(db=>{ const tx=db.transaction('kv','readonly'
   }catch(e){} };
 }).catch(()=>{}); }
 function activeCycle(){ return state.cycles.find(c=>c.id===state.activeCycleId) || null; }
+function cycleOfEntry(entry){
+  if(!entry) return activeCycle();
+  return (state.cycles||[]).find(c=>(c.entries||[]).some(e=>e.id===entry.id)) || activeCycle();
+}
 function accountBalances(st){
   st=st||state;
   const bal={}; (st.accounts||[]).forEach(a=>bal[a.id]=a.openingBalance||0);
@@ -609,6 +613,18 @@ function monthlySeries(st, today){
     const bs=adToBs(pay.date); if(!bs) return;
     const row=out.find(r=>r.year===bs.year&&r.month===bs.month); if(row) row.total+=pay.amount;
   })));
+  (st.agriculture||[]).forEach(a=>{
+    const bs=adToBs(a.date); if(!bs) return;
+    const row=out.find(r=>r.year===bs.year&&r.month===bs.month); if(!row) return;
+    if(a.kind==='sale') row.income+=a.amount||0;
+    else row.total+=a.amount||0;
+  });
+  (st.transfers||[]).forEach(tr=>{
+    if(!tr.fee) return;
+    const bs=adToBs(tr.date); if(!bs) return;
+    const row=out.find(r=>r.year===bs.year&&r.month===bs.month);
+    if(row) row.total+=tr.fee;
+  });
   return out;
 }
 function dailySeries(cycle){
@@ -674,45 +690,81 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 
 // Paste-a-message parsing (from expense-tracker): manual paste only, parsed
 // on-device, always shown for review before saving. Never reads SMS/email.
-function amountOf(str){ const m=String(str).match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
+function normalizeDigits(str){
+  return String(str||'').replace(/[०-९]/g,d=>String('०१२३४५६७८९'.indexOf(d)));
+}
+function isValidIsoDate(iso){
+  const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return false;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  if(mo<1||mo>12||d<1||d>31) return false;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  return dt.getUTCFullYear()===y && dt.getUTCMonth()===mo-1 && dt.getUTCDate()===d;
+}
+function extractValidDate(raw){
+  let dm=raw.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+  if(dm){ const d=`${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`; if(isValidIsoDate(d)) return d; }
+  dm=raw.match(/\b(20\d{2})(\d{2})(\d{2})\b/);
+  if(dm){ const d=`${dm[1]}-${dm[2]}-${dm[3]}`; if(isValidIsoDate(d)) return d; }
+  dm=raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b/);
+  if(dm){ const d=`${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`; if(isValidIsoDate(d)) return d; }
+  dm=raw.match(/\b(\d{1,2})[ -](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ -](20\d{2})\b/i);
+  if(dm){ const mon=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(dm[2].slice(0,3).toLowerCase())+1;
+    const d=`${dm[3]}-${String(mon).padStart(2,'0')}-${dm[1].padStart(2,'0')}`; if(isValidIsoDate(d)) return d; }
+  return '';
+}
+function matchAccountByProvider(provider, accounts){
+  if(!provider) return null;
+  const pn=provider.toLowerCase();
+  return (accounts||[]).find(a=>{ if(!a.name) return false;
+      const an=a.name.toLowerCase();
+      return an===pn || (an.length>=3 && (pn.includes(an)||an.includes(pn))); })
+    || (accounts||[]).find(a=>provider==='Bank' && a.type==='bank') || null;
+}
+function amountOf(str){ const m=normalizeDigits(str).match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
   return m?Math.round(parseFloat(m[1].replace(/,/g,''))):0; }
 function parsePaymentMessage(text, accounts){
-  const raw=String(text||'').trim(); if(!raw) return null;
+  const raw=normalizeDigits(text).trim(); if(!raw) return null;
   const low=raw.toLowerCase();
   const providers=[['esewa','eSewa'],['khalti','Khalti'],['fonepay','FonePay'],['ime pay','IME Pay'],['connectips','connectIPS'],['nabil','Nabil Bank'],['global ime','Global IME Bank'],['nic asia','NIC Asia'],['himalayan bank','Himalayan Bank'],['everest bank','Everest Bank'],['siddhartha','Siddhartha Bank'],['machhapuchchhre','Machhapuchchhre Bank'],['prabhu bank','Prabhu Bank'],['kumari bank','Kumari Bank'],['laxmi sunrise','Laxmi Sunrise'],['sanima','Sanima Bank'],['prime bank','Prime Bank'],['bank','Bank']];
   const provider=(providers.find(([k])=>low.includes(k))||[])[1]||'';
+  // Strip balance clauses (both "balance is Rs X" and "Rs X is your balance") before matching transaction amount.
+  const amtSource=raw
+    .replace(/(?:(?:your|avl\.?|available|closing|current|total|new|ac(?:count)?)\s+)*bal(?:ance)?\s*(?:is|of|:)?\s*(?:npr|inr|rs\.?|रु|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi,' ')
+    .replace(/(?:npr|inr|rs\.?|रु|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(?:is\s+(?:your\s+)?(?:avl\.?|available|closing|current|new)?\s*bal(?:ance)?)/gi,' ');
   const amountPatterns=[
-    /(?:debited|credited|paid|payment of|received|deposited|withdrawn|transferred|sent|purchase of|amount)[:\s]*(?:npr|rs\.?|रु)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
-    /(?:npr|rs\.?|रु)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
-    /([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:npr|rs\.?|रु)/i];
-  let amount=0;
-  for(const re of amountPatterns){ const m=raw.match(re); if(m){ amount=Math.round(parseFloat(m[1].replace(/,/g,''))); if(amount>0) break; } }
-  if(!amount){ const nums=[...raw.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2})/g)].map(m=>amountOf(m[1])); if(nums.length) amount=Math.max(...nums); }
+    /(?:debited|credited|paid|payment of|received|deposited|withdrawn|transferred|sent|purchase of|amount)(?:\s+by|\s+of)?[:\s]*(?:npr|inr|rs\.?|रु|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
+    /(npr|inr|rs\.?|रु|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
+    /([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(npr|inr|rs\.?|रु|₹)/i];
+  let amount=0, currency='NPR';
+  for(let pi=0;pi<amountPatterns.length;pi++){
+    const m=amtSource.match(amountPatterns[pi]);
+    if(m){
+      const num=pi===1?m[2]:m[1];
+      const sym=(pi===1?m[1]:pi===2?m[2]:m[0])||'';
+      const parsed=Math.round(parseFloat(String(num).replace(/,/g,'')));
+      if(parsed>0){ amount=parsed; if(/₹|\binr\b/i.test(sym)) currency='INR'; break; }
+    }
+  }
+  if(!amount){ const nums=[...amtSource.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2})/g)].map(m=>amountOf(m[1])); if(nums.length) amount=Math.max(...nums); }
   if(!amount) return null;
-  const income=/(credited|received|deposited|refund|salary|cashback)/i.test(raw) && !/(debited|paid to|payment to)/i.test(raw);
+  const noParens=raw.replace(/\([^)]*\)/g,' ');
+  const isDebit=/\b(debited|paid to|payment to|payment of|withdrawn|transferred to|sent to|purchase at|purchase of)\b/i.test(noParens);
+  const income=!isDebit && /\b(credited|received|deposited|salary|cashback\s+(?:credited|received)|refund\s+(?:processed|credited|received))\b/i.test(noParens);
   let label='';
   const merchantPatterns=[
-    /(?:paid to|payment to|transferred to|sent to|purchase at|at|to)\s+([A-Za-z0-9][A-Za-z0-9 &.'-]{1,48}?)(?:\s+(?:on|via|using|ref|txn|transaction|date)\b|[.,;]|$)/i,
-    /(?:received from|credited from|from)\s+([A-Za-z0-9][A-Za-z0-9 &.'-]{1,48}?)(?:\s+(?:on|via|using|ref|txn|transaction|date)\b|[.,;]|$)/i,
-    /(?:for)\s+([A-Za-z0-9][A-Za-z0-9 &.'-]{1,48}?)(?:\s+(?:on|via|using|ref|txn|transaction|date)\b|[.,;]|$)/i];
-  for(const re of merchantPatterns){ const m=raw.match(re); if(m && !/^(your|the|a|an)$/i.test(m[1].trim())){ label=m[1].trim(); break; } }
+    /(?:paid to|payment to|transferred to|sent to|purchase at|at|to)\s+([A-Za-z0-9][A-Za-z0-9 &.'-]{1,48}?)(?:\s+(?:on|via|using|ref|txn|transaction|date)\b|[.,;(]|$)/i,
+    /(?:received from|credited from|from)\s+([A-Za-z0-9][A-Za-z0-9 &.'-]{1,48}?)(?:\s+(?:on|via|using|ref|txn|transaction|date)\b|[.,;(]|$)/i,
+    /(?:for)\s+([A-Za-z0-9][A-Za-z0-9 &.'-]{1,48}?)(?:\s+(?:on|via|using|ref|txn|transaction|date)\b|[.,;(]|$)/i];
+  for(const re of merchantPatterns){ const m=noParens.match(re); if(m && !/^(your|the|a|an)$/i.test(m[1].trim())){ label=m[1].trim(); break; } }
   if(!label) label=provider ? provider+(income?' received':' payment') : (income?'Money received':'Payment');
-  let date='';
-  let dm=raw.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
-  if(dm) date=`${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;
-  if(!date){ dm=raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b/);
-    if(dm) date=`${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`; }
-  if(!date){ dm=raw.match(/\b(\d{1,2})[ -](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ -](20\d{2})\b/i);
-    if(dm){ const mon=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(dm[2].slice(0,3).toLowerCase())+1;
-      date=`${dm[3]}-${String(mon).padStart(2,'0')}-${dm[1].padStart(2,'0')}`; } }
+  const date=extractValidDate(raw);
   const catRules=[['internet',['internet','worldlink','vianet','dishhome','subisu','ntc fiber']],['electricity',['electricity','nea','bijuli']],['recharge',['recharge','ntc','ncell','topup','top-up']],['gym',['gym','fitness']],['hostel',['rent','hostel','room']],['mess',['mess','food','restaurant','khaja']],['transport',['bus','transport','pathao','indrive','taxi']],['books',['book','notes','stationery']],['form',['exam form','form fee','lok sewa']]];
   const cat=(catRules.find(([,keys])=>keys.some(k=>low.includes(k)))||[])[0]||'';
-  const acc=(accounts||[]).find(a=>{ if(!provider||!a.name) return false;
-      const an=a.name.toLowerCase(), pn=provider.toLowerCase();
-      return an===pn || (an.length>=3 && (pn.includes(an)||an.includes(pn))); })
-    || (accounts||[]).find(a=>provider==='Bank' && a.type==='bank') || null;
-  return {kind:income?'extra_in':'daily',amount,label,provider,accountId:acc?acc.id:null,
-          date:date||null,categoryKey:cat,currency:'NPR',originalAmount:amount};
+  const acc=matchAccountByProvider(provider, accounts);
+  const originalAmount=amount;
+  return {kind:income?'extra_in':'daily',amount:toNpr(originalAmount,currency),label,provider,accountId:acc?acc.id:null,
+          date:date||null,categoryKey:cat,currency,originalAmount};
 }
 function subscriptionStatus(sub, today){
   const days=diffDays(sub.nextDue, today||todayIso());
@@ -727,31 +779,34 @@ function advanceSubscription(sub){
 // Receipt reading: PDF text layer or on-device OCR (Tesseract, vendored in
 // vendor/ocr). Receipt content never leaves the phone.
 function parseReceiptText(text, accounts){
-  const raw=String(text||'').replace(/\r/g,'').replace(/(\d)[Oo](?=\d)/g,'$10').replace(/\bNPR\b/gi,'NPR'); if(!raw.trim()) return null;
+  const raw=normalizeDigits(text).replace(/\r/g,'').replace(/(\d)[Oo](?=\d)/g,'$10').replace(/\bNPR\b/gi,'NPR'); if(!raw.trim()) return null;
   const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
   const low=raw.toLowerCase();
-  let amount=0;
+  let amount=0, currency='NPR';
   const totalPatterns=[
-    /(?:grand\s*total|net\s*total|total\s*amount|amount\s*due|balance\s*due|total\s*payable|payable\s*amount)\D{0,24}([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
-    /(?:^|\n)\s*total\D{0,24}([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
-    /(?:paid|payment)\D{0,24}(?:rs\.?|npr|रु|s)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i];
-  for(const re of totalPatterns){ const m=raw.match(re); if(m){ amount=amountOf(m[1]); if(amount>0) break; } }
+    /(?:grand\s*total|net\s*total|total\s*amount|amount\s*due|balance\s*due|total\s*payable|payable\s*amount)\D{0,24}?(npr|inr|rs\.?|रु|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
+    /(?:^|\n)\s*total(?!\s+(?:items?|qty|quantity|count|units?|pcs|discount|tax|vat|saving))\D{0,24}?(npr|inr|rs\.?|रु|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
+    /(?:paid|payment)\D{0,24}?(inr|npr|rs\.?|रु|₹|s)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i];
+  for(const re of totalPatterns){
+    const m=raw.match(re);
+    if(m){
+      const parsed=amountOf(m[2]);
+      if(parsed>0){ amount=parsed; if(m[1]&&/₹|\binr\b/i.test(m[1])) currency='INR'; break; }
+    }
+  }
   if(!amount){
-    const amounts=[...raw.matchAll(/(?:rs\.?|npr|रु)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi)]
-      .map(m=>amountOf(m[1])).filter(x=>x>0);
-    if(amounts.length) amount=Math.max(...amounts);
+    const hits=[...raw.matchAll(/(npr|inr|rs\.?|रु|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi)]
+      .map(m=>({sym:m[1],val:amountOf(m[2])})).filter(x=>x.val>0);
+    if(hits.length){
+      const best=hits.sort((a,b)=>b.val-a.val)[0];
+      amount=best.val;
+      if(/₹|\binr\b/i.test(best.sym)) currency='INR';
+    }
   }
   if(!amount){ const nums=[...raw.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2})/g)].map(m=>amountOf(m[1])); if(nums.length) amount=Math.max(...nums); }
   if(!amount) return null;
-  let date='';
-  let dm=raw.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/) || raw.match(/\b(20\d{2})(\d{2})(\d{2})\b/);
-  if(dm) date=`${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;
-  if(!date){ dm=raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b/);
-    if(dm) date=`${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`; }
-  if(!date){ dm=raw.match(/\b(\d{1,2})[ -](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ -](20\d{2})\b/i);
-    if(dm){ const mon=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(dm[2].slice(0,3).toLowerCase())+1;
-      date=`${dm[3]}-${String(mon).padStart(2,'0')}-${dm[1].padStart(2,'0')}`; } }
-  const skip=/^(tax\s*invoice|invoice|receipt|bill|cash\s*memo|pan|vat|date|time|tel|phone|address|www\.|http|transaction\s*report|charge\s*amount|npr\s*[0-9])/i;
+  const date=extractValidDate(raw);
+  const skip=/^(tax\s*invoice|invoice|receipt|bill|cash\s*memo|pan|vat|date|time|tel|phone|address|www\.|http|transaction\s*report|charge\s*amount|npr\s*[0-9]|inr\s*[0-9])/i;
   let merchant=(lines.find(l=>l.length>=3 && !skip.test(l) && /[A-Za-z]/.test(l) && !/total|amount|paid/i.test(l))||'').replace(/^[^A-Za-z0-9]+/,'').slice(0,60);
   const catRules=[
     ['internet',['internet','worldlink','vianet','dishhome','subisu','fiber']],
@@ -770,11 +825,12 @@ function parseReceiptText(text, accounts){
     ['electronics',['electronics','mobile shop','computer','laptop','gadget']]];
   const cat=(catRules.find(([,keys])=>keys.some(k=>low.includes(k)))||[])[0]||'';
   const provider=/e\s?sewa|eseva/i.test(raw)?'eSewa':/khalti/i.test(raw)?'Khalti':
-    /fonepay/i.test(raw)?'FonePay':/ime\s*pay/i.test(raw)?'IME Pay':'';
-  const acc=(accounts||[]).find(a=>provider && a.name.toLowerCase()===provider.toLowerCase())||null;
-  return {kind:'daily',amount,label:merchant||(cat?cat[0].toUpperCase()+cat.slice(1):'Receipt'),
+    /fonepay/i.test(raw)?'FonePay':/ime\s*pay/i.test(raw)?'IME Pay':/nabil/i.test(raw)?'Nabil Bank':/\bbank\b/i.test(raw)?'Bank':'';
+  const acc=matchAccountByProvider(provider, accounts);
+  const originalAmount=amount;
+  return {kind:'daily',amount:toNpr(originalAmount,currency),label:merchant||(cat?cat[0].toUpperCase()+cat.slice(1):'Receipt'),
           date:date||null,categoryKey:cat,provider,accountId:acc?acc.id:null,
-          currency:'NPR',originalAmount:amount,receiptText:raw.slice(0,2000)};
+          currency,originalAmount,receiptText:raw.slice(0,2000)};
 }
 async function extractPdfText(arrayBuffer){
   const bytes=new Uint8Array(arrayBuffer);
@@ -916,28 +972,37 @@ function cleanChatLabel(raw){
   return label.replace(/\b\w/g,c=>c.toUpperCase());
 }
 function parseChatExpenses(text, accounts, categories, today){
-  const raw=String(text||'').trim(); if(!raw) return [];
+  const raw=normalizeDigits(text).trim(); if(!raw) return [];
+  const extractedDate=extractValidDate(raw);
+  // Mask dates (2026-12-07, 07/12/2026) and times (10:30, 7:45 pm) with spaces of the same length
+  // so indices stay aligned with raw and dates/times are never turned into fake expenses.
+  const masked=raw
+    .replace(/\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b/g,m=>' '.repeat(m.length))
+    .replace(/\b\d{1,2}[-/]\d{1,2}[-/]20\d{2}\b/g,m=>' '.repeat(m.length))
+    .replace(/\b\d{1,2}:\d{2}(?:\s*(?:am|pm))?\b/gi,m=>' '.repeat(m.length));
   const amountRe=/(₹|rs\.?|npr|inr)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(k|rs\.?|npr|inr|₹)?/gi;
-  const durations=[...raw.matchAll(/(\d+)\s*(months?|mahina|years?|barsa)\b/gi)]
+  const durations=[...masked.matchAll(/(\d+)\s*(months?|mahina|years?|barsa)\b/gi)]
     .map(d=>({index:d.index,months:parseInt(d[1],10)*(/year|barsa/i.test(d[2])?12:1)}));
-  const matches=[...raw.matchAll(amountRe)].filter(m=>{
-    const before=raw.slice(Math.max(0,m.index-12),m.index).toLowerCase();
-    const after=raw.slice(m.index+m[0].length,m.index+m[0].length+16).toLowerCase();
+  const unitAfterRe=/^\s*(?:months?|mahina|years?|barsa|days?|din|hrs?|hours?|mins?|minutes?|kg|kilo|gms?|grams?|g|ml|ltr|litres?|liters?|l|pkts?|packs?|packets?|dozen|doz|pcs?|pieces?)\b/i;
+  const matches=[...masked.matchAll(amountRe)].filter(m=>{
+    const before=masked.slice(Math.max(0,m.index-12),m.index).toLowerCase();
+    const after=masked.slice(m.index+m[0].length,m.index+m[0].length+16).toLowerCase();
     if(/(20\d{2}[-/]?)$/.test(before.trim())) return false;
-    // "3 months", "2 years", "5 days/kg/pieces" are durations/quantities, not money
-    if(/^\s*(months?|mahina|years?|barsa|days?|din|kg|litres?|liters?|pieces?|pcs)\b/.test(after)) return false;
+    const hasCurrency=!!(m[1]||(m[3]&&!/^k$/i.test(m[3])));
+    // "3 months", "200g", "1.5L", "2 packets" are durations/quantities, not money
+    if(!hasCurrency && unitAfterRe.test(after)) return false;
     return true;
   });
   if(!matches.length) return [];
-  const date=/yesterday|hijo/i.test(raw)?addDays(today||todayIso(),-1):(today||todayIso());
+  const date=/yesterday|hijo/i.test(raw)?addDays(today||todayIso(),-1):(extractedDate||(today||todayIso()));
   const out=[];
   matches.forEach((m,i)=>{
     const prevEnd=i?matches[i-1].index+matches[i-1][0].length:0;
-    let descriptor=raw.slice(prevEnd,m.index);
+    let descriptor=masked.slice(prevEnd,m.index);
     // Amount-first form: "Rs 375 sandwich and espresso"
     if(cleanChatLabel(descriptor)==='Expense'){
-      const nextStart=i+1<matches.length?matches[i+1].index:raw.length;
-      descriptor=raw.slice(m.index+m[0].length,nextStart)
+      const nextStart=i+1<matches.length?matches[i+1].index:masked.length;
+      descriptor=masked.slice(m.index+m[0].length,nextStart)
         .replace(/\b(and|ani|ra)\b.*$/i,'');
     }
     const label=cleanChatLabel(descriptor);
@@ -1151,7 +1216,13 @@ function renderOnboarding(prefill){
 }
 
 function startDemo(){
-  try{ if(!localStorage.getItem('aaja-kati-pre-demo')) localStorage.setItem('aaja-kati-pre-demo', JSON.stringify(serializeState(state))); }catch(e){}
+  try{
+    if(!localStorage.getItem('aaja-kati-pre-demo')){
+      const snap=JSON.stringify(serializeState(state));
+      localStorage.setItem('aaja-kati-pre-demo', snap);
+      idbOpen().then(db=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(snap,'pre-demo'); }).catch(()=>{});
+    }
+  }catch(e){ toast('Could not back up current data — demo cancelled'); return; }
   state.cycles = state.cycles.filter(c=>!c.demo); state.transfers=[]; state.udharo=[]; state.events=[]; state.subscriptions=(state.subscriptions||[]).filter(x=>!x.demo);
   const today = todayIso(), s = t();
   // Spec worked example: 20,000 in, 11,000 fixed, 2,560 spent in first 7 days
@@ -1233,11 +1304,12 @@ function openSpendList(title, entries){
   const groups=groupSpendEntries(list);
   const total=list.reduce((a,e)=>a+e.amount,0);
   openModal(`<h2>${esc(title)}</h2><p class="muted">${list.length} item(s) · Total Rs ${fmtRs(total)}</p>
-  ${groups.length?groups.map((g,i)=>{const cat=g.categoryId&&activeCycle()?activeCycle().fixed.find(f=>f.id===g.categoryId):null;
-    return `<div class="kv" data-entry-row="${g.items[0].id}"><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b></span></div>
-    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
+  ${groups.length?groups.map((g,i)=>{const owner=cycleOfEntry(g.items[0]); const cat=g.categoryId&&owner?owner.fixed.find(f=>f.id===g.categoryId):null;
+    const single=g.items.length===1;
+    return `<div class="kv" data-group-toggle="${i}" ${single?`data-entry-row="${g.items[0].id}"`:''}><span>${esc(g.label)}${g.items.length>1?` <b>×${g.items.length}</b>`:''}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${g.member?` <span class="muted">· ${esc(g.member)}</span>`:''}<br><small class="muted">${g.items.length>1?'Tap to see dates':esc(fmtBs(g.items[0].date,state.settings.lang))+' · '+esc(fmtAd(g.items[0].date))}</small></span><span style="text-align:right"><b>Rs ${fmtRs(g.total)}</b></span></div>
+    <div id="spendGroup${i}" hidden>${g.items.map(e=>`<div class="kv" data-entry-row="${e.id}" style="padding-left:14px"><span class="muted">${esc(fmtBs(e.date,state.settings.lang))} · ${esc(fmtAd(e.date))}</span><span><b>Rs ${fmtRs(e.amount)}</b></span></div>`).join('')}</div>`;}).join(''):'<div class="empty">Nothing spent yet</div>'}
   <button class="btn block" type="button" id="spendListClose" style="margin-top:16px">Close</button>`);
-  document.querySelectorAll('#modalRoot [data-entry-row]').forEach((b,i)=>b.onclick=()=>{ const d=$('#spendGroup'+i); if(d) d.hidden=!d.hidden; });
+  document.querySelectorAll('#modalRoot [data-group-toggle]').forEach(b=>b.onclick=()=>{ const d=$('#spendGroup'+b.dataset.groupToggle); if(d) d.hidden=!d.hidden; });
   bindEntryButtons();
   $('#spendListClose').onclick=closeModal;
 }
@@ -1323,20 +1395,25 @@ function openPendingInbox(){
   $('#pendingClose').onclick=()=>{ closeModal(); render(); };
 }
 function checkPendingTxns(){ try{ if(window.AndroidBridge&&AndroidBridge.getPendingTxns){ const raw=AndroidBridge.getPendingTxns(); if(raw){
+  let incoming=[]; let ackIds=null;
+  try{ const parsed=JSON.parse(raw); if(Array.isArray(parsed)){ incoming=parsed.map(x=>typeof x==='string'?x:(x&&x.body||'')).filter(Boolean); ackIds=parsed.filter(x=>x&&x.id).map(x=>x.id); } }
+  catch(_){ incoming=raw.split('\n---\n'); }
   const before=(state.pendingTxns||[]).length;
-  state.pendingTxns=cleanPendingTxns((state.pendingTxns||[]).concat(raw.split('\n---\n'))); saveState();
+  state.pendingTxns=cleanPendingTxns((state.pendingTxns||[]).concat(incoming)); saveState();
+  if(ackIds && ackIds.length && AndroidBridge.ackPendingTxns){ try{ AndroidBridge.ackPendingTxns(JSON.stringify(ackIds)); }catch(_){} }
   if(state.pendingTxns.length!==before && typeof view!=='undefined' && view==='home') render();
 } } }catch(e){} }
 function renderHome(){ state.pendingTxns=cleanPendingTxns(state.pendingTxns); setTimeout(checkPendingTxns,600);
   const s=t(), cycle=activeCycle(), today=todayIso(), c=compute(cycle,today);
   const lang=state.settings.lang;
   const todayEntries=cycle.entries.filter(e=>e.date===today).slice().reverse();
-  const expenseOnly=cycle.expenseOnly||c.totalReceived===0;
-  const spentCycle=cycle.entries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
+  const expenseOnly=c.totalReceived===0;
+  const spentCycle=cycle.entries.filter(e=>e.kind==='daily'&&e.date>=cycle.start&&e.date<=cycle.end).reduce((a,e)=>a+e.amount,0);
   const spentTodayActual=todayEntries.filter(e=>e.kind==='daily').reduce((a,e)=>a+e.amount,0);
   const elapsedDays=Math.max(1,diffDays(today,cycle.start)+1);
   const recent=cycle.entries.filter(e=>e.kind==='daily'&&e.date>=cycle.start&&e.date<=cycle.end).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-  const nextEvent=state.events.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const upcomingEvents=state.events.filter(ev=>ev.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  const nextEvent=upcomingEvents[0]||state.events.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   const evStats=nextEvent?eventStats(nextEvent):null;
   const billsDue=state.subscriptions.filter(x=>subscriptionStatus(x).days<=7).length;
   const heroLabel=expenseOnly?'Spent today ›':(c.poolLeft<=0?s.paisaSakiyo:(isFamily()?'Household safe to spend today':s.remainingToday));
@@ -1390,7 +1467,8 @@ function renderHome(){ state.pendingTxns=cleanPendingTxns(state.pendingTxns); se
   bindEntryButtons();
 }
 function entryRow(e){
-  const cat = e.categoryId && activeCycle() ? activeCycle().fixed.find(f=>f.id===e.categoryId) : null;
+  const owner = cycleOfEntry(e);
+  const cat = e.categoryId && owner ? owner.fixed.find(f=>f.id===e.categoryId) : null;
   const acc = e.accountId ? state.accounts.find(a=>a.id===e.accountId) : null;
   const rd=receiptDataFor(e);
   return `<div class="entry" data-entry-row="${e.id}">${(e.receiptId||rd)?`<button type="button" class="receipt-thumb" data-receipt="${e.id}" aria-label="View receipt">${rd&&!rd.startsWith('data:application/pdf')?`<img src="${rd}" alt="">`:'<span class="receipt-pdf">Receipt</span>'}</button>`:''}<div>${esc(e.label||'—')}${cat?` <span class="muted">· ${esc(cat.name)}</span>`:''}${acc?` <span class="muted">· ${esc(acc.name)}</span>`:''}${e.member?` <span class="muted">· ${esc(e.member)}</span>`:''}${e.note?`<div class="muted" style="font-size:12px">📝 ${esc(e.note)}</div>`:''}${e.createdAt?`<div class="muted" style="font-size:12px">${new Date(e.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div>`:''}</div>
@@ -1503,10 +1581,18 @@ function renderHistory(){
       <section class="card" style="margin-top:6px">${byDay[day].slice().reverse().map(e=>entryRow(e)).join('')}</section>`;
   }).join('') : `<div class="empty">${esc(s.noToday)}</div>`) + `</div>`;
   document.querySelectorAll('[data-bar-date],[data-bar-month]').forEach(el=>el.onclick=e=>{ if(!e.target.classList.contains('col-bar')) return;
-    let list=[]; const all=state.cycles.flatMap(c=>c.entries);
-    if(el.dataset.barDate) list=all.filter(e=>e.date===el.dataset.barDate);
-    else if(el.dataset.barMonth){ const [y,m]=el.dataset.barMonth.split('-').map(Number); list=all.filter(e=>{const b=adToBs(e.date); return b&&b.year===y&&b.month===m;}); }
-    if(list.length) openModal('<h2>Transactions</h2>'+(()=>{const g={}; list.forEach(e=>{const k=(e.label||'').toLowerCase(); if(!g[k]) g[k]={...e,count:0,total:0}; g[k].count++; g[k].total+=e.amount;}); return Object.values(g).map(e=>entryRow({...e,label:e.label+(e.count>1?' ×'+e.count:''),amount:e.total})).join('');})()+'<div class="row-between"><strong>Total</strong><strong>Rs '+fmtRs(list.reduce((a,e)=>a+e.amount,0))+'</strong></div><button class="btn block" type="button" id="chartTxnClose">Close</button>'); const cc=$("#chartTxnClose"); if(cc) cc.onclick=closeModal; bindEntryButtons();
+    let list=[]; const all=state.cycles.flatMap(c=>c.entries||[]).filter(x=>!memberFilter||x.member===memberFilter);
+    if(el.dataset.barDate) list=all.filter(x=>x.date===el.dataset.barDate);
+    else if(el.dataset.barMonth){ const [y,m]=el.dataset.barMonth.split('-').map(Number); list=all.filter(x=>{const b=adToBs(x.date); return b&&b.year===y&&b.month===m;}); }
+    if(list.length){
+      const expTot=list.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0);
+      const incTot=list.filter(x=>x.kind==='extra_in').reduce((a,x)=>a+x.amount,0);
+      openModal('<h2>Transactions</h2>'+list.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>entryRow(x)).join('')+
+        '<div class="row-between"><strong>Total spent</strong><strong>Rs '+fmtRs(expTot)+'</strong></div>'+
+        (incTot?'<div class="row-between"><span>Income</span><strong class="in">+Rs '+fmtRs(incTot)+'</strong></div>':'')+
+        '<button class="btn block" type="button" id="chartTxnClose">Close</button>');
+      const cc=$("#chartTxnClose"); if(cc) cc.onclick=closeModal; bindEntryButtons();
+    }
   });
   document.querySelectorAll('[data-pie-slice]').forEach(el=>el.onclick=()=>{
     selectedPieCategory=selectedPieCategory===el.dataset.pieSlice?'':el.dataset.pieSlice; renderHistory();
@@ -1534,6 +1620,7 @@ function renderHistory(){
     $('#searchResults').innerHTML=`<div class="day-head"><span>${esc(fmtBs(d,lang))} · ${esc(fmtAd(d))}</span><span>Rs ${fmtRs(tot)}</span></div>`+(all.length?all.map(x=>entryRow(x)).join(''):'<div class="empty">No expenses this date</div>');
     bindEntryButtons(); };
   $('#histView').onclick=()=>{ const f=$('#histFrom').value,t2=$('#histTo').value; if(!f||!t2)return;
+    if(f>t2){ toast(t().invalidDates); return; }
     const all=state.cycles.flatMap(c=>c.entries||[]).filter(x=>x.date>=f&&x.date<=t2).sort((a,b)=>a.date<b.date?1:-1);
     const tot=all.filter(x=>x.kind==='daily').reduce((a,x)=>a+x.amount,0);
     $('#historyList').style.display='none';
@@ -1592,7 +1679,7 @@ function accountOptions(selected){
 }
 
 const STARTER_GROCERIES=[['Dal',1,'kg'],['Chini',1,'kg'],['Masala',1,'pkt'],['Chamal',5,'kg'],['Tel',1,'L'],['Nun',1,'pkt'],['Atta',2,'kg'],['Sabun',1,'pcs'],['Dudh',1,'L'],['Anda',12,'pcs']];
-function catalogItem(name){ return (state.itemCatalog||[]).find(c=>c.name.toLowerCase()===name.toLowerCase()); }
+function catalogItem(name){ const k=normalizeItemLabel(name); return (state.itemCatalog||[]).find(c=>normalizeItemLabel(c.name)===k); }
 function priceHike(cat){ if(!cat||!cat.history||cat.history.length<2) return ''; const a=cat.history[cat.history.length-2].perUnit,b=cat.history[cat.history.length-1].perUnit; if(!a||a===b) return ''; const pct=Math.round((b-a)/a*100); return pct>0?` <span class="neg">↑${pct}%</span>`:` <span style="color:#16a34a">↓${Math.abs(pct)}%</span>`; }
 
 function previousShoppingLists(){
@@ -1645,9 +1732,9 @@ const SHOP_AISLES=[
  ['meat','🥩 Meat, Fish & Protein',/\b(?:chicken|murga|mutton|khasi|bakra|buff|pork|meat|masu|fish|machha|machhli|prawn|egg|eggs|anda|soya|soyabean|nutrela|tofu|whey|protein)\b|मासु|कुखुरा|खसी|माछा|अण्डा/i],
  ['dairy','🥛 Dairy & Bakery',/\b(?:dudh|doodh|milk|amul|sudha|ddc|dahi|curd|yogurt|lassi|paneer|khoya|butter|makkhan|cheese|cream|bread|pauroti|bun|toast)\b|दूध|दही|पनिर|मक्खन|पाउरोटी/i],
  ['nuts','🥜 Nuts, Seeds & Dry Fruits',/\b(?:pumpkin\s*seeds?|sunflower\s*seeds?|flax\s*seeds?|chia|sesame|til|badam|almond|kaju|cashew|pista|walnut|akhrot|kismis|raisin|khajur|dates|anjeer|fig|makhana|peanut|moongphali|chironji|seeds?)\b|बदाम|काजु|किसमिस|तिल|मखाना/i],
- ['tarkari','🥦 Tarkari (Vegetables)',/\b(?:alu|aloo|potato|pyaj|pyaaj|onion|golbheda|tamatar|tomato|saag|palungo|palak|methi|banda|cabbage|cauli|gobi|bhindi|lauka|lauki|ghiya|nenua|matar|peas|carrot|gajar|mula|muli|radish|simi|beans|karela|parwal|parora|brinjal|baigan|bhanta|eggplant|capsicum|shimla|broccoli|mushroom|chyau|cucumber|kheera|kakro|pumpkin|kaddu|farsi|kera|kela|banana|apple|seb|syau|mango|aam|orange|suntala|grapes|angur|papaya|mewa|anar|watermelon|tarbuj|guava|amrud|lemon|nimbu|kagati|lasun|garlic|aduwa|adrak|ginger|khursani|mirchi|chilli|dhaniya|coriander|pudina|mint|tarkari|fruit|veg|vegetable)\b|आलु|प्याज|गोलभेडा|टमाटर|साग|केरा|स्याउ|आँप|सुन्तला|अदुवा|लसुन|खुर्सानी|धनिया|कागती|तरकारी/i],
  ['fruits','🍎 Fruits',/\b(?:kera|kela|banana|apple|seb|syau|mango|aam|orange|suntala|grapes|angur|papaya|mewa|anar|pomegranate|watermelon|tarbuj|guava|amrud|lemon|nimbu|kagati|pineapple|bhuikatrahar|lichi|litchi|kiwi|pear|naspati|peach|aadu|plum|aalubakhada|fruit)\b|केरा|स्याउ|आँप|सुन्तला|अंगुर|मेवा|अनार|तरबुज|अम्बा|कागती/i],
- ['grains','🌾 Dal & Grains',/\b(?:dal|daal|arhar|rahar|masoor|musuro|moong|mung|urad|chamal|chawal|rice|gehu|chiura|poha|aata|atta|aashirvaad|sattu|maida|suji|besan|daliya|chana|rajma|bhatmas|lentil|oats|pasta|peanut|badam|kaju|kismis|almond|walnut)\b|दाल|चामल|गहुँ|चिउरा|आटा|सत्तु|मैदा|सुजी|चना|राजमा/i],
+ ['tarkari','🥦 Tarkari (Vegetables)',/\b(?:alu|aloo|potato|pyaj|pyaaj|onion|golbheda|tamatar|tomato|saag|palungo|palak|methi|banda|cabbage|cauli|gobi|bhindi|lauka|lauki|ghiya|nenua|matar|peas|carrot|gajar|mula|muli|radish|simi|beans|karela|parwal|parora|brinjal|baigan|bhanta|eggplant|capsicum|shimla|broccoli|mushroom|chyau|cucumber|kheera|kakro|pumpkin|kaddu|farsi|lasun|garlic|aduwa|adrak|ginger|khursani|mirchi|chilli|dhaniya|coriander|pudina|mint|tarkari|veg|vegetable)\b|आलु|प्याज|गोलभेडा|टमाटर|साग|अदुवा|लसुन|खुर्सानी|धनिया|तरकारी/i],
+ ['grains','🌾 Dal & Grains',/\b(?:dal|daal|arhar|rahar|masoor|musuro|moong|mung|urad|chamal|chawal|rice|gehu|chiura|poha|aata|atta|aashirvaad|sattu|maida|suji|besan|daliya|chana|rajma|bhatmas|lentil|oats|pasta)\b|दाल|चामल|गहुँ|चिउरा|आटा|सत्तु|मैदा|सुजी|चना|राजमा/i],
  ['other','🧺 Other',null]];
 function guessAisle(name,override){ if(override&&SHOP_AISLES.some(a=>a[0]===override)) return override; const hit=SHOP_AISLES.find(([, ,re])=>re&&re.test(String(name||''))); return hit?hit[0]:'other'; }
 function aisleLabel(id){ const hit=SHOP_AISLES.find(a=>a[0]===id); return hit?hit[1]:'🧺 Other'; }
@@ -1683,19 +1770,25 @@ function shopCurrency(){ return (state.shopping&&state.shopping.currency)==='INR
 function fmtShopAmt(i,npr,orig){ return i&&i.cur==='INR'&&orig?`₹${fmtRs(orig)} <span class="muted">(Rs ${fmtRs(npr)})</span>`:`Rs ${fmtRs(npr)}`; }
 
 function ratesPanel(){
-  const rateOf=(c,x)=>x.paid&&x.qty?x.paid/x.qty:(x.perUnit||0); const norm=(c,v)=>c.unit==='g'?[Math.round(v*1000),'kg']:c.unit==='ml'?[Math.round(v*1000),'L']:[v,c.unit||'pcs'];
+  const rateOf=(c,x)=>{
+    const u=x.unit||c.unit||'pcs';
+    const raw=x.paid&&x.qty?x.paid/x.qty:(x.perUnit||0);
+    return u==='g'?raw*1000:u==='ml'?raw*1000:raw;
+  };
+  const dispUnit=c=>{ const u=c.unit||'pcs'; return u==='g'?'kg':u==='ml'?'L':u; };
   const cats=(state.itemCatalog||[]).filter(c=>(c.history||[]).length);
   if(!cats.length) return '<div class="empty">Buy items first — rates will appear here.</div>';
   return cats.sort((a,b)=>String(b.lastPaidDate).localeCompare(String(a.lastPaidDate))).map(c=>{
     const h=c.history.slice().sort((a,b)=>a.date.localeCompare(b.date));
     const last=h[h.length-1], prev=h[h.length-2];
+    const unitLabel=dispUnit(c);
     const chg=prev&&rateOf(c,prev)?Math.round((rateOf(c,last)-rateOf(c,prev))/rateOf(c,prev)*100):null;
     const max=Math.max(...h.map(x=>rateOf(c,x)),0.001);
     const bars=h.slice(-6).map(x=>`<span title="${x.date}" style="display:inline-block;width:14px;margin-right:3px;border-radius:4px 4px 0 0;background:${x===last?'var(--orange)':'var(--green)'};height:${Math.max(6,Math.round(rateOf(c,x)/max*44))}px"></span>`).join('');
-    return `<section class="card"><div class="row-between"><b>${esc(c.name)}</b><strong>Rs ${fmtRs(norm(c,rateOf(c,last))[0])}/${norm(c,1)[1]}</strong></div>
-    <div class="muted">${chg===null?'first record':(chg>0?'▲ '+chg+'% vs last':chg<0?'▼ '+Math.abs(chg)+'% vs last':'same as last')} · avg Rs ${fmtRs(norm(c,h.reduce((a,x)=>a+rateOf(c,x),0)/h.length)[0])}/${norm(c,1)[1]}</div>
+    return `<section class="card"><div class="row-between"><b>${esc(c.name)}</b><strong>Rs ${fmtRs(Math.round(rateOf(c,last)))}/${esc(unitLabel)}</strong></div>
+    <div class="muted">${chg===null?'first record':(chg>0?'▲ '+chg+'% vs last':chg<0?'▼ '+Math.abs(chg)+'% vs last':'same as last')} · avg Rs ${fmtRs(Math.round(h.reduce((a,x)=>a+rateOf(c,x),0)/h.length))}/${esc(unitLabel)}</div>
     <div style="display:flex;align-items:flex-end;margin:10px 0">${bars}</div>
-    ${h.slice().reverse().slice(0,5).map(x=>`<div class="kv"><span>${esc(fmtBs(x.date,state.settings.lang))} · ${x.qty} ${esc(c.unit||'')}</span><b>Rs ${fmtRs(norm(c,rateOf(c,x))[0])}/${norm(c,1)[1]} <span class="muted">(paid Rs ${fmtRs(x.paid||0)})</span></b></div>`).join('')}</section>`;
+    ${h.slice().reverse().slice(0,5).map(x=>`<div class="kv"><span>${esc(fmtBs(x.date,state.settings.lang))} · ${x.qty} ${esc(x.unit||c.unit||'')}</span><b>Rs ${fmtRs(Math.round(rateOf(c,x)))}/${esc(unitLabel)} <span class="muted">(paid Rs ${fmtRs(x.paid||0)})</span></b></div>`).join('')}</section>`;
   }).join('');
 }
 function shoppingPanel(){
@@ -1753,8 +1846,8 @@ function shoppingPanel(){
       <button type="button" id="shopOpts" class="shop-icon-btn" aria-label="Shopping options">⋯</button></div>
       <div class="shop-hero-amt">${estMissing?`Estimate not set <small>${open.filter(i=>!i.estPrice).length} of ${open.length} items</small>`:(shopCurrency()==='INR'?`~₹${fmtRs(Math.round(est/INR_TO_NPR))} <small>(Rs ${fmtRs(est)})</small>`:`~Rs ${fmtRs(est)} <small>remaining</small>`)}</div>
       <div class="shop-progress"><div style="width:${pct}%"></div></div><div class="shop-mode" style="margin-top:10px"><button type="button" data-shop-cur="NPR" class="${shopCurrency()==='NPR'?'active':''}">NPR</button><button type="button" data-shop-cur="INR" class="${shopCurrency()==='INR'?'active':''}">INR</button></div>
-      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-hero-sub">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
-      ${gcat&&gcat.amount&&gremain>0?`<div class="shop-hero-sub">${esc(gcat.name)} budget left Rs ${fmtRs(gremain)}${est>gremain?' · over by Rs '+fmtRs(est-gremain):''}</div>`:''}
+      ${(()=>{ const inr=cycle?cycle.entries.filter(e=>e.kind==='daily'&&e.currency==='INR').reduce((a,e)=>a+(e.originalAmount||0),0):0; return inr?`<div class="shop-hero-sub">₹${fmtRs(inr)} INR spent this cycle ≈ Rs ${fmtRs(toNpr(inr,'INR'))}</div>`:''; })()}
+      ${gcat&&gcat.amount?`<div class="shop-hero-sub">${esc(gcat.name)} budget ${gremain>0?'left Rs '+fmtRs(gremain):'finished'}${est>gremain?' · over by Rs '+fmtRs(est-gremain):''}</div>`:''}
     </div>
     <form id="shopAddForm">
       <div class="shop-quick"><input id="shopAdd" type="text" placeholder="chini 1kg · dudh 2L 220" autocomplete="off">
@@ -1830,7 +1923,9 @@ function bindShopping(){
   document.querySelectorAll('[data-shop-prev-add]').forEach(b=>b.onclick=()=>{
     const [li,ii]=b.dataset.shopPrevAdd.split(':').map(Number);
     const i=previousShoppingLists()[li]&&previousShoppingLists()[li].items[ii]; if(!i)return;
-    shoppingTab='current'; addShoppingItem(i.name,i.qty||1,i.unit||'pcs',i.actualPrice||i.estPrice||0);
+    const prevCur=i.cur==='INR'?'INR':'NPR';
+    const prevAmt=prevCur==='INR'?(i.actualOriginal||i.estOriginal||Math.round((i.actualPrice||i.estPrice||0)/INR_TO_NPR)):(i.actualPrice||i.estPrice||0);
+    shoppingTab='current'; addShoppingItem(i.name,i.qty||1,i.unit||'pcs',prevAmt,prevCur);
   });
   document.querySelectorAll('[data-shop-prev-addall]').forEach(b=>b.onclick=()=>{
     const list=previousShoppingLists()[Number(b.dataset.shopPrevAddall)]; if(!list)return;
@@ -1947,7 +2042,7 @@ function bindShopping(){
       state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(item.name);
       if(!c){ c={id:uid(),name:item.name,unit:item.unit,buyCount:0,history:[]}; state.itemCatalog.push(c); }
       c.unit=item.unit; c.lastQty=item.qty; c.buyCount=(c.buyCount||0)+1; c.lastPricePerUnit=paid/item.qty; c.lastPaidDate=todayIso();
-      c.history=c.history||[]; c.history.push({date:todayIso(),qty:item.qty,paid,perUnit:c.lastPricePerUnit});
+      c.history=c.history||[]; c.history.push({date:todayIso(),qty:item.qty,unit:item.unit,paid,perUnit:c.lastPricePerUnit});
       archiveBoughtShoppingList([item]); saveState(); closeModal(); render(); toast(pcur==='INR'?`Logged ₹${fmtRs(paidRaw)} = Rs ${fmtRs(paid)}`:`Logged Rs ${fmtRs(paid)}`); };
   });
   const cl=$('#shopClear'); if(cl) cl.onclick=()=>{ archiveBoughtShoppingList(); state.shopping.items=state.shopping.items.filter(i=>!i.bought); saveState(); render(); };
@@ -1965,8 +2060,12 @@ function bindShopping(){
       const bcur=$('#bkCur').value, total=toNpr(totalRaw,bcur);
       const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:'Kirana bill ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null};
       if(cycle) cycle.entries.push(entry);
-      const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0); open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id; i.actualPrice=(estTotal>0&&open.every(x=>x.estPrice>0))?Math.round(i.estPrice/estTotal*total):(estTotal>0&&i.estPrice?i.estPrice:Math.round(Math.max(0,total-estTotal)/Math.max(1,open.filter(x=>!x.estPrice).length)));
-        if(i.actualPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.lastPricePerUnit=i.actualPrice/i.qty; c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
+      const estTotal=open.reduce((a,i)=>a+(i.estPrice||0),0);
+      const unestCount=open.filter(x=>!x.estPrice).length;
+      const allEst=open.every(x=>x.estPrice>0);
+      open.forEach(i=>{ i.bought=true; i.inCart=false; i.entryId=entry.id;
+        i.actualPrice=(estTotal>0&&(allEst||estTotal>total))?(i.estPrice?Math.round(i.estPrice/estTotal*total):0):(estTotal>0&&i.estPrice?i.estPrice:Math.round(Math.max(0,total-estTotal)/Math.max(1,unestCount)));
+        if(i.actualPrice){ state.itemCatalog=state.itemCatalog||[]; let c=catalogItem(i.name); if(!c){c={id:uid(),name:i.name,unit:i.unit,buyCount:0,history:[]};state.itemCatalog.push(c);} c.unit=i.unit; c.lastQty=i.qty; c.lastPricePerUnit=i.actualPrice/i.qty; c.lastPaidDate=todayIso(); c.buyCount=(c.buyCount||0)+1; c.history=c.history||[]; c.history.push({date:todayIso(),qty:i.qty,unit:i.unit,paid:i.actualPrice,perUnit:c.lastPricePerUnit}); } });
       entry.billItems=open.map(i=>({id:i.id,name:i.name,qty:i.qty,unit:i.unit,amount:i.actualPrice||0})); archiveBoughtShoppingList(open); saveState(); closeModal(); render(); toast(bcur==='INR'?'Bill logged ₹'+fmtRs(totalRaw)+' = Rs '+fmtRs(total):'Bill logged Rs '+fmtRs(total)); };
   };
 }
@@ -2200,7 +2299,8 @@ function openEventItemModal(ev,existing){
   document.querySelectorAll('[data-item-chip]').forEach(c=>c.onclick=()=>{ $('#eiName').value=c.dataset.itemChip; });
   $('#eiForm').onsubmit=e=>{ e.preventDefault();
     const name=$('#eiName').value.trim(), total=parseInt($('#eiTotal').value,10)||0;
-    const advance=Math.min(total,parseInt($('#eiAdvance').value,10)||0);
+    const rawAdv=parseInt($('#eiAdvance').value,10)||0;
+    const advance=total>0?Math.min(total,rawAdv):rawAdv;
     if(!name||total<0) return;
     if(existing){ existing.name=name; existing.total=total;
       if(advance>0) existing.payments.push({id:uid(),amount:advance,accountId:$('#eiAccount').value||null,date:$('#eiDate').value||today});
@@ -2389,15 +2489,39 @@ function renderSettings(){
     catch(err){ toast(s.importFail); }
   };
   $('#impFile').onchange=e=>{
-    const file=e.target.files[0]; if(!file) return;
+    const file=e.target.files[0]; e.target.value=''; if(!file) return;
+    const finishImport=async p=>{
+      const migrated=migrateState(p); if(!migrated) throw new Error('bad');
+      state=migrated; const n=normalizeReceipts(state); await Promise.all(n.jobs); await preloadReceipts(state);
+      view='home'; saveState(); render(); toast(s.imported);
+    };
     file.text().then(async txt=>{
-      try{ let p=JSON.parse(txt);
+      try{
+        const p=JSON.parse(txt);
         if(p && p.format==='aaja-kati-encrypted-v1'){
-          const pass=$('#backupPass').value; if(!pass) throw new Error('pass');
-          p=await decryptBackup(p,pass);
+          const pass=$('#backupPass').value;
+          if(pass){ await finishImport(await decryptBackup(p,pass)); return; }
+          openModal(`<h2>${esc(s.encryptedBackup)}</h2>
+            <p class="muted">${esc(s.passphrase)}</p>
+            <input id="impPassInput" type="password" autocomplete="current-password" placeholder="${esc(s.passphrase)}">
+            <p id="impPassErr" class="muted" role="alert"></p>
+            <div class="row" style="margin-top:14px">
+              <button class="btn secondary" type="button" id="impPassCancel">${esc(s.cancel)}</button>
+              <button class="btn" type="button" id="impPassOk">${esc(s.importJson)}</button>
+            </div>`);
+          $('#impPassCancel').onclick=closeModal;
+          $('#impPassOk').onclick=async ()=>{
+            try{
+              const pw=$('#impPassInput').value;
+              if(!pw){ $('#impPassErr').textContent=s.passphrase; return; }
+              await finishImport(await decryptBackup(p,pw));
+              closeModal();
+            }catch(_){ $('#impPassErr').textContent='Wrong passphrase or corrupted backup'; }
+          };
+          setTimeout(()=>{ const el=$('#impPassInput'); if(el) el.focus({preventScroll:true}); },50);
+          return;
         }
-        const migrated=migrateState(p); if(!migrated) throw new Error('bad');
-        state=migrated; const n=normalizeReceipts(state); await Promise.all(n.jobs); await preloadReceipts(state); view='home'; saveState(); render(); toast(s.imported);
+        await finishImport(p);
       }catch(err){ toast(s.importFail); }
     });
   };
@@ -2693,14 +2817,18 @@ function openSubscriptionModal(sub){
     <p class="muted" style="margin:8px 0 0;font-size:13px">Already paid = reminder only, no expense added.</p>
     <label for="subCategory">Category</label><select id="subCategory"><option value="">Daily expense</option>${cycle.fixed.map(f=>`<option value="${f.id}" ${sub&&sub.categoryId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
     <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="subCancel">${esc(s.cancel)}</button><button class="btn" type="submit">${esc(s.save)}</button></div></form>`);
+  let dueManual=false;
   const upd=()=>{$('#subDueBs').textContent='· '+fmtBs($('#subDue').value,state.settings.lang);};
-  $('#subDue').onchange=upd; upd(); $('#subCancel').onclick=closeModal;
+  const syncFromLastPaid=()=>{ if($('#subLastPaid').value && !dueManual){ $('#subDue').value=addBsMonths($('#subLastPaid').value,parseInt($('#subEvery').value,10)||1); upd(); } };
+  $('#subDue').onchange=()=>{ dueManual=true; upd(); };
+  $('#subLastPaid').onchange=()=>{ dueManual=false; syncFromLastPaid(); };
+  $('#subEvery').onchange=syncFromLastPaid;
+  upd(); $('#subCancel').onclick=closeModal;
   $('#subForm').onsubmit=e=>{e.preventDefault();
     const data={name:$('#subName').value.trim(),amount:parseInt($('#subAmount').value,10)||0,
       everyMonths:parseInt($('#subEvery').value,10)||1,nextDue:$('#subDue').value||todayIso(),
       accountId:$('#subAccount').value||null,categoryId:$('#subCategory').value||null,
       lastPaid:$('#subLastPaid').value||null};
-    if(data.lastPaid) data.nextDue=addBsMonths(data.lastPaid,data.everyMonths);
     if(!data.name||data.amount<=0)return;
     if(sub) Object.assign(sub,data); else state.subscriptions.push({id:uid(),...data});
     saveState(); closeModal(); render(); toast(s.saved);};
@@ -2759,10 +2887,19 @@ function openEntryModal(opts){
     </form>`);
   const upd=()=>{ $('#eDateBs').textContent='· '+fmtBs($('#eDate').value,state.settings.lang); };
   $('#eDate').onchange=upd; upd(); bindConversion('eAmount','eCurrency');
-  $('#eLabel').onchange=()=>{ const past=state.cycles.flatMap(c=>c.entries).filter(e=>e.label&&e.label.toLowerCase()===$('#eLabel').value.trim().toLowerCase()).pop();
-    if(past){ if(past.categoryId && $('#eCategory') && [...$('#eCategory').options].some(o=>o.value===past.categoryId)) $('#eCategory').value=past.categoryId;
-      if(past.accountId) $('#eAccount').value=past.accountId;
-      if(!$('#eAmount').value) $('#eAmount').value=past.originalAmount||past.amount; } };
+  $('#eLabel').onchange=()=>{
+    const key=normalizeItemLabel($('#eLabel').value); if(!key) return;
+    const past=state.cycles.flatMap(c=>(c.entries||[]).filter(e=>e.kind===opts.kind&&normalizeItemLabel(e.label)===key).map(e=>({c,e}))).pop();
+    if(past){
+      if(opts.kind==='daily' && past.e.categoryId && $('#eCategory')){
+        const pcat=(past.c.fixed||[]).find(f=>f.id===past.e.categoryId);
+        const match=pcat?activeCycle().fixed.find(f=>normalizeItemLabel(f.name)===normalizeItemLabel(pcat.name)):null;
+        if(match) $('#eCategory').value=match.id;
+      }
+      if(past.e.accountId) $('#eAccount').value=past.e.accountId;
+      if(!$('#eAmount').value) $('#eAmount').value=past.e.originalAmount||past.e.amount;
+    }
+  };
   $('#eCancel').onclick=closeModal;
   const nt=$('#eNoteToggle'); if(nt) nt.onclick=()=>{ nt.hidden=true; const n=$('#eNote'); n.hidden=false; n.focus({preventScroll:true}); };
   const eCat=$('#eCategory'); if(eCat) eCat.onchange=()=>{ const inp=$('#eNewCategory'); if(inp){ inp.hidden=eCat.value!=='create:__new'; if(!inp.hidden) inp.focus({preventScroll:true}); } };
@@ -2814,10 +2951,11 @@ function openEntryModal(opts){
   if(opts.scanReceipt) setTimeout(()=>$('#eReceipt').click(),80);
   setTimeout(()=>{ const a=$('#eAmount'); a.focus({preventScroll:true}); a.select(); },50);
   const saveEntry=e=>{ if(e) e.preventDefault(); try{
-    const originalAmount=parseInt($('#eAmount').value,10);
-    if(!originalAmount||originalAmount<=0){ $('#eError').textContent=s.invalidAmount; return; }
+    const originalAmountRaw=parseInt($('#eAmount').value,10);
+    if(!originalAmountRaw||originalAmountRaw<=0){ $('#eError').textContent=s.invalidAmount; return; }
     const currency=$('#eCurrency').value;
-    const amount=toNpr(originalAmount,currency); // all totals stay in NPR
+    let originalAmount=originalAmountRaw;
+    let amount=toNpr(originalAmount,currency); // all totals stay in NPR
     const cycle=activeCycle();
     let entryCategoryId=opts.kind==='daily'?($('#eCategory').value||null):null;
     if(entryCategoryId&&entryCategoryId.startsWith('create:')){
@@ -2829,31 +2967,58 @@ function openEntryModal(opts){
     }
     const receiptId=receiptData?(receiptData===(opts.receipt||receiptCache.get(opts.receiptId))&&opts.receiptId?opts.receiptId:uid()):null;
     if(receiptData&&receiptId) receiptVaultPut(receiptId,receiptData);
-    const _ba=[...document.querySelectorAll('[data-bill-amt]')]; if(_ba.length) amount=_ba.reduce((a,x)=>a+(parseInt(x.value,10)||0),0); const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,note:($('#eNote')?$('#eNote').value.trim():'')||null,receiptId,receipt:undefined};
+    const _ba=[...document.querySelectorAll('[data-bill-amt]')];
+    let updatedBillItems=null;
+    if(_ba.length){
+      amount=_ba.reduce((a,x)=>a+Math.max(0,parseInt(x.value,10)||0),0);
+      originalAmount=currency==='INR'?Math.round(amount/INR_TO_NPR):amount;
+      const srcBill=(opts.billItems&&opts.billItems.length)?opts.billItems:(opts.id?(state.shopping.items||[]).filter(i=>i.entryId===opts.id).map(i=>({id:i.id,name:i.name,qty:i.qty,unit:i.unit,amount:i.actualPrice||0})):[]);
+      updatedBillItems=srcBill.map((b,idx)=>{
+        const nextAmt=Math.max(0,parseInt((_ba[idx]||{}).value,10)||0);
+        if(b.id && state.shopping && Array.isArray(state.shopping.items)){
+          const si=state.shopping.items.find(i=>i.id===b.id);
+          if(si) si.actualPrice=nextAmt;
+        }
+        return {...b,amount:nextAmt};
+      });
+    }
+    const data={kind:opts.kind,label:$('#eLabel').value.trim(),amount,currency,originalAmount,date:$('#eDate').value||today,categoryId:entryCategoryId,member:opts.kind==='daily'&&$('#eMember')?($('#eMember').value||null):null,accountId:$('#eAccount').value||null,note:($('#eNote')?$('#eNote').value.trim():'')||null,receiptId,receipt:undefined};
+    if(updatedBillItems) data.billItems=updatedBillItems;
+    let savedEntry=null;
+    let targetCycle=cycle;
     if(opts.editingId){
-      (()=>{let t=cycle.entries.find(x=>x.id===opts.editingId); if(!t) for(const c of state.cycles){t=(c.entries||[]).find(x=>x.id===opts.editingId); if(t) break;} if(t){ Object.assign(t,data); healMisplacedEntries(state); } else { const tc=ensureCycleForDate(state,data.date)||cycle; tc.entries.push({id:uid(),...data}); }})();
+      let found=cycle.entries.find(x=>x.id===opts.editingId);
+      if(!found) for(const c of state.cycles){ found=(c.entries||[]).find(x=>x.id===opts.editingId); if(found){ targetCycle=c; break; } }
+      if(found){ Object.assign(found,data); savedEntry=found; healMisplacedEntries(state); }
+      else { targetCycle=ensureCycleForDate(state,data.date)||cycle; savedEntry={id:uid(),...data}; targetCycle.entries.push(savedEntry); }
     } else {
-      const targetCycle=(data.date<cycle.start?ensureCycleForDate(state,data.date):state.cycles.find(c=>data.date>=c.start&&data.date<=c.end))||cycle;
+      targetCycle=(data.date<cycle.start?ensureCycleForDate(state,data.date):state.cycles.find(c=>data.date>=c.start&&data.date<=c.end))||cycle;
       if(targetCycle!==cycle && data.categoryId){ const cat=cycle.fixed.find(f=>f.id===data.categoryId); if(cat) data.categoryId=categoryIdForCycle(targetCycle,cat.name); }
-      targetCycle.entries.push({id:uid(),...data});
-      if(opts.presetId && currency==='NPR'){
-        const p=activePresets().find(x=>x.id===opts.presetId);
-        if(p && p.id!=='other') p.amount=amount;
-      }
+      savedEntry={id:uid(),...data};
+      targetCycle.entries.push(savedEntry);
     }
-    if(data.label&&(data.categoryId||data.member)){
-      const cat=cycle.fixed.find(f=>f.id===data.categoryId);
-      rectifySameItemEntries(state,data.label,cat?cat.name:null,data.member||null);
-    }
+    if(data.kind==='extra_in' && targetCycle) targetCycle.expenseOnly=false;
+    const chosenCat=data.categoryId ? ((targetCycle.fixed||[]).find(f=>f.id===data.categoryId)||(cycle.fixed||[]).find(f=>f.id===data.categoryId)) : null;
+    const key=normalizeItemLabel(data.label);
+    const otherMatches=(data.kind==='daily'&&key&&(chosenCat||data.member))
+      ? state.cycles.flatMap(c=>(c.entries||[]).filter(x=>x!==savedEntry&&x.kind==='daily'&&normalizeItemLabel(x.label)===key).map(x=>{
+          const xc=(c.fixed||[]).find(f=>f.id===x.categoryId);
+          return (chosenCat&&(!xc||normalizeItemLabel(xc.name)!==normalizeItemLabel(chosenCat.name)))||(data.member&&x.member!==data.member);
+        })).filter(Boolean).length
+      : 0;
     if(typeof opts.onSave==='function') opts.onSave();
     saveState(); closeModal(); render();
     let msg=s.saved;
     if(receiptData && receiptData!==(opts.receipt||receiptCache.get(opts.receiptId))){
-      const savedEntry=cycle.entries.find(x=>x.receiptId===receiptId);
       const where=saveReceiptToDevice(savedEntry,receiptData);
       if(where) msg='Saved · receipt in '+where;
     }
-    toast(msg); }catch(err){ $('#eError').textContent='Save failed: '+(err&&err.message||err); } };
+    if(otherMatches>0){
+      toast(msg,`Update ${otherMatches} older`,()=>{
+        rectifySameItemEntries(state,data.label,chosenCat?chosenCat.name:null,data.member||null);
+        saveState(); render(); toast(`Updated ${otherMatches} older item(s)`);
+      });
+    } else toast(msg); }catch(err){ $('#eError').textContent='Save failed: '+(err&&err.message||err); } };
   $('#entryForm').onsubmit=saveEntry; $('#eSave').onclick=saveEntry;
 }
 function openFixedModal(fixed){
@@ -3027,8 +3192,9 @@ if(typeof document!=='undefined'){
   // Evening reminder: notify once when opened after reminder time with nothing logged.
   try{
     const cycle=activeCycle(), today=todayIso();
+    const nowNpt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
     if(state.settings.reminder && cycle && 'Notification' in window && Notification.permission==='granted' &&
-       new Date().toTimeString().slice(0,5) >= state.settings.reminderTime &&
+       nowNpt >= state.settings.reminderTime &&
        !cycle.entries.some(e=>e.kind==='daily'&&e.date===today) &&
        localStorage.getItem('aaja-kati-reminded')!==today){
       new Notification('Aaja Kati?', {body:t().reminderBanner, icon:'icons/icon-192.png'});
@@ -3044,4 +3210,4 @@ if(typeof module!=='undefined' && module.exports){
 }
 if(typeof document!=='undefined'){document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>document.body.classList.remove('kb-open'),150));}
 
-if(typeof window!=='undefined')window.__aajaPurchased=()=>{state.shopping.items.forEach(i=>{if(!i.bought&&(i.inCart||i.remind)){i.bought=true;i.inCart=false;i.remind=false;}});saveState();render();};
+if(typeof window!=='undefined')window.__aajaPurchased=()=>{ if(!state.shopping||!Array.isArray(state.shopping.items))return; state.shopping.items.forEach(i=>{if(!i.bought&&(i.inCart||i.remind)){i.bought=true;i.inCart=false;i.remind=false;}});saveState();render();};

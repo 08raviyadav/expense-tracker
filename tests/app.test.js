@@ -408,3 +408,68 @@ test('Backdated entry before first cycle creates its BS month cycle (Kartik case
   assert.strictEqual(healMisplacedEntries(st),0); // idempotent, no second Kartik cycle
   assert.strictEqual(st.cycles.length,3);
 });
+
+test('Payment parser: ignores balance before amount, supports Devanagari/INR, handles refund policy wording', ()=>{
+  const accounts=[{id:'nabil',name:'Nabil Bank',type:'bank'},{id:'esewa',name:'eSewa',type:'wallet'}];
+  const balFirst=parsePaymentMessage('Dear customer, Rs 5,000 is your balance. NPR 250 debited at Bhatbhateni.',accounts);
+  assert.strictEqual(balFirst.amount,250);
+  assert.strictEqual(balFirst.kind,'daily');
+  assert.strictEqual(balFirst.label,'Bhatbhateni');
+  const devanagari=parsePaymentMessage('रु १,२०० paid to WorldLink via eSewa on २०२६-१२-०७. Balance रु ५,०००',accounts);
+  assert.strictEqual(devanagari.amount,1200);
+  assert.strictEqual(devanagari.date,'2026-12-07');
+  assert.strictEqual(devanagari.accountId,'esewa');
+  const inr=parsePaymentMessage('Paid ₹500 to Amazon',accounts);
+  assert.strictEqual(inr.currency,'INR');
+  assert.strictEqual(inr.originalAmount,500);
+  assert.strictEqual(inr.amount,800);
+  const policy=parsePaymentMessage('Rs 500 paid to Daraz (refund policy)',accounts);
+  assert.strictEqual(policy.kind,'daily');
+  assert.strictEqual(policy.label,'Daraz');
+});
+
+test('Chat parser: skips times, dates, and quantity units while extracting explicit date', ()=>{
+  const t1=parseChatExpenses('bought coffee at 10:30 for Rs 200',[],[],'2026-12-07');
+  assert.strictEqual(t1.length,1);
+  assert.strictEqual(t1[0].amount,200);
+  const t2=parseChatExpenses('2026-12-05 bought tea Rs 30',[],[],'2026-12-07');
+  assert.strictEqual(t2.length,1);
+  assert.strictEqual(t2[0].amount,30);
+  assert.strictEqual(t2[0].date,'2026-12-05');
+  const t3=parseChatExpenses('bought 200g badam Rs 400 and petrol 1.5L Rs 250 and milk 2 packets 120',[],[],'2026-12-07');
+  assert.deepStrictEqual(t3.map(x=>x.amount),[400,250,120]);
+});
+
+test('Receipt parser: excludes total items, rejects invalid dates, supports INR and fuzzy bank match', ()=>{
+  const r1=parseReceiptText('Total items: 5\nAmount NPR 500\nDate: 2026-13-05\nPaid via Nabil Bank',[{id:'n1',name:'Nabil',type:'bank'}]);
+  assert.strictEqual(r1.amount,500);
+  assert.strictEqual(r1.date,null);
+  assert.strictEqual(r1.accountId,'n1');
+  const r2=parseReceiptText('Supermart\nGrand Total ₹500',[]);
+  assert.strictEqual(r2.currency,'INR');
+  assert.strictEqual(r2.amount,800);
+});
+
+test('guessAisle routes fruits to fruits aisle and nuts to nuts aisle', ()=>{
+  assert.strictEqual(guessAisle('Apple'),'fruits');
+  assert.strictEqual(guessAisle('Banana'),'fruits');
+  assert.strictEqual(guessAisle('Kera'),'fruits');
+  assert.strictEqual(guessAisle('Aloo'),'tarkari');
+  assert.strictEqual(guessAisle('Badam'),'nuts');
+  assert.strictEqual(guessAisle('Peanut'),'nuts');
+});
+
+test('monthlySeries includes agriculture entries and transfer fees', ()=>{
+  const st={
+    cycles:[],
+    events:[],
+    agriculture:[
+      {kind:'expense',amount:1500,date:'2026-12-06'},
+      {kind:'sale',amount:4000,date:'2026-12-06'}
+    ],
+    transfers:[{amount:1000,fee:25,date:'2026-12-06'}]
+  };
+  const series=monthlySeries(st,'2026-12-06');
+  assert.strictEqual(series[7].total,1525);
+  assert.strictEqual(series[7].income,4000);
+});

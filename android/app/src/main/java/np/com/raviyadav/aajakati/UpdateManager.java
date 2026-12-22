@@ -147,15 +147,17 @@ public final class UpdateManager {
                 JSONObject feature = manifest.getJSONObject("feature");
                 int featureCode = feature.getInt("code");
                 int basicCode = basic.getInt("code");
-                if (featureCode > nativeCode(a)) {
-                    if (!fresh) a.runOnUiThread(() -> showFeatureDialog(a, feature));
+                int skippedFeature = prefs(a).getInt("skippedFeatureCode", 0);
+                boolean showFeature = featureCode > nativeCode(a) && (manual || featureCode > skippedFeature);
+                if (showFeature) {
+                    if (!fresh) a.runOnUiThread(() -> { if (alive(a)) showFeatureDialog(a, feature); });
                 } else if (basicCode > currentBasicCode(a)
                         && basic.optInt("minNativeCode", 0) <= nativeCode(a)) {
                     if (fresh) {
                         downloadBasic(a, basic);
-                        a.runOnUiThread(reload);
+                        a.runOnUiThread(() -> { if (alive(a)) reload.run(); });
                     } else
-                    a.runOnUiThread(() -> new AlertDialog.Builder(a)
+                    a.runOnUiThread(() -> { if (!alive(a)) return; new AlertDialog.Builder(a)
                             .setTitle("Basic update available")
                             .setMessage("Aaja Kati basic update " + basic.optString("version")
                                     + " is ready over the air."
@@ -165,17 +167,17 @@ public final class UpdateManager {
                                     EXEC.execute(() -> {
                                         try {
                                             downloadBasic(a, basic);
-                                            a.runOnUiThread(() -> new AlertDialog.Builder(a)
+                                            a.runOnUiThread(() -> { if (!alive(a)) return; new AlertDialog.Builder(a)
                                                     .setTitle("Basic update ready")
                                                     .setMessage("Restart the app view now?")
                                                     .setPositiveButton("Restart now",
                                                             (d2, w2) -> reload.run())
                                                     .setNegativeButton("Later", null)
-                                                    .show());
+                                                    .show(); });
                                         } catch (Exception e) {
-                                            a.runOnUiThread(() -> Toast.makeText(a,
+                                            a.runOnUiThread(() -> { if (alive(a)) Toast.makeText(a,
                                                     "Update download failed. Try again.",
-                                                    Toast.LENGTH_LONG).show());
+                                                    Toast.LENGTH_LONG).show(); });
                                         }
                                     }))
                             .setNeutralButton("Download backup", (d, w) -> {
@@ -184,20 +186,21 @@ public final class UpdateManager {
                                 }
                             })
                             .setNegativeButton("Later", null)
-                            .show());
+                            .show(); });
                 } else if (manual) {
-                    a.runOnUiThread(() -> Toast.makeText(a,
-                            "Aaja Kati is up to date", Toast.LENGTH_SHORT).show());
+                    a.runOnUiThread(() -> { if (alive(a)) Toast.makeText(a,
+                            "Aaja Kati is up to date", Toast.LENGTH_SHORT).show(); });
                 }
             } catch (Exception e) {
-                if (manual) a.runOnUiThread(() -> Toast.makeText(a,
+                if (manual) a.runOnUiThread(() -> { if (alive(a)) Toast.makeText(a,
                         "Update check failed. Check internet and try again.",
-                        Toast.LENGTH_LONG).show());
+                        Toast.LENGTH_LONG).show(); });
             }
         });
     }
 
     private static void showFeatureDialog(Activity a, JSONObject feature) {
+        int code = feature.optInt("code", 0);
         new AlertDialog.Builder(a)
                 .setTitle("Feature update available")
                 .setMessage("Aaja Kati " + feature.optString("version")
@@ -210,7 +213,9 @@ public final class UpdateManager {
                 .setNeutralButton("Download backup", (d, w) -> {
                     if (a instanceof MainActivity) ((MainActivity) a).downloadBackup();
                 })
-                .setNegativeButton("Later", null)
+                .setNegativeButton("Later", (d, w) -> {
+                    if (code > 0) prefs(a).edit().putInt("skippedFeatureCode", code).apply();
+                })
                 .show();
     }
 
@@ -246,6 +251,7 @@ public final class UpdateManager {
     }
 
     private static void downloadFeature(Activity a, JSONObject feature) {
+        if (!alive(a)) return;
         ProgressDialog progress = new ProgressDialog(a);
         progress.setMessage("Downloading Aaja Kati " + feature.optString("version") + "…");
         progress.setCancelable(false);
@@ -257,12 +263,14 @@ public final class UpdateManager {
                 File apk = new File(dir, "update.apk");
                 String gotSha = downloadToFile(feature.getString("apkUrl"), apk, 40_000_000);
                 if (!gotSha.equalsIgnoreCase(feature.getString("sha256"))) { apk.delete(); throw new Exception("APK hash mismatch"); }
-                a.runOnUiThread(() -> { if(alive(a)){ progress.dismiss(); installApk(a); } });
+                a.runOnUiThread(() -> { if(alive(a)){ try{ progress.dismiss(); }catch(Exception ignored){} installApk(a); } });
             } catch (Exception e) {
                 a.runOnUiThread(() -> {
-                    progress.dismiss();
-                    Toast.makeText(a, "Update download failed. Try again.",
-                            Toast.LENGTH_LONG).show();
+                    if (alive(a)) {
+                        try { progress.dismiss(); } catch (Exception ignored) { }
+                        Toast.makeText(a, "Update download failed. Try again.",
+                                Toast.LENGTH_LONG).show();
+                    }
                 });
             }
         });

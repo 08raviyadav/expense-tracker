@@ -55,6 +55,8 @@ public class MainActivity extends Activity {
     private String pendingSaveName;
     private String pendingSaveContent;
     private String pendingSaveType;
+    private String pendingShopTitle;
+    private String pendingShopBody;
 
     public static class ReminderReceiver extends BroadcastReceiver {
         @Override public void onReceive(Context context, Intent intent) {
@@ -101,10 +103,63 @@ public class MainActivity extends Activity {
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
     }
 
+    private void postShoppingNotif(String title, String body) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("shopping", "Shopping list", NotificationManager.IMPORTANCE_LOW));
+        }
+        Intent open = new Intent(MainActivity.this, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 8, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new android.app.Notification.Builder(MainActivity.this, "shopping")
+                : new android.app.Notification.Builder(MainActivity.this);
+        b.setSmallIcon(android.R.drawable.ic_menu_agenda)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new android.app.Notification.BigTextStyle().bigText(body))
+                .setOnlyAlertOnce(true)
+                .setContentIntent(pi);
+        nm.notify(8, b.build());
+    }
+
     public class Bridge {
         @JavascriptInterface public void setCopyable(boolean ok){ copyableTouch=ok; }
         @JavascriptInterface public void setTheme(boolean dark){ runOnUiThread(()->{ int bg=android.graphics.Color.parseColor(dark?"#1C1917":"#FDF6EC"); getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg); getWindow().getDecorView().setSystemUiVisibility(dark?0:android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); if(webView!=null) webView.setBackgroundColor(bg); }); }
-        @JavascriptInterface public String getPendingTxns(){ android.content.SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE); String v=p.getString("pending",""); p.edit().remove("pending").apply(); return v; }
+        @JavascriptInterface public String getPendingTxns(){
+            try{
+                SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE);
+                org.json.JSONArray arr;
+                try{ arr=new org.json.JSONArray(p.getString("pending_json","[]")); }
+                catch(Exception e){ arr=new org.json.JSONArray(); }
+                String legacy=p.getString("pending","");
+                if(!legacy.isEmpty()){
+                    for(String x:legacy.split("\n---\n")){
+                        String trimmed=x.trim();
+                        if(!trimmed.isEmpty()) arr.put(new org.json.JSONObject().put("id",java.util.UUID.randomUUID().toString()).put("body",trimmed));
+                    }
+                    p.edit().putString("pending_json",arr.toString()).remove("pending").apply();
+                }
+                return arr.length()>0 ? arr.toString() : "";
+            }catch(Exception e){ return ""; }
+        }
+        @JavascriptInterface public void ackPendingTxns(String idsJson){
+            try{
+                SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE);
+                org.json.JSONArray ackArr=new org.json.JSONArray(idsJson==null?"[]":idsJson);
+                java.util.HashSet<String> acked=new java.util.HashSet<>();
+                for(int i=0;i<ackArr.length();i++) acked.add(ackArr.optString(i));
+                if(acked.isEmpty()) return;
+                org.json.JSONArray arr=new org.json.JSONArray(p.getString("pending_json","[]"));
+                org.json.JSONArray keep=new org.json.JSONArray();
+                for(int i=0;i<arr.length();i++){
+                    org.json.JSONObject obj=arr.optJSONObject(i);
+                    if(obj!=null && !acked.contains(obj.optString("id"))) keep.put(obj);
+                }
+                p.edit().putString("pending_json",keep.toString()).apply();
+            }catch(Exception ignored){}
+        }
         @JavascriptInterface public void openNotificationAccess(){ try{ startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }catch(Exception ignored){} }
         @JavascriptInterface public void saveFile(String name, String content, String type) {
             runOnUiThread(() -> {
@@ -254,14 +309,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void updateShoppingNotif(String title, String body, boolean show) {
             runOnUiThread(() -> {
                 android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE);
-                if(!show){ nm.cancel(8); return; }
+                if(!show){ pendingShopTitle=null; pendingShopBody=null; nm.cancel(8); return; }
+                pendingShopTitle=title; pendingShopBody=body;
                 if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){ requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIF); return; }
-                if(Build.VERSION.SDK_INT>=26) nm.createNotificationChannel(new android.app.NotificationChannel("shopping","Shopping list",android.app.NotificationManager.IMPORTANCE_LOW));
-                Intent open=new Intent(MainActivity.this,MainActivity.class); open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                android.app.PendingIntent pi=android.app.PendingIntent.getActivity(MainActivity.this,8,open,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_IMMUTABLE);
-                android.app.Notification.Builder b=Build.VERSION.SDK_INT>=26?new android.app.Notification.Builder(MainActivity.this,"shopping"):new android.app.Notification.Builder(MainActivity.this);
-                b.setSmallIcon(android.R.drawable.ic_menu_agenda).setContentTitle(title).setContentText(body).setStyle(new android.app.Notification.BigTextStyle().bigText(body)).setOnlyAlertOnce(true).setContentIntent(pi);
-                nm.notify(8,b.build());
+                postShoppingNotif(title, body);
             });
         }
         @JavascriptInterface public void setReminder(boolean enabled, String time) {
@@ -419,6 +470,15 @@ public class MainActivity extends Activity {
                 }
             }
             pendingSaveName = null; pendingSaveContent = null; pendingSaveType = null;
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIF && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && pendingShopTitle != null && pendingShopBody != null) {
+            postShoppingNotif(pendingShopTitle, pendingShopBody);
         }
     }
 }
