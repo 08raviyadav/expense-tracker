@@ -473,3 +473,26 @@ test('monthlySeries includes agriculture entries and transfer fees', ()=>{
   assert.strictEqual(series[7].total,1525);
   assert.strictEqual(series[7].income,4000);
 });
+
+const {buildCsvExport} = require('../app.js');
+test('CSV export includes cycle details, transfers with fees, udharo, events, agriculture, and escapes formulas', ()=>{
+  const st={
+    accounts:[{id:'bank',name:'Bank',openingBalance:10000},{id:'cash',name:'Cash',openingBalance:0}],
+    cycles:[{fixed:[{id:'net',name:'Internet'}],entries:[{id:'e1',kind:'daily',label:'=SUM(A1)',amount:800,originalAmount:800,currency:'NPR',date:'2026-12-06',categoryId:'net',accountId:'bank',member:'Self',note:'Home wifi',createdAt:Date.UTC(2026,11,6,4,15)}]}],
+    transfers:[{id:'t1',fromAccountId:'bank',toAccountId:'cash',amount:1000,fee:25,label:'ATM',date:'2026-12-06'}],
+    udharo:[{id:'u1',person:'Ram',direction:'lent',amount:500,accountId:'cash',date:'2026-12-06',dueDate:'2026-12-20',repayments:[{id:'r1',amount:200,accountId:'cash',date:'2026-12-07'}]}],
+    events:[{id:'ev1',name:'Marriage',items:[{id:'i1',name:'Tent',payments:[{id:'p1',amount:2000,accountId:'bank',date:'2026-12-06'}]}]}],
+    agriculture:[{id:'a1',kind:'expense',label:'Urea',category:'Fertilizer',crop:'Wheat',amount:1200,accountId:'cash',date:'2026-12-06'}]
+  };
+  const csv=buildCsvExport(st);
+  const lines=csv.split('\n');
+  assert.strictEqual(lines[0],'section,date_bs,date_ad,time,kind,label,category,account,member,note,currency,original_amount,amount_npr,fee_npr');
+  assert.ok(lines.some(l=>l.startsWith('cycle,') && l.includes("'=SUM(A1)") && l.includes('"Home wifi"') && l.includes('"Self"') && l.includes(',10:00,')));
+  assert.ok(lines.some(l=>l.startsWith('transfer,') && l.endsWith(',1000,25')));
+  assert.ok(lines.some(l=>l.startsWith('udharo,') && l.includes('"Ram"')));
+  assert.ok(lines.some(l=>l.startsWith('udharo_repayment,') && l.includes(',200,0')));
+  assert.ok(lines.some(l=>l.startsWith('event,') && l.includes('"Marriage - Tent"')));
+  assert.ok(lines.some(l=>l.startsWith('agriculture,') && l.includes('"Fertilizer (Wheat)"')));
+  const bal=accountBalances(st);
+  assert.strictEqual(bal.bank,10000-800-1000-25-2000);
+});
