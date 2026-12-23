@@ -600,3 +600,14 @@ test('shopDisplayRate matches compatible weight units and rejects incompatible u
   assert.strictEqual(shopDisplayRate(cat,{unit:'pcs'}),null);
 });
 
+const {safeChipQty} = require('../app.js');
+
+test('safeChipQty normalizes tiny <=5 g/ml fallback quantities to kg/L without changing real weights', ()=>{
+  assert.deepStrictEqual(safeChipQty(1,'g'),{qty:1,unit:'kg',normalized:true});
+  assert.deepStrictEqual(safeChipQty(2,'ml'),{qty:1,unit:'L',normalized:true});
+  assert.deepStrictEqual(safeChipQty(250,'g'),{qty:250,unit:'g',normalized:false});
+  assert.deepStrictEqual(safeChipQty(1,'kg'),{qty:1,unit:'kg',normalized:false});
+  assert.deepStrictEqual(safeChipQty(60,'pcs'),{qty:60,unit:'pcs',normalized:false});
+});
+
+

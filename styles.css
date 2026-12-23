@@ -441,4 +441,10 @@ body.kb-open .shop-checkout,body.kb-open .bottom-nav{display:none!important}
 .shop-rate-pills span{background:var(--surface2);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:12px;font-variant-numeric:tabular-nums}
 .shop-rate-pills span b{color:var(--text);font-weight:700}
 .shop-checkout{bottom:calc(92px + env(safe-area-inset-bottom))}
+.shop-pantry[hidden],#shopManual[hidden],#bkSplitBox[hidden]{display:none!important}
+#shopSuggest:empty{display:none}
+.shop-suggest .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0;gap:6px}
+.shop-suggest .chips::-webkit-scrollbar{display:none}
+.shop-suggest .chip{flex:0 0 auto;padding:7px 12px;font-size:13px}
+
 

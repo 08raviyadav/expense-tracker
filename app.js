@@ -1899,14 +1899,24 @@ function archiveBoughtShoppingList(only){
   trip.total=trip.items.reduce((a,i)=>a+(i.actualPrice||i.estPrice||0),0);
   state.shoppingHistory=state.shoppingHistory.slice(0,30);
 }
+function safeChipQty(qty,unit){
+  const q=Number(qty);
+  const u=unit||'pcs';
+  if(u==='g'||u==='ml'){
+    if(!q||q<=5) return {qty:1,unit:u==='g'?'kg':'L',normalized:true};
+    return {qty:q,unit:u,normalized:false};
+  }
+  return {qty:q>0?q:1,unit:u,normalized:false};
+}
 function shoppingSuggestions(query){
   const q=normalizeItemLabel(query);
   const seen=new Set(), out=[];
   const add=(name,qty,unit,amount,meta)=>{
-    const key=normalizeItemLabel(name)+'|'+unit;
+    const sq=safeChipQty(qty,unit);
+    const key=normalizeItemLabel(name)+'|'+sq.unit;
     if(!name || seen.has(key)) return;
     if(q && !normalizeItemLabel(name).includes(q)) return;
-    seen.add(key); out.push({name,qty:qty||1,unit:unit||'pcs',amount:amount||0,meta:meta||''});
+    seen.add(key); out.push({name,qty:sq.qty,unit:sq.unit,amount:sq.normalized?0:(amount||0),meta:meta||''});
   };
   [...(state.itemCatalog||[])].sort((a,b)=>(b.buyCount||0)-(a.buyCount||0)||
     String(b.lastPaidDate||'').localeCompare(String(a.lastPaidDate||'')))
@@ -1954,7 +1964,8 @@ function quickPantryChips(){
   const out=[], seen=new Set();
   [...(state.itemCatalog||[])].sort((a,b)=>(b.buyCount||0)-(a.buyCount||0)).forEach(c=>{
     if(out.length<6&&c.name&&!seen.has(c.name.toLowerCase())){ seen.add(c.name.toLowerCase());
-      out.push({name:c.name,qty:c.lastQty||1,unit:c.unit||'pcs'}); } });
+      const sq=safeChipQty(c.lastQty||1,c.unit||'pcs');
+      out.push({name:c.name,qty:sq.qty,unit:sq.unit}); } });
   [['Dal',1,'kg'],['Chamal',5,'kg'],['Chini',1,'kg'],['Tel',1,'L'],['Dudh',1,'L'],['Anda',1,'dozen']]
     .forEach(([name,qty,unit])=>{ if(out.length<6&&!seen.has(name.toLowerCase())) out.push({name,qty,unit}); });
   return out;
@@ -2366,14 +2377,15 @@ function bindShopping(){
       downloadStatementPdf('aaja-kati-shopping-'+todayIso()+'.pdf',rows,todayIso(),todayIso(),rows.reduce((a,r)=>a+r.amount,0)); toast('Shopping PDF generated'); };
   };
   const addInp=$('#shopAdd');
-  if(addInp){
-    addInp.addEventListener('focus',()=>{ const pn=$('#shopPantry'); if(pn) pn.hidden=false; });
-    if(_refocusShopAdd){ _refocusShopAdd=false; setTimeout(()=>addInp.focus({preventScroll:true}),30); }
-  }
+  if(addInp && _refocusShopAdd){ _refocusShopAdd=false; setTimeout(()=>addInp.focus({preventScroll:true}),30); }
   const form=$('#shopAddForm'); if(!form) return;
-  const renderSuggestions=()=>{
+  const renderSuggestions=(forceShow)=>{
     const box=$('#shopSuggest'); if(!box) return;
-    const list=shoppingSuggestions($('#shopAdd').value);
+    const inp=$('#shopAdd');
+    const q=inp.value.trim();
+    const active=Boolean(forceShow||q||document.activeElement===inp);
+    if(!active){ box.innerHTML=''; return; }
+    const list=shoppingSuggestions(inp.value);
     box.innerHTML=list.length?`<div class="muted" style="font-size:12px;margin:8px 2px 6px">Tap to add from history</div>
       <div class="chips" style="margin-top:0">${list.map((x,i)=>`<button type="button" class="chip" data-shop-suggest="${i}">+ ${esc(x.name)} <small>${x.qty} ${esc(x.unit)}${x.amount?' · ~Rs '+fmtRs(x.amount):''}</small></button>`).join('')}</div>`:'';
     box.querySelectorAll('[data-shop-suggest]').forEach(btn=>btn.onclick=()=>{
@@ -2383,8 +2395,9 @@ function bindShopping(){
       toast(`Added ${x.name}`,'Edit',()=>openShoppingEditModal(added,false));
     });
   };
-  $('#shopAdd').addEventListener('input',renderSuggestions);
-  $('#shopAdd').addEventListener('focus',renderSuggestions);
+  $('#shopAdd').addEventListener('input',()=>renderSuggestions(true));
+  $('#shopAdd').addEventListener('focus',()=>renderSuggestions(true));
+  $('#shopAdd').addEventListener('blur',()=>{ setTimeout(()=>{ const el=$('#shopAdd'); if(el&&!el.value.trim()&&document.activeElement!==el) renderSuggestions(false); },180); });
   $('#shopAdd').addEventListener('paste',e=>{
     const text=(e.clipboardData||window.clipboardData)?.getData('text')||'';
     if(/[\r\n]/.test(text)){
@@ -2393,10 +2406,10 @@ function bindShopping(){
       const el=$('#shopAdd');
       const start=el.selectionStart??el.value.length, end=el.selectionEnd??el.value.length;
       el.value=el.value.slice(0,start)+cleaned+el.value.slice(end);
-      renderSuggestions();
+      renderSuggestions(true);
     }
   });
-  renderSuggestions();
+  renderSuggestions(false);
   form.onsubmit=e=>{
     e.preventDefault(); const txt=$('#shopAdd').value.trim(); if(!txt)return;
     const manual=$('#shopManual')&&!$('#shopManual').hidden;
@@ -3795,7 +3808,7 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,buildCsvExport,findDuplicateEntry,computeSplitShares,udharoNetByPerson,cycleComparison,lowStockHints,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,ensureCycleForDate,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,parseBulkShopLines,shoppingEstimateSummary,rateStatsForItem,shopDisplayRate,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,buildCsvExport,findDuplicateEntry,computeSplitShares,udharoNetByPerson,cycleComparison,lowStockHints,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,ensureCycleForDate,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,parseBulkShopLines,shoppingEstimateSummary,rateStatsForItem,shopDisplayRate,safeChipQty,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
 if(typeof document!=='undefined'){document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>document.body.classList.remove('kb-open'),150));}
 
