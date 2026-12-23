@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.82",
-    "code": 482,
+    "version": "4.0.83",
+    "code": 483,
     "minNativeCode": 12,
-    "notes": "Notification purchased action",
+    "notes": "Transfer fees, reconcile, past cycles, CSV",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "b3d6ce1b736f0d8cfcba2f5e5d7229f29940dcc3fe8cfda464ab16d3525f2c2d"
+        "sha256": "a5fb303fa221656025024f5c0284fc551bbf27ca0b125b236ce596caad1633fc"
       }
     ]
   },
   "feature": {
     "version": "1.2.12",
     "code": 25,
-    "notes": "Notification reposts if cleared",
+    "notes": "Notification reposts",
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.12/AajaKati-1.2.12.apk",
     "sha256": "cb7aaa42cf2ff49d2bf8998fecf37e02b4e9b2d0163b0e8652d84c4d2ff28646"
   },
-  "signature": "N+LjLETGUmioCBdrt0nt9Hv8K/r7T37+xY6obLBTXC34cfi6GZf9nHrkyNHdhwiRUUDB37aVRyGiLN5JODTT6pnrtSiNV+PysI0ypJDwcVajMzsdkS3dM91JuiBZma1dl3Zh7dCHVuDGfaig+oX0v21huEebZWuC/pKh3CxnXwWzZsS5LASuOYmqGpfPiG7BdObHJfhN71W3yOpBAVmnYNM07F5CZQ24d6hTGgYf8ZMkGdHCjCwW3u1Gl5f0Ym0H6hrZWUTgT/DoMkWwWDdpYoKoDZpnYBC0SHTx2vYuuaJXL5xyKrDVIqwHlckdv7Sx1h9N5Pw99IbVHwHlSA+xXFrRHgQi/TxYyD+824K+55RozQ0hzSypuzOGHc7BjKQ8HgWtE8vgPnl5LG480n+ds3O41L5Iu2eepuSsXK86u0suHp9yqibuYqvHLMe6qqVjWhN7qc421NiCymLeaAJN9BlGsaic6v+BMK8r8s1EnhsnXNaI5KGpVq21KLxlKLwx"
+  "signature": "lqUNN795agnht6iLE/39cGK61mTvIgmGWhY60wJ318+wbGQ18jRqNbwIgFAeYxtnEkBoTtiBs+1GB401rqlPvXhZ5//9gwppmKR+JjuzCZjp13k97KU/nCvKbRaG9EGm3t0vUQl5I1wD6doLZQdO28aNjpuA9lt0AjoWzk3kBIwpu2IdjNvkThYJUzHTa+92BhpLXhzVWQB+6g/VLY28yeIYxgl/jdtP5+L6+oJ+Pz+tL89QG5a0UHJ48QFYk85yqGqVpRZwiKzOMzE2ERolLdpmHFQWa0eWJU1DbReBoxNkSIsil4eISqrdsL7Y5eTv7cmTCUPha9DdDl7jl+39sqqZCLCKCNwovmQsD9f0vGrkMPOKeHQ6HjiLTjxhvR41VTgXpcdEN/DwxkaaMFgSxdBr97K0bWtKcFnF3vxFlB6PTTSv8Rgf4VcPMYPHlwvTJE6do5qjqJf8esOdLA/lDwJ/HrcTNf3yCYAOsnhZKyRTlzC+XkzDdzKYnHIuuiKi"
 }
