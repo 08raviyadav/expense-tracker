@@ -398,3 +398,47 @@ body.kb-open .shop-checkout,body.kb-open .bottom-nav{display:none!important}
 .pdf-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:16px;border:1.5px dashed var(--border);background:var(--surface2);text-align:center}
 .pdf-card strong{font-size:16px}
 .pdf-card small{color:var(--muted)}
+
+/* Shopping redesign */
+.shop-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 0}
+.shop-header h1{margin:0;font-size:26px;line-height:1.15}
+.shop-header-actions{display:flex;align-items:center;gap:8px;flex:none}
+.shop-hdr-btn{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:18px;line-height:1}
+.shop-seg{margin:10px 0 12px}
+.shop-seg button{padding:9px 6px;font-size:14px}
+.shop-hero{padding:14px 16px;border-radius:22px;margin-bottom:12px}
+.shop-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shop-hero-amt{font-size:24px;line-height:1.15;margin:0;min-width:0;overflow-wrap:anywhere}
+.shop-hero-amt small{font-size:13px;font-weight:600;opacity:.92}
+.shop-cur-pill{display:inline-flex;flex:none;background:rgba(255,255,255,.22);border-radius:999px;padding:2px;gap:2px}
+.shop-cur-pill button{border:0;background:transparent;color:#fff;font:inherit;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer}
+.shop-cur-pill button.active{background:#fff;color:var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.shop-progress{height:6px;margin:10px 0 8px}
+.shop-hero-sub{font-size:12px;font-weight:650;opacity:.95;margin:0;line-height:1.35}
+#shopAddForm{padding:10px 12px;border-radius:20px;margin-top:0!important}
+.shop-quick{gap:6px}
+.shop-quick input{padding:11px 14px;font-size:15px}
+.shop-quick #shopManualBtn{flex:0 0 42px;width:42px;height:42px;color:var(--text);font-size:17px;display:grid;place-items:center;padding:0}
+.shop-quick .btn{flex:none;padding:11px 16px;border-radius:999px;font-size:14.5px}
+.shop-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 2px 2px}
+.shop-toolbar .chip{padding:7px 12px;font-size:13px}
+.shop-hints{margin:8px 2px 0}
+.shop-hints .chip{padding:7px 12px;font-size:13px}
+.shop-aisle{font-size:14px;margin:14px 4px 6px}
+.shop-row-main{flex:1;min-width:0}
+.shop-name-btn{display:block;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:var(--text);text-align:left;cursor:pointer;line-height:1.25}
+.shop-name-btn.bought{text-decoration:line-through;color:var(--muted)}
+.shop-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;line-height:1.3}
+.shop-row-meta button{border:0;cursor:pointer;font:inherit;font-size:12px;line-height:1.2}
+.shop-row-right{display:flex;align-items:center;gap:4px;flex:none}
+.shop-more-btn{width:30px;height:34px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.shop-more-btn:active{background:var(--surface2);color:var(--text)}
+.shop-bought-head{gap:8px;flex-wrap:wrap;margin:16px 4px 6px}
+.shop-bought-head #shopBoughtToggle{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:700;color:var(--text);text-align:left;cursor:pointer}
+.shop-bought-actions{display:flex;gap:6px;flex:none}
+.shop-rate-card{margin-top:10px}
+.shop-rate-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.shop-rate-pills span{background:var(--surface2);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.shop-rate-pills span b{color:var(--text);font-weight:700}
+.shop-checkout{bottom:calc(92px + env(safe-area-inset-bottom))}
+

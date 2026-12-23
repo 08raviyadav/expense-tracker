@@ -553,3 +553,50 @@ test('lowStockHints flags overdue recurring purchases not already on the list', 
   assert.strictEqual(hints[0].name,'Oil');
   assert.strictEqual(hints[0].avgGap,20);
 });
+
+const {parseBulkShopLines, shoppingEstimateSummary, rateStatsForItem, shopDisplayRate} = require('../app.js');
+
+test('parseBulkShopLines splits comma/newline/semicolon lists into parsed items', ()=>{
+  const items=parseBulkShopLines('alu 2kg, pyaj 1kg\ndudh 2L 220; nun 1pkt');
+  assert.strictEqual(items.length,4);
+  assert.deepStrictEqual(
+    items.map(i=>({name:i.name,qty:i.qty,unit:i.unit,estPrice:i.estPrice})),
+    [
+      {name:'alu',qty:2,unit:'kg',estPrice:0},
+      {name:'pyaj',qty:1,unit:'kg',estPrice:0},
+      {name:'dudh',qty:2,unit:'L',estPrice:220},
+      {name:'nun',qty:1,unit:'pkt',estPrice:0}
+    ]
+  );
+});
+
+test('shoppingEstimateSummary separates known total from unpriced item count', ()=>{
+  const sum=shoppingEstimateSummary([{estPrice:500},{estPrice:0},{estPrice:300}]);
+  assert.deepStrictEqual(sum,{knownEst:800,missingCount:1,totalCount:3});
+  assert.deepStrictEqual(shoppingEstimateSummary([]),{knownEst:0,missingCount:0,totalCount:0});
+});
+
+test('rateStatsForItem normalizes mixed g/kg history and computes min/avg/max/chg', ()=>{
+  const cat={
+    name:'Alu',
+    unit:'kg',
+    history:[
+      {date:'2026-10-01',qty:500,unit:'g',paid:40},
+      {date:'2026-11-01',qty:2,unit:'kg',paid:200}
+    ]
+  };
+  const st=rateStatsForItem(cat);
+  assert.strictEqual(st.unitLabel,'kg');
+  assert.strictEqual(st.min,80);
+  assert.strictEqual(st.max,100);
+  assert.strictEqual(st.avg,90);
+  assert.strictEqual(st.last,100);
+  assert.strictEqual(st.chg,25);
+});
+
+test('shopDisplayRate matches compatible weight units and rejects incompatible units', ()=>{
+  const cat={name:'Chini',unit:'g',history:[{date:'2026-11-01',qty:500,unit:'g',paid:60}]};
+  assert.deepStrictEqual(shopDisplayRate(cat,{unit:'kg'}),{rate:120,unit:'kg'});
+  assert.strictEqual(shopDisplayRate(cat,{unit:'pcs'}),null);
+});
+
