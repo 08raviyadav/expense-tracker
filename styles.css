@@ -389,7 +389,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text"
 
 .entry .shop-check.sel{background:var(--orange)!important;border-color:var(--orange)!important;color:#fff}
 body.kb-open .shop-checkout,body.kb-open .bottom-nav{display:none!important}
-.modal .sheet-grab{position:sticky;top:0;z-index:5}
+.modal .sheet-grab{position:sticky;top:-20px;z-index:6;width:100%;height:auto;border-radius:0;background:var(--surface);background-clip:border-box;box-sizing:border-box;margin:-20px 0 0;padding:12px 0 8px;display:grid;place-items:center}
+.modal .sheet-grab::before{content:"";width:44px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--accent) 35%,transparent);display:block}
+.modal .sheet-title,.modal h2{position:sticky;top:5px;z-index:5;background:var(--surface);margin:0 0 10px;padding:6px 0 8px}
 .modal .btn.block:last-child{position:sticky;bottom:0;z-index:5}
-.modal .sheet-title{position:sticky;top:18px;z-index:5;background:var(--surface,#fff);padding:6px 0}
-.modal h2{position:sticky;top:18px;z-index:5;background:var(--surface,#fff);padding:6px 0}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px;font-size:11.5px;line-height:1.1}
+.bottom-nav button svg{width:20px;height:20px;flex:none}
+.pdf-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:16px;border:1.5px dashed var(--border);background:var(--surface2);text-align:center}
+.pdf-card strong{font-size:16px}
+.pdf-card small{color:var(--muted)}

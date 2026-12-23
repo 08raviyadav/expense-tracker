@@ -1231,11 +1231,18 @@ function render(){ document.body.classList.remove('kb-open'); const _scr=documen
     banner.innerHTML = `<span>${esc(t().demoBanner)}</span><button class="btn small secondary" id="demoDelBtn" type="button">${esc(t().demoDelete)}</button>`;
     $('#demoDelBtn').onclick = deleteDemo;
   } else banner.hidden = true;
+  const navIcon=k=>({
+    home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>',
+    list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>',
+    money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>',
+    cycle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
+  }[k]||'');
+  const navItems=[['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]];
   const nav = $('#bottomNav');
-  if(!cycle && view!=='settings'){ if(state.cycles.length){ nav.innerHTML=[['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]].map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join(''); nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.view==='home'||b.dataset.view==='list'){view=b.dataset.view;render();} else { const last=state.cycles[state.cycles.length-1]; state.activeCycleId=last.id; saveState(); view=b.dataset.view; render(); } }); } else nav.innerHTML=''; if(view==='list') renderList(); else renderOnboarding(); return; }
-  if(!cycle){ nav.innerHTML='<button type="button" id="navHome">'+esc(t().home)+'</button>'; const nh=$('#navHome'); if(nh)nh.onclick=()=>{view='home';render();}; renderSettings(); return; }
-  nav.innerHTML = [['home',t().home],['list',state.settings.lang==='ne'?'लिस्ट':'List'],['history',t().history],['money',t().money],['cycle',t().cycle]]
-    .map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${esc(label)}</button>`).join('');
+  if(!cycle && view!=='settings'){ if(state.cycles.length){ nav.innerHTML=navItems.map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${navIcon(v)}<span>${esc(label)}</span></button>`).join(''); nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.view==='home'||b.dataset.view==='list'){view=b.dataset.view;render();} else { const last=state.cycles[state.cycles.length-1]; state.activeCycleId=last.id; saveState(); view=b.dataset.view; render(); } }); } else nav.innerHTML=''; if(view==='list') renderList(); else renderOnboarding(); return; }
+  if(!cycle){ nav.innerHTML='<button type="button" id="navHome">'+navIcon('home')+'<span>'+esc(t().home)+'</span></button>'; const nh=$('#navHome'); if(nh)nh.onclick=()=>{view='home';render();}; renderSettings(); return; }
+  nav.innerHTML = navItems.map(([v,label])=>`<button type="button" data-view="${v}" class="${view===v?'active':''}">${navIcon(v)}<span>${esc(label)}</span></button>`).join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.swipe-wrap,.swipe-ghost').forEach(el=>el.remove()); const a=$('#app'); if(a){a.style.transform='';a.classList.remove('swiping');} view=b.dataset.view; render(); window.scrollTo(0,0); });
   ({home:renderHome,list:renderList,history:renderHistory,money:renderMoney,cycle:renderCycle,settings:renderSettings}[view]||renderHome)();
 }
@@ -1376,8 +1383,15 @@ function bindCategoryButtons(cycle){
   });
   document.querySelectorAll('[data-del-fixed]').forEach(b=>b.onclick=()=>{
     const idx=cycle.fixed.findIndex(x=>x.id===b.dataset.delFixed); if(idx<0) return;
-    const [removed]=cycle.fixed.splice(idx,1); saveState(); render();
-    toast(t().deleted,t().undo,()=>{ cycle.fixed.splice(idx,0,removed); saveState(); render(); });
+    const target=cycle.fixed[idx];
+    const linked=(cycle.entries||[]).filter(e=>e.kind==='daily'&&e.categoryId===target.id).length;
+    const doDel=()=>{
+      const [removed]=cycle.fixed.splice(idx,1); saveState(); render();
+      toast(t().deleted,t().undo,()=>{ cycle.fixed.splice(idx,0,removed); saveState(); render(); });
+    };
+    if(linked>0){
+      openConfirm(`Delete ${target.name}?`,`${linked} entr${linked===1?'y uses':'ies use'} this category. Deleting it moves them to unbudgeted daily spending (you can undo right after).`,t().delete,doDel,true);
+    } else doDel();
   });
 }
 function groupSpendEntries(entries){
@@ -1583,7 +1597,7 @@ function renderHome(){ state.pendingTxns=cleanPendingTxns(state.pendingTxns); se
     </section>
     <section class="glass-actions">
       <button type="button" class="glass-action" id="actChat"><span class="glass-icon">${glassIcon('chat')}</span>Chat</button>
-      <button type="button" class="glass-action" id="actReceipt"><span class="glass-icon">${glassIcon('receipt')}</span>Receipt</button>
+      <button type="button" class="glass-action" id="actReceipt"><span class="glass-icon">${glassIcon('receipt')}</span>Add / Scan</button>
       <button type="button" class="glass-action" id="actQuick"><span class="glass-icon">${glassIcon('bolt')}</span>Quick</button>
       <button type="button" class="glass-action" id="actList"><span class="glass-icon">${glassIcon('bag')}</span>List</button>
     </section>
@@ -1645,7 +1659,7 @@ function bindEntryButtons(){
     if(!e) return;
     const rd=receiptDataFor(e)||await receiptVaultGet(e.receiptId);
     if(!rd){ toast('Receipt file not found on this phone'); return; }
-    openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${rd.startsWith('data:application/pdf')?`<object class="receipt-full" data="${rd}" type="application/pdf" style="height:60vh"></object><p><a href="${rd}" download="receipt.pdf">Download receipt PDF</a></p>`:`<img class="receipt-full" src="${rd}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
+    openModal(`<h2>Receipt</h2><p class="muted">${esc(e.label||'')} · Rs ${fmtRs(e.amount)} · ${esc(fmtBs(e.date,state.settings.lang))}</p>${rd.startsWith('data:application/pdf')?`<div class="pdf-card"><span class="receipt-pdf" style="width:56px;height:56px;font-size:14px">PDF</span><strong>PDF receipt attached</strong><small>Save to device storage to view in your PDF app.</small></div>`:`<img class="receipt-full" src="${rd}" alt="Receipt photo">`}<button class="btn block" type="button" id="receiptSaveDevice" style="margin-top:14px">Save to device storage</button><button class="btn secondary block" type="button" id="receiptClose" style="margin-top:10px">${esc(t().cancel)}</button>`);
     const sd=$('#receiptSaveDevice'); if(sd) sd.onclick=()=>{ const where=saveReceiptToDevice(e,rd); toast(where?'Receipt saved in '+where:'Could not save receipt'); };
     const c=$('#receiptClose'); if(c) c.onclick=closeModal;
   });
@@ -1716,7 +1730,17 @@ function renderHistory(){
     </section>
     <section class="card" data-panel="hist:trends"><h2>This year (BS) · ${monthlySeries(state)[0]?monthlySeries(state)[0].year:''}</h2>
       ${columnChart(monthlySeries(state).map(m=>({label:(lang==='ne'?m.labelNe:m.label).slice(0,4),value:m.total,monthKey:m.year+'-'+m.month})))}
-      ${monthlySeries(state).filter(m=>m.total>0).map(m=>{const ents=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.kind==='daily'&&(!memberFilter||e.member===memberFilter)&&(()=>{const bs=adToBs(e.date);return bs&&bs.year===m.year&&bs.month===m.month;})()).sort((a,b)=>b.date.localeCompare(a.date));return `<button type="button" class="row-between month-row" data-month="${m.year}-${m.month}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:14px 2px;font:inherit;color:var(--text);cursor:pointer"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year} <span class="muted">▾</span></span><strong>Rs ${fmtRs(m.total)}</strong></button><div class="month-entries" id="month-${m.year}-${m.month}" style="display:none">${ents.map(e=>entryRow(e)).join('')||'<p class="muted">—</p>'}</div>`;}).join('')||'<p class="muted">No spending yet this year.</p>'}
+      ${monthlySeries(state).filter(m=>m.total>0).map(m=>{
+        const inMonth=d=>{const bs=adToBs(d);return bs&&bs.year===m.year&&bs.month===m.month;};
+        const ents=state.cycles.flatMap(c=>c.entries||[]).filter(e=>e.kind==='daily'&&(!memberFilter||e.member===memberFilter)&&inMonth(e.date)).sort((a,b)=>b.date.localeCompare(a.date));
+        const seenPp=new Set(); let ppTot=0;
+        (state.cycles||[]).forEach(c=>(c.fixed||[]).forEach(f=>{ if(f.prepaid&&f.prepaid.id&&!seenPp.has(f.prepaid.id)&&inMonth(f.prepaid.start)){ seenPp.add(f.prepaid.id); ppTot+=f.prepaid.total||0; } }));
+        const evTot=(state.events||[]).flatMap(ev=>(ev.items||[]).flatMap(it=>(it.payments||[]).filter(p=>inMonth(p.date)))).reduce((a,p)=>a+p.amount,0);
+        const agTot=(state.agriculture||[]).filter(a=>a.kind!=='sale'&&inMonth(a.date)).reduce((x,a)=>x+(a.amount||0),0);
+        const feeTot=(state.transfers||[]).filter(tr=>tr.fee&&inMonth(tr.date)).reduce((x,tr)=>x+tr.fee,0);
+        const extras=[ppTot?['Prepaid plans',ppTot]:null,evTot?['Event advances',evTot]:null,agTot?['Agriculture',agTot]:null,feeTot?['Transfer fees',feeTot]:null].filter(Boolean);
+        return `<button type="button" class="row-between month-row" data-month="${m.year}-${m.month}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:14px 2px;font:inherit;color:var(--text);cursor:pointer"><span>${esc(lang==='ne'?m.labelNe:m.label)} ${m.year} <span class="muted">▾</span></span><strong>Rs ${fmtRs(m.total)}</strong></button><div class="month-entries" id="month-${m.year}-${m.month}" style="display:none">${extras.map(([lbl,v])=>`<div class="kv" style="padding:7px 2px;font-size:13px"><span class="muted">${esc(lbl)}</span><b>Rs ${fmtRs(v)}</b></div>`).join('')}${ents.map(e=>entryRow(e)).join('')||(!extras.length?'<p class="muted">—</p>':'')}</div>`;
+      }).join('')||'<p class="muted">No spending yet this year.</p>'}
     </section>
     ${topPanel(cycle)}
     <section class="card" data-panel="hist:entries"><div class="chips">${['',...MEMBERS].map(m=>`<button type="button" class="chip" data-member-filter="${m}" ${memberFilter===m?'style="outline:2px solid var(--orange)"':''}>${m||'All'}</button>`).join('')}</div>
@@ -2192,9 +2216,15 @@ function bindShopping(){
   document.querySelectorAll('[data-shop-tick]').forEach(b=>b.onclick=()=>{
     const item=state.shopping.items.find(x=>x.id===b.dataset.shopTick); if(!item)return;
     if(!item.bought && state.shopping.mode==='cart'){ item.inCart=!item.inCart; saveState(); render(); return; }
-    if(item.bought){ if(!confirm('Untick bought item? Expense may double-count if you checkout again.')) return; const shared=item.entryId&&state.shopping.items.some(x=>x.id!==item.id&&x.entryId===item.entryId);
-      if(item.entryId&&!shared) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); }); if(shared&&item.actualPrice) state.cycles.forEach(c=>{ const e=c.entries.find(x=>x.id===item.entryId); if(e)e.amount=Math.max(0,e.amount-item.actualPrice); });
-      item.bought=false; item.actualPrice=0; item.entryId=null; saveState(); render(); toast(shared?'Unticked (combined bill kept)':'Unticked, expense removed'); return; }
+    if(item.bought){
+      openConfirm('Untick bought item?','Expense may double-count if you check out again.', 'Untick', ()=>{
+        const shared=item.entryId&&state.shopping.items.some(x=>x.id!==item.id&&x.entryId===item.entryId);
+        if(item.entryId&&!shared) state.cycles.forEach(c=>{ const i=c.entries.findIndex(e=>e.id===item.entryId); if(i>=0)c.entries.splice(i,1); });
+        if(shared&&item.actualPrice) state.cycles.forEach(c=>{ const e=c.entries.find(x=>x.id===item.entryId); if(e)e.amount=Math.max(0,e.amount-item.actualPrice); });
+        item.bought=false; item.actualPrice=0; item.entryId=null; saveState(); render(); toast(shared?'Unticked (combined bill kept)':'Unticked, expense removed');
+      });
+      return;
+    }
     const cycle=activeCycle(); const cat=catalogItem(item.name);
     openModal(`<h2>${esc(item.name)} · ${item.qty} ${esc(item.unit)}</h2>
       <p class="muted">${cat&&cat.lastPricePerUnit?`Last Rs ${fmtRs(cat.lastPricePerUnit)}/${esc(item.unit)} on ${esc(fmtBs(cat.lastPaidDate,state.settings.lang))}`:'First time — price will be remembered.'}</p>
@@ -2755,7 +2785,7 @@ function renderSettings(){
     })();
   };
   const dd=$('#delDemo'); if(dd) dd.onclick=deleteDemo;
-  $('#delAll').onclick=async ()=>{ if(confirm(s.confirmDeleteAll)){ state=defaultState(); view='home'; await receiptVaultClear(); saveState(); render(); } };
+  $('#delAll').onclick=()=>{ openConfirm(s.deleteAll,s.confirmDeleteAll,s.delete,async ()=>{ state=defaultState(); view='home'; await receiptVaultClear(); saveState(); render(); },true); };
 }
 function csvCell(v){
   const s=String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""');
@@ -2992,15 +3022,19 @@ function download(name, content, type){
 }
 function endCycleAndStartNew(){
   const cycle=activeCycle(); if(!cycle) return;
+  const doClose=()=>{
+    cycle.closedAt=new Date().toISOString();
+    state.activeCycleId=null; view='home'; saveState();
+    render(); window.scrollTo(0,0);
+  };
   /* Ending early is one tap in Cycle summary — confirm so an accidental
      tap cannot close a running cycle. Past-end needs no confirm. */
-  if(diffDays(cycle.end,todayIso())>=0 &&
-     !confirm(state.settings.lang==='ne'?'महिना अझै सकिएको छैन। सकाएर नयाँ सुरु गर्ने?':'This cycle has not ended yet. End it and start a new one?')) return;
-  cycle.closedAt=new Date().toISOString();
-  state.activeCycleId=null; view='home'; saveState();
-  /* Go through render() so the tab bar stays and setup prefill is derived
-     from the closed cycle (same path as restart / gear / tab switch). */
-  render(); window.scrollTo(0,0);
+  if(diffDays(cycle.end,todayIso())>=0){
+    const msg=state.settings.lang==='ne'?'महिना अझै सकिएको छैन। सकाएर नयाँ सुरु गर्ने?':'This cycle has not ended yet. End it and start a new one?';
+    openConfirm(t().endStart,msg,t().endStart,doClose,false);
+    return;
+  }
+  doClose();
 }
 
 // ---------- Modals & toast ----------
@@ -3021,6 +3055,15 @@ function openModal(html){ if(!document.body.classList.contains('modal-open')){ w
 function closeModal(){ const y=window.__modalScrollY; window.__modalScrollY=null;
   document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
   if(y!=null) requestAnimationFrame(()=>window.scrollTo(0,y)); }
+function openConfirm(title, message, confirmLabel, onConfirm, danger){
+  openModal(`<h2>${esc(title)}</h2><p class="muted">${esc(message)}</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn secondary" type="button" id="cfCancel">${esc(t().cancel)}</button>
+      <button class="btn ${danger?'danger':''}" type="button" id="cfOk">${esc(confirmLabel||'Confirm')}</button>
+    </div>`);
+  $('#cfCancel').onclick=closeModal;
+  $('#cfOk').onclick=()=>{ closeModal(); onConfirm&&onConfirm(); };
+}
 function currencyField(id, current){
   const s=t();
   return `<label for="${id}">${esc(s.currency)}</label>
