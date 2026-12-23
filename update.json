@@ -24,11 +24,11 @@
     ]
   },
   "feature": {
-    "version": "1.2.12",
-    "code": 25,
-    "notes": "Notification reposts",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.12/AajaKati-1.2.12.apk",
-    "sha256": "cb7aaa42cf2ff49d2bf8998fecf37e02b4e9b2d0163b0e8652d84c4d2ff28646"
+    "version": "1.2.13",
+    "code": 26,
+    "notes": "Android reliability fixes",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.13/AajaKati-1.2.13.apk",
+    "sha256": "f621f178f292b7371a3b0c1a28018a79f77386f3d9e981a7cc87637f65cb2407"
   },
-  "signature": "lqUNN795agnht6iLE/39cGK61mTvIgmGWhY60wJ318+wbGQ18jRqNbwIgFAeYxtnEkBoTtiBs+1GB401rqlPvXhZ5//9gwppmKR+JjuzCZjp13k97KU/nCvKbRaG9EGm3t0vUQl5I1wD6doLZQdO28aNjpuA9lt0AjoWzk3kBIwpu2IdjNvkThYJUzHTa+92BhpLXhzVWQB+6g/VLY28yeIYxgl/jdtP5+L6+oJ+Pz+tL89QG5a0UHJ48QFYk85yqGqVpRZwiKzOMzE2ERolLdpmHFQWa0eWJU1DbReBoxNkSIsil4eISqrdsL7Y5eTv7cmTCUPha9DdDl7jl+39sqqZCLCKCNwovmQsD9f0vGrkMPOKeHQ6HjiLTjxhvR41VTgXpcdEN/DwxkaaMFgSxdBr97K0bWtKcFnF3vxFlB6PTTSv8Rgf4VcPMYPHlwvTJE6do5qjqJf8esOdLA/lDwJ/HrcTNf3yCYAOsnhZKyRTlzC+XkzDdzKYnHIuuiKi"
+  "signature": "dVwN22bUHYNHJVJFDT4t2f+9CzHwKahRhqDxkguuCx5xMxC4Mb6WI8xLCntXaQVzowVaILnfRtzJpSX2e0R8rloets7wLhh3X4NfgqUaphUYohDkbCGWdXEMfq8UzU6kSMbkqmZTXRWb0jO9lx3E2JcDnfu9DOq/U7/tCEeI3F9wRAtytm8CTyPBtcf1aBV/mnEsWHgkNJJmkQNc6+sPQZOpqVBYGTdx7snZSD5t2mVRoZZu9hVozh006Ky37H2IKGuS73ZAKFLuPLdCHITd7rn1GQXPfwFUNyO1359tlrRcGfAtkk1ZP1vM0JJ6tm0CPpLDcMuPhe4R4k1DCwQU/AUBl50JRQvrPLoqBu8VMYd/Ihka1K9A61sxTCYGJJPEpIhOtomkswM8jgC4R1VQMnELZXJdU6PiNmP3ZSoWscNj18CSwwgPPN9+GsWSrXy7uIjiunLG4CQoLJ8vDlaeMCyNDUVUF5QBuBEjP7Q0rW7mRlLuxjDlj0n9jGROgsDw"
 }
