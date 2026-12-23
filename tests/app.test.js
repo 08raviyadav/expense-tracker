@@ -496,3 +496,60 @@ test('CSV export includes cycle details, transfers with fees, udharo, events, ag
   const bal=accountBalances(st);
   assert.strictEqual(bal.bank,10000-800-1000-25-2000);
 });
+
+const {findDuplicateEntry,computeSplitShares,udharoNetByPerson,cycleComparison,lowStockHints} = require('../app.js');
+test('savingsGoal reserves savings first and computes tomorrowLimit', ()=>{
+  const cy=demoCycle(TODAY);
+  cy.savingsGoal=2300;
+  const c=compute(cy,TODAY);
+  assert.strictEqual(c.savingsGoal,2300);
+  assert.strictEqual(c.poolLeft,6440-2300); // 4140
+  assert.strictEqual(c.todayLimit,Math.floor(4140/23)); // 180
+  assert.strictEqual(c.tomorrowLimit,Math.floor(4140/22)); // 188
+});
+
+test('findDuplicateEntry flags matching kind/date/amount/label and ignores edited entry', ()=>{
+  const st={cycles:[{entries:[{id:'e1',kind:'daily',label:'Chiya',amount:30,date:'2026-12-06'}]}]};
+  assert.ok(findDuplicateEntry(st,{kind:'daily',label:' chiya ',amount:30,date:'2026-12-06'},null));
+  assert.strictEqual(findDuplicateEntry(st,{kind:'daily',label:'chiya',amount:30,date:'2026-12-06'},'e1'),null);
+  assert.strictEqual(findDuplicateEntry(st,{kind:'daily',label:'chiya',amount:40,date:'2026-12-06'},null),null);
+});
+
+test('computeSplitShares splits bill cleanly across user and friends', ()=>{
+  const sp=computeSplitShares(1000,['Ram','Sita']);
+  assert.strictEqual(sp.myShare,334);
+  assert.deepStrictEqual(sp.friends,[{name:'Ram',share:333},{name:'Sita',share:333}]);
+  assert.strictEqual(sp.myShare+sp.friends.reduce((a,f)=>a+f.share,0),1000);
+});
+
+test('udharoNetByPerson nets lent and borrowed amounts per person', ()=>{
+  const nets=udharoNetByPerson([
+    {person:'Ram',direction:'lent',amount:1000,repayments:[{amount:200}]},
+    {person:'ram ',direction:'borrowed',amount:300,repayments:[]},
+    {person:'Sita',direction:'borrowed',amount:500,repayments:[]}
+  ]);
+  assert.strictEqual(nets.length,2);
+  assert.deepStrictEqual(nets.map(n=>[n.person,n.net]),[['Ram',500],['Sita',-500]]);
+});
+
+test('cycleComparison reports total and top category deltas vs previous cycle', ()=>{
+  const prev={fixed:[{id:'m1',name:'Mess'}],entries:[{kind:'daily',categoryId:'m1',amount:2000},{kind:'daily',amount:500}]};
+  const cur={fixed:[{id:'m2',name:'Mess'}],entries:[{kind:'daily',categoryId:'m2',amount:2500},{kind:'daily',amount:400}]};
+  const cmp=cycleComparison(cur,prev);
+  assert.strictEqual(cmp.previousTotal,2500);
+  assert.strictEqual(cmp.currentTotal,2900);
+  assert.strictEqual(cmp.diff,400);
+  assert.strictEqual(cmp.pct,16);
+  assert.strictEqual(cmp.categories[0].name,'Mess');
+});
+
+test('lowStockHints flags overdue recurring purchases not already on the list', ()=>{
+  const cat=[
+    {name:'Oil',lastQty:1,unit:'L',history:[{date:'2026-10-01'},{date:'2026-10-21'},{date:'2026-11-10'}]},
+    {name:'Dal',lastQty:1,unit:'kg',history:[{date:'2026-10-01'},{date:'2026-11-01'}]}
+  ];
+  const hints=lowStockHints(cat,[{name:'Dal',bought:false}],'2026-12-02');
+  assert.strictEqual(hints.length,1);
+  assert.strictEqual(hints[0].name,'Oil');
+  assert.strictEqual(hints[0].avgGap,20);
+});
