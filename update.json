@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.85",
-    "code": 485,
+    "version": "4.0.86",
+    "code": 486,
     "minNativeCode": 12,
-    "notes": "Shopping chips fix",
+    "notes": "Frame rate improvements",
     "files": [
       {
         "path": "index.html",
@@ -14,21 +14,21 @@
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "18f795dde9efeb231874d4e696c34a6f74673b876234388eb4ab2b65ba99696e"
+        "sha256": "ed1923168c6437b35f0745dd561e5ce14bb3d80cbd4e3cab2026488919506f00"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "0ecd9309972116a7ccbbd365fddae3b75b738ec0d33c05e52f2d4a9cbee691a0"
+        "sha256": "bd9ca43af9411ff8a2f03e2d8440e7f8b6af6dff38fd56978e6ebb78ec6f8908"
       }
     ]
   },
   "feature": {
-    "version": "1.2.13",
-    "code": 26,
-    "notes": "Android reliability fixes",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.13/AajaKati-1.2.13.apk",
-    "sha256": "f621f178f292b7371a3b0c1a28018a79f77386f3d9e981a7cc87637f65cb2407"
+    "version": "1.2.14",
+    "code": 27,
+    "notes": "High refresh rate",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.14/AajaKati-1.2.14.apk",
+    "sha256": "9ca12e5c2f07a41594c8d7368613d8c13048d52c66efc3e32427280fd8b8ab78"
   },
-  "signature": "ZWxR+ifBYs511rEjxiqDU34zqd6eQ6Ef8Tn69H0DaJ8cPIVCoZcZ83On/FUu8X/jac0+iF8Bw+psiZ0uUC316mizyFHltlHs68tHqTE9Nt5216PmlNiR0R2QNq4CbiWVqzDxuVohxAgU6dWQUP8YA4AclhDbXj44TXykua06RD6NDFoq63mcRCS1/AFE7fegMbE718tptc/0kiXMEqNfF0Y7RfFmF5XftncGJoB0upOMcUI4oBCYR75/qMeyEGGo+My4FJl7D2Fi1i/IYx1aIfN8uejJm68pZFWWEojmRb7IV/5HjHLpesJUUdQ4IEy7aoR1HexvUVL9OQ4WR4feHVBYSR/crr1WcZr/932dutbZANt0yfRgcJMPkvw4Oej2wcQ18cqeeUyZk832jxQoB1nSlxL6yMiwKZzzSzDi+ewoBrOp8D8orL3OQddZhm1XOqKtvvqZ/Bsitm31OIMUxg8j7Y7C+bHGaJjiQTsnW3+qqPYpDm5vlIcZnAHngSxo"
+  "signature": "WDGV6sLPp7UdFLPCZiDPPs2BA3pKElO0Kjri3CEE+ho+7aOef9i5yL38V1hZ1sJW7UF658mK5I/0BtXgNm2GlvkwxI7dnzUsDi/zKhJhW8gpZdUDGxZXy/JckbL+EPQXxqbWmcnYNEIC+5GM6CrsFHY3hj41X8wMwx7KraMHm3yN6aVvUTM3jEgL2YCUnr5+hFTOJL2yjbOrIoAkM7YGHji+i3py4koYmTQp1PaKL7tESoAPYuXPwk+sBLppEAxxM++lfiPhXArsVradznIZQ2Wq7JyBv/b9nrm9nIeQ7sWJ3TBggl0zAlrm9nv9mXN17ETGp93GnujtxbQ1Pz3BD/GwaUeC2GRTxSIvI9+1q4csg2nerrwdJcnig7sIMcz6oG5qG536XGaRdCi+Ok+JMyo+ZLlIo46ImRnhhAYlcgZLQ77deD+uEpEd5Xy+zObp0nnfeVadYexun+PQju6Ne9DkZmKzJpYChctIYGbJC/ND1BKXfqJyM31uovY+IM0Q"
 }
