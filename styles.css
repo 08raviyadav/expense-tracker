@@ -1,6 +1,6 @@
 :root{--bg:#fdf6ec;--surface:#ffffff;--surface2:#fdeeda;--text:#292524;--muted:#78716c;--green:#ea580c;--green2:#c2410c;--orange:#ea580c;--accent:#ea580c;--red:#b91c1c;--border:#f0dfc8;--shadow:0 10px 30px rgba(120,60,10,.10);--radius:20px}
 [data-theme=dark]{--bg:#1c1917;--surface:#292524;--surface2:#3a332e;--text:#fafaf9;--muted:#a8a29e;--green:#fb923c;--green2:#fdba74;--orange:#fb923c;--accent:#fb923c;--red:#f87171;--border:#44403c;--shadow:0 10px 30px rgba(0,0,0,.35)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;line-height:1.45;padding-bottom:96px;padding-top:calc(76px + env(safe-area-inset-top))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;line-height:1.45;padding-bottom:96px;padding-top:calc(76px + env(safe-area-inset-top))}
 a{color:var(--green2)}button,input,select{font:inherit}button{cursor:pointer}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:30;min-height:calc(68px + env(safe-area-inset-top));padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;padding-left:16px;padding-right:16px;padding-bottom:12px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .brand{display:flex;gap:10px;align-items:center}.brand strong{display:block;font-size:19px;line-height:1.1}.brand small{color:var(--muted)}
@@ -178,9 +178,9 @@ button.pie-leg{padding:6px 8px}
 
 /* Toggle switches everywhere */
 .switch-row input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;flex:none;border:0;padding:0}
-.switch-row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}
+.switch-row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}
 .switch-row input[type=checkbox]:checked{background:var(--orange)}
-.switch-row input[type=checkbox]:checked::after{left:25px}
+.switch-row input[type=checkbox]:checked::after{transform:translateX(22px)}
 .pill-toggle{display:flex;background:color-mix(in srgb,var(--surface) 65%,transparent);border:1px solid var(--border);border-radius:99px;padding:3px}
 .pill-toggle button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font-weight:700;color:var(--muted);cursor:pointer}
 .pill-toggle button.on{background:var(--orange);color:#fff}
@@ -356,7 +356,7 @@ html,body{overflow-x:clip;max-width:100%}
 .swipe-ghost{background:var(--bg)!important;opacity:1!important}
 #app.swiping{background:var(--bg)}
 .swipe-ghost .card,.swipe-ghost .stat,.swipe-ghost .glass-action,.swipe-ghost .glass-tile,.swipe-ghost .glass-hero{background:var(--surface)!important;backdrop-filter:none!important}
-body:has(#app.swiping) .shop-checkout{display:none!important}
+body.swiping .shop-checkout{display:none!important}
 .swipe-ghost .glass-hero,#app.swiping .glass-hero{background:linear-gradient(145deg,color-mix(in srgb,var(--orange) 78%,white),var(--orange))!important}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 
@@ -446,5 +446,43 @@ body.kb-open .shop-checkout,body.kb-open .bottom-nav{display:none!important}
 .shop-suggest .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0;gap:6px}
 .shop-suggest .chips::-webkit-scrollbar{display:none}
 .shop-suggest .chip{flex:0 0 auto;padding:7px 12px;font-size:13px}
+
+/* 120Hz Android WebView performance: remove stacked backdrop-filter blurs & heavy shadows */
+.topbar,.card,.stat,.bottom-nav,.modal,.glass-hero,.glass-hero-stats button,
+.glass-action,.glass-tile,.seg,.shop-checkout,.onb-actions,.modal-back{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.topbar{background:color-mix(in srgb,var(--bg) 96%,transparent)}
+.bottom-nav{background:color-mix(in srgb,var(--surface) 97%,transparent)}
+.shop-checkout,.onb-actions{background:color-mix(in srgb,var(--surface) 96%,transparent)}
+.card,.stat,.glass-action,.glass-tile,.seg{background:color-mix(in srgb,var(--surface) 93%,transparent)}
+.modal{background:var(--surface)}
+.glass-hero-stats button{background:rgba(255,255,255,.22)}
+.glass-icon svg{filter:none}
+.card,.stat,.glass-action,.glass-tile,.seg,.an-card,.shop-prev-list,#shopAddForm{
+  box-shadow:0 4px 12px rgba(120,60,10,.08),inset 0 1px 0 rgba(255,255,255,.75);
+}
+.bottom-nav,.shop-checkout,.onb-actions{
+  box-shadow:0 8px 20px rgba(60,30,5,.14),inset 0 1px 0 rgba(255,255,255,.8);
+}
+.glass-hero{
+  box-shadow:0 10px 24px color-mix(in srgb,var(--orange) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.55);
+}
+[data-theme=dark] .card,[data-theme=dark] .stat,[data-theme=dark] .glass-action,[data-theme=dark] .glass-tile,[data-theme=dark] .seg,[data-theme=dark] .an-card{
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10);
+}
+[data-theme=dark] .bottom-nav,[data-theme=dark] .shop-checkout,[data-theme=dark] .onb-actions{
+  background:color-mix(in srgb,var(--surface) 96%,transparent);
+  box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.topbar,.bottom-nav,.shop-checkout,body::before,body::after{
+  transform:translateZ(0);
+}
+.glass-action,.bottom-nav button,.seg button,.entry .shop-check{
+  transition:transform .18s ease-out,background-color .16s ease;
+}
+
 
 

@@ -3305,16 +3305,16 @@ function openModal(html){ if(!document.body.classList.contains('modal-open')){ w
   $('#modalRoot').innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="sheet-grab"></div>${html}</div></div>`;
   $('#modalBack').onclick = e=>{ if(e.target.id==='modalBack') closeModal(); };
   const modal=$('#modalRoot .modal'), grab=$('#modalRoot .sheet-grab');
-  if(modal&&grab){ let sy=0,dy=0,drag=false;
-    grab.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;dy=0;drag=true;modal.style.transition='none';},{passive:true});
-    grab.addEventListener('touchmove',e=>{if(!drag)return;dy=Math.max(0,e.touches[0].clientY-sy);modal.style.transform='translateY('+dy+'px)';e.preventDefault();},{passive:false});
-    const end=()=>{if(!drag)return;drag=false;modal.style.transition='transform .2s ease';if(dy>90){modal.style.transform='translateY(100%)';setTimeout(closeModal,180);}else modal.style.transform='';};
+  if(modal&&grab){ let sy=0,dy=0,drag=false,raf=0;
+    const end=()=>{if(!drag)return;drag=false;if(raf){cancelAnimationFrame(raf);raf=0;}modal.style.transition='transform .2s ease';if(dy>90){modal.style.transform='translate3d(0,100%,0)';setTimeout(closeModal,180);}else{modal.style.transform='';setTimeout(()=>{if(!drag)modal.style.willChange='';},220);}};
+    grab.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;dy=0;drag=true;modal.style.willChange='transform';modal.style.transition='none';},{passive:true});
+    grab.addEventListener('touchmove',e=>{if(!drag)return;dy=Math.max(0,e.touches[0].clientY-sy);e.preventDefault();if(!raf)raf=requestAnimationFrame(()=>{raf=0;modal.style.transform='translate3d(0,'+dy+'px,0)';});},{passive:false});
     grab.addEventListener('touchend',end); grab.addEventListener('touchcancel',end);
     grab.onclick=()=>{}; }
 }
 function closeModal(){ const y=window.__modalScrollY; window.__modalScrollY=null;
   document.body.classList.remove('modal-open'); document.body.style.top=''; $('#modalRoot').innerHTML='';
-  if(y!=null) requestAnimationFrame(()=>window.scrollTo(0,y)); }
+  if(y!=null) requestAnimationFrame(()=>window.scrollTo({top:y,left:0,behavior:'instant'})); }
 function openConfirm(title, message, confirmLabel, onConfirm, danger){
   openModal(`<h2>${esc(title)}</h2><p class="muted">${esc(message)}</p>
     <div class="row" style="margin-top:16px">
@@ -3727,11 +3727,12 @@ if(typeof document!=='undefined'){
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
   (()=>{ const tabs=['home','list','history','money','cycle'];
-    let sx=0,sy=0,st=0,skip=false,dragging=false,raf=0,ghost=null,dir=0,fromView=null,scrollY=0,busy=false,touchTarget=null;
+    let sx=0,sy=0,st=0,skip=false,dragging=false,raf=0,pendingCdx=0,ghost=null,dir=0,fromView=null,scrollY=0,busy=false,touchTarget=null;
     const app=$('#app');
     const jumpY=y=>window.scrollTo({top:y,left:0,behavior:'instant'});
     const setNav=v=>document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-    const cleanup=()=>{ if(ghost){ghost.remove();ghost=null;} app.classList.remove('swiping'); app.style.transition=''; app.style.transform=''; busy=false; };
+    const setSwiping=on=>{ app.classList.toggle('swiping',on); document.body.classList.toggle('swiping',on); };
+    const cleanup=()=>{ if(ghost){ghost.remove();ghost=null;} setSwiping(false); app.style.transition=''; app.style.transform=''; busy=false; };
     const unbind=()=>{ if(!touchTarget) return; touchTarget.removeEventListener('touchmove',onMove); touchTarget.removeEventListener('touchend',finish); touchTarget.removeEventListener('touchcancel',onCancel); touchTarget=null; };
     const setup=d=>{ dir=d; fromView=view; scrollY=window.scrollY;
       const next=tabs.indexOf(view)+dir; if(next<0||next>=tabs.length) return false;
@@ -3743,7 +3744,7 @@ if(typeof document!=='undefined'){
       inner.style.cssText='position:absolute;top:'+(rect.top-topH)+'px;left:'+rect.left+'px;width:'+rect.width+'px;margin:0;background:var(--bg)';
       wrap.appendChild(inner); document.body.appendChild(wrap); ghost=wrap;
       view=tabs[next]; render(); setNav(fromView); jumpY(0);
-      app.classList.add('swiping'); app.style.transition='none';
+      setSwiping(true); app.style.transition='none';
       app.style.transform='translate3d('+(dir*window.innerWidth)+'px,0,0)';
       return true; };
     const onMove=e=>{ if(skip||busy) return; const t=e.touches[0];
@@ -3754,13 +3755,12 @@ if(typeof document!=='undefined'){
         if(!setup(dx<0?1:-1)){ skip=true; unbind(); return; }
         dragging=true;
       }
-      e.preventDefault(); const cdx=dir===1?Math.min(0,dx):Math.max(0,dx);
-      cancelAnimationFrame(raf);
-      raf=requestAnimationFrame(()=>{ const w=window.innerWidth;
-        if(ghost) ghost.style.transform='translate3d('+cdx+'px,0,0)';
-        app.style.transform='translate3d('+(dir*w+cdx)+'px,0,0)'; });
+      e.preventDefault(); pendingCdx=dir===1?Math.min(0,dx):Math.max(0,dx);
+      if(!raf) raf=requestAnimationFrame(()=>{ raf=0; const w=window.innerWidth;
+        if(ghost) ghost.style.transform='translate3d('+pendingCdx+'px,0,0)';
+        app.style.transform='translate3d('+(dir*w+pendingCdx)+'px,0,0)'; });
     };
-    const finish=e=>{ unbind(); if(skip||!dragging){ dragging=false; return; } dragging=false; busy=true; cancelAnimationFrame(raf);
+    const finish=e=>{ unbind(); if(skip||!dragging){ dragging=false; return; } dragging=false; busy=true; if(raf){cancelAnimationFrame(raf);raf=0;}
       const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st, w=window.innerWidth;
       const cdx=dir===1?Math.min(0,dx):Math.max(0,dx);
       const flick=Math.abs(cdx)>40 && dt<280;
@@ -3774,7 +3774,7 @@ if(typeof document!=='undefined'){
         app.style.transform='translate3d(0,0,0)'; setTimeout(cleanup,260);
       } else { if(ghost) ghost.style.transform='translate3d(0,0,0)';
         app.style.transform='translate3d('+(dir*w)+'px,0,0)';
-        setTimeout(()=>{ view=fromView; render(); app.classList.remove('swiping'); app.style.transition=''; app.style.transform=''; jumpY(scrollY); if(ghost){ghost.remove();ghost=null;} busy=false; },260); }
+        setTimeout(()=>{ view=fromView; render(); setSwiping(false); app.style.transition=''; app.style.transform=''; jumpY(scrollY); if(ghost){ghost.remove();ghost=null;} busy=false; },260); }
     };
     const onCancel=e=>{ if(dragging) finish(e); else unbind(); };
     app.addEventListener('touchstart',e=>{ if(busy) return; if(ghost) cleanup(); unbind();
