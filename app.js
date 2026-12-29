@@ -1873,7 +1873,7 @@ function accountOptions(selected){
 
 const STARTER_GROCERIES=[['Dal',1,'kg'],['Chini',1,'kg'],['Masala',1,'pkt'],['Chamal',5,'kg'],['Tel',1,'L'],['Nun',1,'pkt'],['Atta',2,'kg'],['Sabun',1,'pcs'],['Dudh',1,'L'],['Anda',12,'pcs']];
 function catalogItem(name){ const k=normalizeItemLabel(name); return (state.itemCatalog||[]).find(c=>normalizeItemLabel(c.name)===k); }
-function priceHike(cat){ if(!cat||!cat.history||cat.history.length<2) return ''; const a=cat.history[cat.history.length-2].perUnit,b=cat.history[cat.history.length-1].perUnit; if(!a||a===b) return ''; const pct=Math.round((b-a)/a*100); return pct>0?` <span class="neg">↑${pct}%</span>`:` <span style="color:#16a34a">↓${Math.abs(pct)}%</span>`; }
+function priceHike(cat){ const st=rateStatsForItem(cat); if(!st||st.prev===null||!st.prev||st.last===st.prev) return ''; const pct=Math.round((st.last-st.prev)/st.prev*100); if(!pct) return ''; return pct>0?` <span class="neg">↑${pct}%</span>`:` <span style="color:#16a34a">↓${Math.abs(pct)}%</span>`; }
 
 function previousShoppingLists(){
   state.shoppingHistory=Array.isArray(state.shoppingHistory)?state.shoppingHistory:[];
@@ -2020,12 +2020,12 @@ function rateStatsForItem(cat){
     return (u==='g'||u==='ml')?raw*1000:raw;
   };
   const h=cat.history.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const rates=h.map(rateOf);
+  const rates=h.map(rateOf).filter(v=>v>0); if(!rates.length) return null;
   const last=rates[rates.length-1], prev=rates.length>1?rates[rates.length-2]:null;
   const avg=rates.reduce((a,v)=>a+v,0)/rates.length;
   const min=Math.min(...rates), max=Math.max(...rates);
   const chg=prev?Math.round((last-prev)/prev*100):null;
-  const unitLabel=baseFor(h[h.length-1].unit||cat.unit||'pcs');
+  const unitLabel=baseFor(healRateRecord({qty:h[h.length-1].qty,unit:h[h.length-1].unit||cat.unit||'pcs',paid:h[h.length-1].paid}).unit);
   return {unitLabel,last,prev,avg,min,max,chg,history:h,rateOf};
 }
 function shopDisplayRate(cat, item){
@@ -3738,7 +3738,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=488; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=489; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
