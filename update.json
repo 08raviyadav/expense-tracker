@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.87",
-    "code": 487,
+    "version": "4.0.88",
+    "code": 488,
     "minNativeCode": 12,
-    "notes": "Biometric lock setting",
+    "notes": "Rates gram/kg heal",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "1c11a3bd924cc4448478da5b18e3263e85e1b444252516838ebfe967aee33b57"
+        "sha256": "27159da68a1242a404e567355e90fd79638f2045b00b348fc7f35cf5766a2361"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.15/AajaKati-1.2.15.apk",
     "sha256": "805d20a493cd97f9f78d2cb11e42c2b1ec90ae08062fb84c1096c76bf81a51c1"
   },
-  "signature": "HeSVSCcWOBYJvn+qb+c01lZ1cm5PnvTi9LJ5aT6/EMA1+5Vn9JNph1gLcH3u7WPUzSQWLyOxkLgwRyic8AllipwGUVSXGzmDY7Y413I5xHaSD7R4zHFtenimCDujn2j/dgFQxO90Z+idX1PTcSGXHUryAZWpksVceRVgzx3bNSI9RC8wtfpkGbsSMqwgRibMwXKR2I8jz23FgT2hyiR7wGfg54kPcVSFJOB6fJTnPQQAigNaZzsyqvV2rEPaZj+/hRNqaDYeqxfT6KLVDjuT4zJ1XyeuIoofd7y+UwfonjQxhQaEVVunCCOq6dVKI344aBD3+/DiibIclGMRNNYPxeerRoGeEawKrMPH6hXrMtPpvQTOPU3VTbegejub847Vk/y1G4yWjHSjqIxIGHfLiN1OZ4ouZTTCf50173L7WOQ4y8aRs65yvKXfLFjEmKT8/M3Ch7sSAniL3hTQqW2bO3RAyQd25OpC33GtZiddBFu7VvpOYXJBzEY2AHFntRVH"
+  "signature": "kUj9ag2q2BFTr79bbmrJStjD2cSMsTGzQ5S409KEloZptwqAW8SXrbUEXtyV1c8zF1StCFfidEVTLBZi9qbtT2VULunj/f3mUJb+raIOgjtl5vCc6au0Xrgoptl2vT9PFpVnjYHy8TG283MIrsh7AADHtU7v29TcEv0bsJo3H6Jvl1+WsA3sCKuAPyi3rVGUakQMQ01a1vIyLXtPhTwWaXoaUci+sOLWCd0S2hZdNWCBenwKKGnNWVWEJJM6wrgfJgVpUA8bAqFGN0asY5uBjXbAh7sQOnVPSszJ0Rw6kYXjKY/z1sDWRPLarPaU2evu/gh+g5Hjdiii9/iL678yeuiUR6ZTjEwvb1tFD8Z7E6xXceWG92wXJQfGoVhq3c38z2UIPuierq4A1wfHa+NqJhwWBDiYb3VWy+1K7cG8q99JP2PnUZTAqinug1I7hiTamiwutzABFPy1qaprpaDUmCp7X7GI5qOdvRgP4P+U8baeSY0l86Jf3CNyeRsb8hap"
 }
