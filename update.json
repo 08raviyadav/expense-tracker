@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.89",
-    "code": 489,
+    "version": "4.0.90",
+    "code": 490,
     "minNativeCode": 12,
-    "notes": "Rates audit fixes",
+    "notes": "Rates split by unit family",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "8848e0424c1ac35692e39621d7e39de3cc7766877190cb0a917539d33a61e62f"
+        "sha256": "259a7ba499b48ba0b115e239f22d087980ed8c0e19ee002c98f3727be9db4139"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.15/AajaKati-1.2.15.apk",
     "sha256": "805d20a493cd97f9f78d2cb11e42c2b1ec90ae08062fb84c1096c76bf81a51c1"
   },
-  "signature": "dqtjWjrfaXjiRzXRhbQiC4cmcjceY5cIN1ZyFfE9ykz672M4d5cgM0DvCo2n1D+i2uvI7t+gSUoevL7vnuTtSGzOq8hbiFtN9KVWml9YYRkC5MgRKAwG1FEbYGsdmxjAzKThOd4JoZMm3SbPEQGz0RYlCvfSbtKzNVACK2LvHG1TH5bpCNWyyFUT18s12pp4av2lH52mXJFFaAyTbGc9xFgCs/XMj1w42VENiSCddBT0MLn+7SokJ2fbnSjTG64g7Wc2GJrJqCkEpkSkDbYG3mtVakIo4ZxWfWKTU81JbYRp7GMoX1jevKyrGu+wAD6k44+YWIOnWgsWA7Hhbm6Jp6jX4o85H/o6H37EqKizJ8oyRWI+pT6Kfd4ABYTTOfA0LRSc6Zwy06vbfTfSyBKVmabuCOlleKfLSD2619rYTQiEuphg/Pqro+3HzTZLe8PRtxgXZiRu6+wG+Wc5Pd+LuBCLhDovrK9mVTrltq1jxVTP0iLKe2yeI+Q4bnaVjuZB"
+  "signature": "MAXDoFxcHsD1pXreV5pmje7a2DaWbljAS/YtFoPWm/rx1qtaIoQJRv0f9G5mSjVUbZlrsEs8YqAUh9SJHRiUFSEanMmBfP/7IINy3km1cMaSMx8nm5k6R5d6Ai9IxYtNAPChvloMogooUBmwIBtlD2KFWe3a8OpOydNvAdnB5F2NXTNdFaMz7/J//LreHpukf+JSCOsq8gQxm7pUXIroU32zB8FuYWanl2tKjqRv8BNJFNyv7Xm+Zmn7BizI+zW/XPhahF/cgjqncJGp+1/vGjP2J3cQNzw1adR+r741HrL6vqSnlqtLiEXUXsoBw7hRWS5DfGzWKr5uCD+RjyS81ICUGHiWFgyV6rtW/Br/CzZWUAthOB8aBf9ynM/zkNP19VnGq5eK8CAnWxCFM7+gVINZcQMVG2Ifb/KYqaC9epIlrK+o4BNlr0xkRC0dFxVFA9dBynNZY8aB//cwNneD+bgXCViroqMMDRomeL+RqJt457TPHhJ4PRMsuI1/CqDh"
 }
