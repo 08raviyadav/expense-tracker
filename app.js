@@ -2925,6 +2925,7 @@ function renderSettings(){
       <div class="switch-row"><span>Mode</span>
         <div class="pill-toggle" id="modeSel"><button type="button" data-v="student" class="${st.mode!=='family'?'on':''}">Student</button><button type="button" data-v="family" class="${st.mode==='family'?'on':''}">Family</button></div></div>
       <div class="switch-row"><span>${esc(s.theme)}</span><input autocomplete="off" type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
+      <div class="switch-row"><span>Biometric lock (fingerprint / face / PIN)</span><input autocomplete="off" type="checkbox" id="bioCb" ${(()=>{try{return window.AndroidBridge&&AndroidBridge.biometricLockEnabled&&AndroidBridge.biometricLockEnabled()?'checked':'';}catch(e){return '';}})()}></div>
       <div class="switch-row"><span>Bank/wallet notification reader</span><button type="button" class="btn small secondary" id="notifAccess">Enable</button></div>
       <div class="switch-row"><span>Accent colour</span><div style="display:flex;gap:8px">${[['#ea580c','Orange'],['#16a34a','Green'],['#2563eb','Blue'],['#db2777','Pink'],['#0f766e','Teal'],['#292524','Black']].map(([c,n])=>`<button type="button" data-accent="${c}" aria-label="${n}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${(st.accent||'#ea580c')===c?'var(--text)':'transparent'}"></button>`).join('')}</div></div>
       <div class="switch-row"><span>${esc(s.reminder)}</span><input autocomplete="off" type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
@@ -2957,6 +2958,13 @@ function renderSettings(){
   bindSeg('set','general');
   document.querySelectorAll('#langSel button').forEach(b=>b.onclick=()=>{ st.lang=b.dataset.v; saveState(); render(); });
   document.querySelectorAll('#modeSel button').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.v; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); });
+  
+  const bio=$('#bioCb'); if(bio) bio.onchange=()=>{
+    if(!(window.AndroidBridge&&AndroidBridge.setBiometricLock)){ bio.checked=false; toast('Android app update needed'); return; }
+    if(bio.checked && AndroidBridge.biometricAvailable && !AndroidBridge.biometricAvailable()){ bio.checked=false; toast('Set fingerprint/face or PIN in phone Settings first'); return; }
+    window.__aajaBiometric=ok=>{ if(!ok){ bio.checked=!bio.checked; toast('Biometric lock not changed'); } else toast(bio.checked?'Biometric lock on':'Biometric lock off'); };
+    AndroidBridge.setBiometricLock(bio.checked);
+  };
   const na=$('#notifAccess'); if(na) na.onclick=()=>{ if(window.AndroidBridge&&AndroidBridge.openNotificationAccess) AndroidBridge.openNotificationAccess(); else toast('Android app only'); };
   document.querySelectorAll('[data-accent]').forEach(b=>b.onclick=()=>{st.accent=b.dataset.accent;saveState();applyAccent();render();});
   $('#themeCb').onchange=e=>{ st.theme=e.target.checked?'dark':'light'; saveState(); render(); };
@@ -3722,7 +3730,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=486; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=487; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.

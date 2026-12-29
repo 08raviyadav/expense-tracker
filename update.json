@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.86",
-    "code": 486,
+    "version": "4.0.87",
+    "code": 487,
     "minNativeCode": 12,
-    "notes": "Frame rate improvements",
+    "notes": "Biometric lock setting",
     "files": [
       {
         "path": "index.html",
@@ -19,16 +19,16 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "bd9ca43af9411ff8a2f03e2d8440e7f8b6af6dff38fd56978e6ebb78ec6f8908"
+        "sha256": "1c11a3bd924cc4448478da5b18e3263e85e1b444252516838ebfe967aee33b57"
       }
     ]
   },
   "feature": {
-    "version": "1.2.14",
-    "code": 27,
-    "notes": "High refresh rate",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.14/AajaKati-1.2.14.apk",
-    "sha256": "9ca12e5c2f07a41594c8d7368613d8c13048d52c66efc3e32427280fd8b8ab78"
+    "version": "1.2.15",
+    "code": 28,
+    "notes": "Biometric lock",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.15/AajaKati-1.2.15.apk",
+    "sha256": "805d20a493cd97f9f78d2cb11e42c2b1ec90ae08062fb84c1096c76bf81a51c1"
   },
-  "signature": "WDGV6sLPp7UdFLPCZiDPPs2BA3pKElO0Kjri3CEE+ho+7aOef9i5yL38V1hZ1sJW7UF658mK5I/0BtXgNm2GlvkwxI7dnzUsDi/zKhJhW8gpZdUDGxZXy/JckbL+EPQXxqbWmcnYNEIC+5GM6CrsFHY3hj41X8wMwx7KraMHm3yN6aVvUTM3jEgL2YCUnr5+hFTOJL2yjbOrIoAkM7YGHji+i3py4koYmTQp1PaKL7tESoAPYuXPwk+sBLppEAxxM++lfiPhXArsVradznIZQ2Wq7JyBv/b9nrm9nIeQ7sWJ3TBggl0zAlrm9nv9mXN17ETGp93GnujtxbQ1Pz3BD/GwaUeC2GRTxSIvI9+1q4csg2nerrwdJcnig7sIMcz6oG5qG536XGaRdCi+Ok+JMyo+ZLlIo46ImRnhhAYlcgZLQ77deD+uEpEd5Xy+zObp0nnfeVadYexun+PQju6Ne9DkZmKzJpYChctIYGbJC/ND1BKXfqJyM31uovY+IM0Q"
+  "signature": "HeSVSCcWOBYJvn+qb+c01lZ1cm5PnvTi9LJ5aT6/EMA1+5Vn9JNph1gLcH3u7WPUzSQWLyOxkLgwRyic8AllipwGUVSXGzmDY7Y413I5xHaSD7R4zHFtenimCDujn2j/dgFQxO90Z+idX1PTcSGXHUryAZWpksVceRVgzx3bNSI9RC8wtfpkGbsSMqwgRibMwXKR2I8jz23FgT2hyiR7wGfg54kPcVSFJOB6fJTnPQQAigNaZzsyqvV2rEPaZj+/hRNqaDYeqxfT6KLVDjuT4zJ1XyeuIoofd7y+UwfonjQxhQaEVVunCCOq6dVKI344aBD3+/DiibIclGMRNNYPxeerRoGeEawKrMPH6hXrMtPpvQTOPU3VTbegejub847Vk/y1G4yWjHSjqIxIGHfLiN1OZ4ouZTTCf50173L7WOQ4y8aRs65yvKXfLFjEmKT8/M3Ch7sSAniL3hTQqW2bO3RAyQd25OpC33GtZiddBFu7VvpOYXJBzEY2AHFntRVH"
 }
