@@ -1,34 +1,34 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.90",
-    "code": 490,
+    "version": "4.0.91",
+    "code": 491,
     "minNativeCode": 12,
-    "notes": "Rates split by unit family",
+    "notes": "Biometric hardening",
     "files": [
       {
         "path": "index.html",
         "url": "https://aaja-kati.pages.dev/index.html",
-        "sha256": "dde390dc2851bf718a64aa31268de6ddff2221e09e108b6bc12e8a3fc9bc4e2d"
+        "sha256": "c0151427603104aadd421b09de04b3495a973415f022fff5aaec2afae5168063"
       },
       {
         "path": "styles.css",
         "url": "https://aaja-kati.pages.dev/styles.css",
-        "sha256": "ed1923168c6437b35f0745dd561e5ce14bb3d80cbd4e3cab2026488919506f00"
+        "sha256": "9222a34f31201c6704c2b348aea5d9f5ddbf99f4d2fda5c79368790aeecfca8a"
       },
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "259a7ba499b48ba0b115e239f22d087980ed8c0e19ee002c98f3727be9db4139"
+        "sha256": "0154b93877a68170d5abc51bdaa15d365c32b7bf710b07c15bd7330d522ad5c2"
       }
     ]
   },
   "feature": {
-    "version": "1.2.15",
-    "code": 28,
-    "notes": "Biometric lock",
-    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.15/AajaKati-1.2.15.apk",
-    "sha256": "805d20a493cd97f9f78d2cb11e42c2b1ec90ae08062fb84c1096c76bf81a51c1"
+    "version": "1.2.16",
+    "code": 29,
+    "notes": "Biometric hardening",
+    "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.16/AajaKati-1.2.16.apk",
+    "sha256": "a275e81645c16637312dddd0634d9448389d287f0997edf651877d1eae8636b5"
   },
-  "signature": "MAXDoFxcHsD1pXreV5pmje7a2DaWbljAS/YtFoPWm/rx1qtaIoQJRv0f9G5mSjVUbZlrsEs8YqAUh9SJHRiUFSEanMmBfP/7IINy3km1cMaSMx8nm5k6R5d6Ai9IxYtNAPChvloMogooUBmwIBtlD2KFWe3a8OpOydNvAdnB5F2NXTNdFaMz7/J//LreHpukf+JSCOsq8gQxm7pUXIroU32zB8FuYWanl2tKjqRv8BNJFNyv7Xm+Zmn7BizI+zW/XPhahF/cgjqncJGp+1/vGjP2J3cQNzw1adR+r741HrL6vqSnlqtLiEXUXsoBw7hRWS5DfGzWKr5uCD+RjyS81ICUGHiWFgyV6rtW/Br/CzZWUAthOB8aBf9ynM/zkNP19VnGq5eK8CAnWxCFM7+gVINZcQMVG2Ifb/KYqaC9epIlrK+o4BNlr0xkRC0dFxVFA9dBynNZY8aB//cwNneD+bgXCViroqMMDRomeL+RqJt457TPHhJ4PRMsuI1/CqDh"
+  "signature": "VL1PKltt/D52NHBWzKuWof+WUjpm40NwHP5YQtN/7H+VXR4dwGsAVN3P9GST7PtbRMQgVv6na5PkAbJo12TDMZwedu3MKG5Bg8M37MIfaV6OnkHiMZqmjkq5JortEQTXvBZ/GPL1UH9sspYl1dVytWr68Kbp90FWRB9eTWKXd0swfZO0zxKJi+ZhQ5Z5tzOz8cyGl7luyUp65gAMsf1yLynPzoqn9JORx1wpcAMEjS7EBolN5Y8iiNjHM0hR+hZ4XAho+i0OFqgCy1NaVd1/bUKLWx/byjHTPrsiH6+Eg6Eh0hj/UAqJ7W8hnbCcW4MrT/h6HI1ynuL8wLpJROBU2/srU91KafcC3yxIezIEdYz98A2ou627d6I5tbKW1z2bpA6XChJMJZi3ASFBjRkqC9B17W3LH8NCE4CU3cUY0l4tX8Hvkpo2tvhodrXAsexgg4wWLpAmIbNEI2HQJo/ROyoRQJ6VytJh9ViyA+X3XQcJ0oun6JCoyVp2ntRoj/HM"
 }
