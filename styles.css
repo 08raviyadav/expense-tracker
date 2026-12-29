@@ -484,5 +484,43 @@ body.kb-open .shop-checkout,body.kb-open .bottom-nav{display:none!important}
   transition:transform .18s ease-out,background-color .16s ease;
 }
 
+/* Privacy: hide amounts (fast text-shadow mask, zero GPU blur cost) */
+#eyeBtn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:color-mix(in srgb,var(--text) 82%,transparent)}
+#eyeBtn svg{width:20px;height:20px;display:block}
+#eyeBtn[aria-pressed="true"]{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 45%,var(--border))}
+body.hide-amounts .big-number,
+body.hide-amounts .amt,
+body.hide-amounts .stat strong,
+body.hide-amounts .an-value,
+body.hide-amounts .pie-pct,
+body.hide-amounts .kv b,
+body.hide-amounts .chart-value,
+body.hide-amounts .col-value,
+body.hide-amounts .cat-head span:last-child,
+body.hide-amounts .limit-line b,
+body.hide-amounts .day-head span:last-child,
+body.hide-amounts .event-stats b,
+body.hide-amounts .shop-checkout span b{
+  color:transparent!important;
+  text-shadow:0 0 11px color-mix(in srgb,var(--text) 55%,transparent)!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}
+body.hide-amounts .glass-hero .big-number,
+body.hide-amounts .glass-hero-stats strong,
+body.hide-amounts .glass-hero-sub,
+body.hide-amounts .shop-hero-amt,
+body.hide-amounts .shop-hero-sub{
+  color:transparent!important;
+  text-shadow:0 0 11px rgba(255,255,255,.78)!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}
+body.hide-amounts .receipt-thumb img,
+body.hide-amounts .receipt-full{
+  filter:blur(12px);
+}
+
+
 
 

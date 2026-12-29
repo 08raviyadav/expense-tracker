@@ -178,7 +178,7 @@ const STR = {
     invalidAmount:'रकम हाल्नुहोस्',invalidDates:'मिति मिलेन — सकिने मिति सुरु भन्दा पछि हुनुपर्छ',
     imported:'Backup restore भयो',importFail:'File मिलेन — Aaja Kati backup होइन जस्तो छ',
     notifDenied:'Notification permission मिलेन — app खोल्दा reminder देखिन्छ',
-    installHint:'Phone मा app जस्तै राख्न: browser menu → Add to Home screen',currency:'पैसा कुन देशको?',npr:'NPR',inr:'INR',money:'पैसा',accounts:'Accounts',account:'Account',addAccount:'Account थप्ने',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Transfer गर्ने',from:'बाट',to:'मा',udharo:'उधारो',addUdharo:'उधारो हाल्ने',person:'मान्छे',lent:'दिएको',borrowed:'लिएको',repay:'फिर्ता',dueDate:'फिर्ता मिति',search:'Search — merchant, category, account',analytics:'Analytics',recurring:'हरेक महिना दोहोरिने',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Encrypted download',totalBalance:'जम्मा balance',archive:'Archive',archived:'Archived',noAccount:'Account छैन',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month'},
+    installHint:'Phone मा app जस्तै राख्न: browser menu → Add to Home screen',currency:'पैसा कुन देशको?',npr:'NPR',inr:'INR',money:'पैसा',accounts:'Accounts',account:'Account',addAccount:'Account थप्ने',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Transfer गर्ने',from:'बाट',to:'मा',udharo:'उधारो',addUdharo:'उधारो हाल्ने',person:'मान्छे',lent:'दिएको',borrowed:'लिएको',repay:'फिर्ता',dueDate:'फिर्ता मिति',search:'Search — merchant, category, account',analytics:'Analytics',recurring:'हरेक महिना दोहोरिने',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Encrypted download',totalBalance:'जम्मा balance',archive:'Archive',archived:'Archived',noAccount:'Account छैन',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month',privacyLock:'Privacy र lock',biometricLock:'Biometric lock (fingerprint / face / PIN)',relockAfter:'फेरि lock हुने समय',blockScreenshots:'Screenshots / preview रोक्ने',lockNow:'अहिले lock गर्ने',hideAmounts:'रकम लुकाउने (Hide amounts)',plainExportWarn:'साधारण JSON/CSV backup encrypt हुँदैन। संवेदनशील डाटा सुरक्षित राख्न Encrypted backup प्रयोग गर्नुहोस्।'},
   en:{sub:'How much can you spend today?',home:'Home',history:'History',cycle:'Cycle',settings:'Settings',
     remainingToday:'Left for today',limitLine:(l,s)=>`Today's limit <b>Rs ${l}</b> · spent <b>Rs ${s}</b>`,
     poolLeft:'Money left',daysLeft:'Days left',quickAdd:'Quick add',custom:'Other expense',extraIn:'Money added',
@@ -202,7 +202,7 @@ const STR = {
     invalidAmount:'Enter an amount',invalidDates:'Dates do not match — end must be after start',
     imported:'Backup restored',importFail:'File not recognised — not an Aaja Kati backup',
     notifDenied:'Notification permission not granted — reminder shows when you open the app',
-    installHint:'To keep it like an app: browser menu → Add to Home screen',currency:'Currency',npr:'NPR',inr:'INR',money:'Money',accounts:'Accounts',account:'Account',addAccount:'Add account',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Add transfer',from:'From',to:'To',udharo:'Udharo',addUdharo:'Add udharo',person:'Person',lent:'I lent',borrowed:'I borrowed',repay:'Repay',dueDate:'Due date',search:'Search merchant, category, account…',analytics:'Analytics',recurring:'Repeats every month',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Download encrypted',totalBalance:'Total balance',archive:'Archive',archived:'Archived',noAccount:'No account',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month'},
+    installHint:'To keep it like an app: browser menu → Add to Home screen',currency:'Currency',npr:'NPR',inr:'INR',money:'Money',accounts:'Accounts',account:'Account',addAccount:'Add account',openingBalance:'Opening balance',transfer:'Transfer',addTransfer:'Add transfer',from:'From',to:'To',udharo:'Udharo',addUdharo:'Add udharo',person:'Person',lent:'I lent',borrowed:'I borrowed',repay:'Repay',dueDate:'Due date',search:'Search merchant, category, account…',analytics:'Analytics',recurring:'Repeats every month',encryptedBackup:'Encrypted backup',passphrase:'Backup passphrase',exportEncrypted:'Download encrypted',totalBalance:'Total balance',archive:'Archive',archived:'Archived',noAccount:'No account',income:'Income',topCategory:'Top category',events:'Events',addEvent:'Add event',eventName:'Event name',eventDate:'Event date',addItem:'Add item / vendor',itemName:'Item / vendor',totalAmount:'Total amount',advancePaid:'Advance paid',payAdvance:'Pay advance',paidSoFar:'Paid',stillToPay:'Still to pay',daysToGo:'days to go',savePerDay:'Save per day',savePerMonth:'Save per month',privacyLock:'Privacy & lock',biometricLock:'Biometric lock (fingerprint / face / PIN)',relockAfter:'Re-lock after',blockScreenshots:'Block screenshots & app preview',lockNow:'Lock now',hideAmounts:'Hide amounts',plainExportWarn:'Plain JSON/CSV exports are unencrypted. Use Encrypted backup to protect your hisab off this phone.'},
 };
 const DEFAULT_PRESETS = [
   {id:'chiya',labelNe:'चिया',labelEn:'Chiya',amount:30},
@@ -238,7 +238,7 @@ function defaultAccounts(){
           {id:'khalti',name:'Khalti',type:'wallet',openingBalance:0,archived:false}];
 }
 function defaultState(){
-  return {version:3, updatedAt:0, settings:{lang:'en',theme:'light',reminder:false,reminderTime:'20:00',mode:'student'},
+  return {version:3, updatedAt:0, settings:{lang:'en',theme:'light',reminder:false,reminderTime:'20:00',mode:'student',hideAmounts:false},
           presets:JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
           presetsFamily:JSON.parse(JSON.stringify(FAMILY_PRESETS)), cycles:[], activeCycleId:null,
           accounts:defaultAccounts(), transfers:[], udharo:[], events:[], subscriptions:[], agriculture:[]};
@@ -1218,7 +1218,19 @@ function openChatPreview(items){
 // ---------- Rendering ----------
 const $ = sel => document.querySelector(sel);
 function applyAccent(){ const raw=(state.settings&&state.settings.accent)||'#ea580c'; const c=(state.settings.theme==='dark'&&raw.toLowerCase()==='#292524')?'#a8a29e':raw; try{if(window.AndroidBridge&&AndroidBridge.setTheme)AndroidBridge.setTheme(state.settings.theme==='dark');}catch(_){} const r=document.documentElement.style; r.setProperty('--orange',c); r.setProperty('--green',c); r.setProperty('--accent',c); const dark=state.settings.theme==='dark'; r.setProperty('--bg',dark?'#1c1917':'color-mix(in srgb,'+c+' 7%,#fffdf8)'); r.setProperty('--surface2',dark?'#3a332e':'color-mix(in srgb,'+c+' 14%,white)'); r.setProperty('--border',dark?'#44403c':'color-mix(in srgb,'+c+' 22%,white)'); }
-function render(){ document.body.classList.remove('kb-open'); const _scr=document.getElementById('shopCheckoutRoot'); if(_scr)_scr.innerHTML=''; applyAccent();
+function applyPrivacyUi(){
+  const hidden=Boolean(state.settings&&state.settings.hideAmounts);
+  document.body.classList.toggle('hide-amounts',hidden);
+  const eye=$('#eyeBtn');
+  if(eye){
+    eye.setAttribute('aria-pressed',hidden?'true':'false');
+    eye.setAttribute('aria-label',hidden?'Show amounts':'Hide amounts');
+    eye.innerHTML=hidden
+      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+}
+function render(){ document.body.classList.remove('kb-open'); const _scr=document.getElementById('shopCheckoutRoot'); if(_scr)_scr.innerHTML=''; applyAccent(); applyPrivacyUi();
   document.documentElement.lang = state.settings.lang;
   document.documentElement.dataset.theme = state.settings.theme;
   $('#brandSub').textContent = t().sub;
@@ -2927,6 +2939,14 @@ function openRepayModal(u,existing){
 
 function renderSettings(){
   const s=t(), st=state.settings;
+  const br=typeof window!=='undefined'&&window.AndroidBridge?window.AndroidBridge:null;
+  let bioOn=false, privOn=false, lockTimeout=0;
+  try{ bioOn=Boolean(br&&br.biometricLockEnabled&&br.biometricLockEnabled()); }catch(_){}
+  try{ privOn=Boolean(br&&br.privacyScreenEnabled&&br.privacyScreenEnabled()); }catch(_){}
+  try{ lockTimeout=sanitizeLockTimeoutSec(br&&br.getLockTimeout?br.getLockTimeout():0); }catch(_){}
+  const hasTimeoutApi=Boolean(br&&br.setLockTimeout);
+  const hasPrivApi=Boolean(br&&br.setPrivacyScreen);
+  const hasLockNowApi=Boolean(br&&br.lockNow);
   $('#app').innerHTML = `<h1>${esc(s.settings)}</h1>${segHtml('set',[['general','General'],['updates','Updates'],['backup','Backup']],'general')}
     <section class="card" data-panel="set:general">
       <div class="switch-row"><span>${esc(s.language)}</span>
@@ -2934,11 +2954,22 @@ function renderSettings(){
       <div class="switch-row"><span>Mode</span>
         <div class="pill-toggle" id="modeSel"><button type="button" data-v="student" class="${st.mode!=='family'?'on':''}">Student</button><button type="button" data-v="family" class="${st.mode==='family'?'on':''}">Family</button></div></div>
       <div class="switch-row"><span>${esc(s.theme)}</span><input autocomplete="off" type="checkbox" id="themeCb" ${st.theme==='dark'?'checked':''}></div>
-      <div class="switch-row"><span>Biometric lock (fingerprint / face / PIN)</span><input autocomplete="off" type="checkbox" id="bioCb" ${(()=>{try{return window.AndroidBridge&&AndroidBridge.biometricLockEnabled&&AndroidBridge.biometricLockEnabled()?'checked':'';}catch(e){return '';}})()}></div>
       <div class="switch-row"><span>Bank/wallet notification reader</span><button type="button" class="btn small secondary" id="notifAccess">Enable</button></div>
       <div class="switch-row"><span>Accent colour</span><div style="display:flex;gap:8px">${[['#ea580c','Orange'],['#16a34a','Green'],['#2563eb','Blue'],['#db2777','Pink'],['#0f766e','Teal'],['#292524','Black']].map(([c,n])=>`<button type="button" data-accent="${c}" aria-label="${n}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${(st.accent||'#ea580c')===c?'var(--text)':'transparent'}"></button>`).join('')}</div></div>
       <div class="switch-row"><span>${esc(s.reminder)}</span><input autocomplete="off" type="checkbox" id="remCb" ${st.reminder?'checked':''}></div>
       <div class="switch-row"><span>${esc(s.reminderTime)}</span><input autocomplete="off" type="time" id="remTime" value="${esc(st.reminderTime)}" style="width:auto"></div>
+    </section>
+    <section class="card" data-panel="set:general"><h2>${esc(s.privacyLock)}</h2>
+      <div class="switch-row"><span>${esc(s.hideAmounts)}</span><input autocomplete="off" type="checkbox" id="hideAmtCb" ${st.hideAmounts?'checked':''}></div>
+      <div class="switch-row"><span>${esc(s.biometricLock)}</span><input autocomplete="off" type="checkbox" id="bioCb" ${bioOn?'checked':''}></div>
+      ${hasTimeoutApi?`<div class="switch-row"><span>${esc(s.relockAfter)}</span><select id="lockTimeoutSel" style="width:auto">
+        <option value="0" ${lockTimeout===0?'selected':''}>Immediate</option>
+        <option value="30" ${lockTimeout===30?'selected':''}>30 sec</option>
+        <option value="60" ${lockTimeout===60?'selected':''}>1 min</option>
+        <option value="300" ${lockTimeout===300?'selected':''}>5 min</option>
+      </select></div>`:''}
+      ${hasPrivApi?`<div class="switch-row"><span>${esc(s.blockScreenshots)}</span><input autocomplete="off" type="checkbox" id="privScreenCb" ${privOn?'checked':''} ${bioOn?'disabled':''}></div>`:''}
+      ${hasLockNowApi&&bioOn?`<button class="btn secondary block" id="lockNowBtn" type="button" style="margin-top:10px">${esc(s.lockNow)}</button>`:''}
     </section>
     <section class="card" data-panel="set:updates"><h2>App updates</h2>
       <p class="muted" id="updateInfo">Basic updates download over the air (OTA) inside the app. Feature updates download the APK file and open Android installer. Updates are signature-checked; your hisab is never sent anywhere.</p>
@@ -2951,6 +2982,7 @@ function renderSettings(){
     <section class="card" data-panel="set:backup"><h2>${esc(s.backup)}</h2>
       <div class="row"><button class="btn secondary" id="expJson" type="button">${esc(s.exportJson)}</button>
       <button class="btn secondary" id="expCsv" type="button">${esc(s.exportCsv)}</button></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">${esc(s.plainExportWarn)}</p>
       <label for="impFile">${esc(s.importJson)}</label><input autocomplete="off" type="file" id="impFile" accept="application/json,.json">
       <h3 style="margin-top:18px">${esc(s.encryptedBackup)}</h3>
       <label for="backupPass">${esc(s.passphrase)}</label>
@@ -2967,13 +2999,35 @@ function renderSettings(){
   bindSeg('set','general');
   document.querySelectorAll('#langSel button').forEach(b=>b.onclick=()=>{ st.lang=b.dataset.v; saveState(); render(); });
   document.querySelectorAll('#modeSel button').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.v; saveState(); render(); toast(st.mode==='family'?'Family mode on':'Student mode on'); });
-  
-  const bio=$('#bioCb'); if(bio) bio.onchange=()=>{
-    if(!(window.AndroidBridge&&AndroidBridge.setBiometricLock)){ bio.checked=false; toast('Android app update needed'); return; }
-    if(bio.checked && AndroidBridge.biometricAvailable && !AndroidBridge.biometricAvailable()){ bio.checked=false; toast('Set fingerprint/face or PIN in phone Settings first'); return; }
-    window.__aajaBiometric=ok=>{ if(!ok){ bio.checked=!bio.checked; toast('Biometric lock not changed'); } else toast(bio.checked?'Biometric lock on':'Biometric lock off'); };
-    AndroidBridge.setBiometricLock(bio.checked);
+  const ha=$('#hideAmtCb'); if(ha) ha.onchange=e=>{ st.hideAmounts=e.target.checked; saveState(); applyPrivacyUi(); };
+  window.__aajaBiometric=(ok,enabled)=>{
+    const curEl=$('#bioCb');
+    let next=typeof enabled==='boolean'?enabled:false;
+    if(typeof enabled!=='boolean'){
+      try{ next=Boolean(window.AndroidBridge&&AndroidBridge.biometricLockEnabled&&AndroidBridge.biometricLockEnabled()); }
+      catch(_){ next=curEl?curEl.checked:false; }
+    }
+    if(curEl){ curEl.disabled=false; curEl.checked=next; }
+    if(!ok){ toast('Biometric lock not changed'); return; }
+    toast(next?'Biometric lock on':'Biometric lock off');
+    if(view==='settings') render();
   };
+  const bio=$('#bioCb'); if(bio) bio.onchange=()=>{
+    const want=bio.checked;
+    if(!(window.AndroidBridge&&AndroidBridge.setBiometricLock)){ bio.checked=false; toast('Android app update needed'); return; }
+    if(want && AndroidBridge.biometricAvailable && !AndroidBridge.biometricAvailable()){ bio.checked=false; toast('Set fingerprint/face or PIN in phone Settings first'); return; }
+    bio.disabled=true;
+    try{ AndroidBridge.setBiometricLock(want); }
+    catch(_){ bio.disabled=false; bio.checked=!want; toast('Biometric lock not changed'); }
+  };
+  const lto=$('#lockTimeoutSel'); if(lto) lto.onchange=e=>{
+    const sec=sanitizeLockTimeoutSec(e.target.value);
+    try{ if(window.AndroidBridge&&AndroidBridge.setLockTimeout) AndroidBridge.setLockTimeout(sec); toast('Auto-lock updated'); }catch(_){}
+  };
+  const psc=$('#privScreenCb'); if(psc) psc.onchange=e=>{
+    try{ if(window.AndroidBridge&&AndroidBridge.setPrivacyScreen) AndroidBridge.setPrivacyScreen(e.target.checked); toast(e.target.checked?'Screenshots blocked':'Screenshots allowed'); }catch(_){}
+  };
+  const lnb=$('#lockNowBtn'); if(lnb) lnb.onclick=()=>{ try{ if(window.AndroidBridge&&AndroidBridge.lockNow) AndroidBridge.lockNow(); }catch(_){} };
   const na=$('#notifAccess'); if(na) na.onclick=()=>{ if(window.AndroidBridge&&AndroidBridge.openNotificationAccess) AndroidBridge.openNotificationAccess(); else toast('Android app only'); };
   document.querySelectorAll('[data-accent]').forEach(b=>b.onclick=()=>{st.accent=b.dataset.accent;saveState();applyAccent();render();});
   $('#themeCb').onchange=e=>{ st.theme=e.target.checked?'dark':'light'; saveState(); render(); };
@@ -3011,10 +3065,18 @@ function renderSettings(){
     download('aaja-kati.csv', buildCsvExport(state), 'text/csv');
   };
   $('#expEncrypted').onclick=async ()=>{
-    const pass=$('#backupPass').value;
+    const passEl=$('#backupPass'), btn=$('#expEncrypted');
+    const pass=passEl.value;
     if(!pass || pass.length<6){ toast(s.passphrase+' (6+)'); return; }
-    try{ download('aaja-kati-backup-encrypted.json', JSON.stringify(await encryptBackup(await stateForBackup(),pass),null,2),'application/json'); }
-    catch(err){ toast(s.importFail); }
+    if(btn.disabled) return;
+    btn.disabled=true;
+    try{
+      const enc=await encryptBackup(await stateForBackup(),pass);
+      download('aaja-kati-backup-encrypted.json', JSON.stringify(enc,null,2),'application/json');
+      passEl.value='';
+      toast('Encrypted backup downloaded');
+    }catch(err){ toast(s.importFail); }
+    finally{ btn.disabled=false; }
   };
   $('#impFile').onchange=e=>{
     const file=e.target.files[0]; e.target.value=''; if(!file) return;
@@ -3027,8 +3089,13 @@ function renderSettings(){
       try{
         const p=JSON.parse(txt);
         if(p && p.format==='aaja-kati-encrypted-v1'){
-          const pass=$('#backupPass').value;
-          if(pass){ await finishImport(await decryptBackup(p,pass)); return; }
+          if(!validateEncryptedPayload(p)){ toast(s.importFail); return; }
+          const passEl=$('#backupPass');
+          const pass=passEl?passEl.value:'';
+          if(pass){
+            try{ await finishImport(await decryptBackup(p,pass)); passEl.value=''; return; }
+            catch(_){ toast('Wrong passphrase or corrupted backup'); return; }
+          }
           openModal(`<h2>${esc(s.encryptedBackup)}</h2>
             <p class="muted">${esc(s.passphrase)}</p>
             <input id="impPassInput" type="password" autocomplete="current-password" placeholder="${esc(s.passphrase)}">
@@ -3038,14 +3105,20 @@ function renderSettings(){
               <button class="btn" type="button" id="impPassOk">${esc(s.importJson)}</button>
             </div>`);
           $('#impPassCancel').onclick=closeModal;
-          $('#impPassOk').onclick=async ()=>{
+          const runDecrypt=async ()=>{
+            const okBtn=$('#impPassOk'), pwEl=$('#impPassInput'), errEl=$('#impPassErr');
+            if(okBtn.disabled) return;
+            const pw=pwEl.value;
+            if(!pw){ errEl.textContent=s.passphrase; return; }
+            okBtn.disabled=true; errEl.textContent='';
             try{
-              const pw=$('#impPassInput').value;
-              if(!pw){ $('#impPassErr').textContent=s.passphrase; return; }
               await finishImport(await decryptBackup(p,pw));
+              pwEl.value='';
               closeModal();
-            }catch(_){ $('#impPassErr').textContent='Wrong passphrase or corrupted backup'; }
+            }catch(_){ errEl.textContent='Wrong passphrase or corrupted backup'; okBtn.disabled=false; }
           };
+          $('#impPassOk').onclick=runDecrypt;
+          $('#impPassInput').onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); runDecrypt(); } };
           setTimeout(()=>{ const el=$('#impPassInput'); if(el) el.focus({preventScroll:true}); },50);
           return;
         }
@@ -3101,6 +3174,22 @@ function buildCsvExport(st){
 }
 function b64encode(buf){ const u=new Uint8Array(buf); let out=''; for(let i=0;i<u.length;i+=32768) out+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(out); }
 function b64decode(str){ return Uint8Array.from(atob(str),c=>c.charCodeAt(0)); }
+function sanitizeLockTimeoutSec(v){
+  const n=Number(v);
+  return (n===30||n===60||n===300)?n:0;
+}
+function shouldRelockAfter(lastBgMs, nowMs, timeoutSec){
+  if(!(lastBgMs>0)) return false;
+  const limitMs=sanitizeLockTimeoutSec(timeoutSec)*1000;
+  return (nowMs-lastBgMs)>=limitMs;
+}
+function validateEncryptedPayload(p){
+  if(!p||p.format!=='aaja-kati-encrypted-v1') return false;
+  if(typeof p.salt!=='string'||typeof p.iv!=='string'||typeof p.data!=='string') return false;
+  try{
+    return b64decode(p.salt).length>=16 && b64decode(p.iv).length===12 && b64decode(p.data).length>=16;
+  }catch(_){ return false; }
+}
 async function backupKey(passphrase, salt){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,
@@ -3740,6 +3829,7 @@ if(typeof document!=='undefined'){
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
   fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=490; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  const eyeBtn=$('#eyeBtn'); if(eyeBtn) eyeBtn.onclick=()=>{ state.settings.hideAmounts=!state.settings.hideAmounts; saveState(); applyPrivacyUi(); toast(state.settings.hideAmounts?'Amounts hidden':'Amounts visible'); };
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).
   // The page follows the finger, then the next tab slides in, so it feels like a carousel.
@@ -3825,7 +3915,7 @@ if(typeof document!=='undefined'){
   }
 }
 if(typeof module!=='undefined' && module.exports){
-  module.exports={serializeState,buildCsvExport,findDuplicateEntry,computeSplitShares,udharoNetByPerson,cycleComparison,lowStockHints,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,ensureCycleForDate,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,parseBulkShopLines,shoppingEstimateSummary,rateStatsForItem,shopDisplayRate,safeChipQty,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
+  module.exports={serializeState,buildCsvExport,findDuplicateEntry,computeSplitShares,udharoNetByPerson,cycleComparison,lowStockHints,normalizeItemLabel,rectifySameItemEntries,healSplitItemCategories,healMisplacedEntries,ensureCycleForDate,compute,cycleSummary,carryFixedForNewCycle,newCyclePrefill,categoryStats,accountBalances,eventStats,monthlySeries,dailySeries,prepaidUntil,udharoOutstanding,searchTransactions,migrateState,parsePaymentMessage,parseChatExpenses,MEMBERS,FAMILY_PRESETS,pieSegments,sortedCategoriesByFrequency,groupSpendEntries,parseReceiptText,extractPdfText,makeStatementPdf,parseQuickShopLine,parseBulkShopLines,shoppingEstimateSummary,rateStatsForItem,shopDisplayRate,safeChipQty,sanitizeLockTimeoutSec,shouldRelockAfter,validateEncryptedPayload,guessAisle,subscriptionStatus,advanceSubscription,defaultAccounts,adToBs,bsToAd,endOfBsMonth,fmtBs,addDays,diffDays,BS_MONTHS,toNpr,INR_TO_NPR};
 }
 if(typeof document!=='undefined'){document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>document.body.classList.remove('kb-open'),150));}
 

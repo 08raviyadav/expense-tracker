@@ -3,6 +3,8 @@ package np.com.raviyadav.aajakati;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
+import android.app.KeyguardManager;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -20,14 +22,20 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -37,6 +45,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
@@ -51,8 +63,23 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final int REQ_SAVE = 1002;
     private static final int REQ_NOTIF = 1003;
+    private static final int REQ_UNLOCK = 1004;
+    private static final String PREF_NAME = "aaja-kati";
+    private static final String PREF_BIO_LOCK = "biometric_lock";
+    private static final String PREF_LOCK_TIMEOUT = "lock_timeout_sec";
+    private static final String PREF_PRIVACY_SCREEN = "privacy_screen";
     private WebView webView;
+    private FrameLayout lockOverlay;
+    private TextView lockTitleView;
+    private TextView lockSubView;
     private volatile boolean copyableTouch;
+    private boolean darkTheme;
+    private boolean isLocked;
+    private boolean authInProgress;
+    private boolean promptDismissed;
+    private boolean suppressNextLock;
+    private long lastBackgroundAt;
+    private Boolean pendingBioToggle;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSaveName;
     private String pendingSaveContent;
@@ -78,6 +105,7 @@ public class MainActivity extends Activity {
             nm.notify(7, b.setSmallIcon(android.R.drawable.ic_dialog_info)
                     .setContentTitle("Aaja Kati?")
                     .setContentText("Logged today's spending?")
+                    .setVisibility(Notification.VISIBILITY_PRIVATE)
                     .setContentIntent(pi).setAutoCancel(true).build());
             scheduleReminder(context);
         }
@@ -121,6 +149,7 @@ public class MainActivity extends Activity {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new android.app.Notification.BigTextStyle().bigText(body))
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(pi);
         nm.notify(8, b.build());
@@ -128,7 +157,55 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public void setCopyable(boolean ok){ copyableTouch=ok; }
-        @JavascriptInterface public void setTheme(boolean dark){ runOnUiThread(()->{ int bg=android.graphics.Color.parseColor(dark?"#1C1917":"#FDF6EC"); getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg); getWindow().getDecorView().setSystemUiVisibility(dark?0:android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); if(webView!=null) webView.setBackgroundColor(bg); }); }
+        @JavascriptInterface public void setTheme(boolean dark){ runOnUiThread(()->{ darkTheme=dark; int bg=android.graphics.Color.parseColor(dark?"#1C1917":"#FDF6EC"); getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg); getWindow().getDecorView().setSystemUiVisibility(dark?0:android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); if(webView!=null) webView.setBackgroundColor(bg); applyLockTheme(); }); }
+        @JavascriptInterface public boolean biometricAvailable(){ return isDeviceAuthAvailable(); }
+        @JavascriptInterface public boolean biometricLockEnabled(){ return getSharedPreferences(PREF_NAME,MODE_PRIVATE).getBoolean(PREF_BIO_LOCK,false); }
+        @JavascriptInterface public void setBiometricLock(boolean enable){
+            runOnUiThread(() -> {
+                SharedPreferences p = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+                boolean cur = p.getBoolean(PREF_BIO_LOCK, false);
+                if (enable == cur) {
+                    notifyBiometricResult(true, cur);
+                    return;
+                }
+                if (enable && !isDeviceAuthAvailable()) {
+                    notifyBiometricResult(false, cur);
+                    return;
+                }
+                if (!enable && !isDeviceAuthAvailable()) {
+                    p.edit().putBoolean(PREF_BIO_LOCK, false).apply();
+                    unlockApp();
+                    applyPrivacyFlags();
+                    notifyBiometricResult(true, false);
+                    return;
+                }
+                pendingBioToggle = enable;
+                startAuthPrompt(enable ? "Enable app lock" : "Turn off app lock",
+                        enable ? "Confirm identity to lock Aaja Kati?" : "Confirm identity to disable lock");
+            });
+        }
+        @JavascriptInterface public int getLockTimeout(){ return sanitizeLockTimeout(getSharedPreferences(PREF_NAME,MODE_PRIVATE).getInt(PREF_LOCK_TIMEOUT,0)); }
+        @JavascriptInterface public void setLockTimeout(int seconds){
+            int clean = sanitizeLockTimeout(seconds);
+            getSharedPreferences(PREF_NAME, MODE_PRIVATE).edit().putInt(PREF_LOCK_TIMEOUT, clean).apply();
+        }
+        @JavascriptInterface public boolean privacyScreenEnabled(){
+            SharedPreferences p = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+            return p.getBoolean(PREF_PRIVACY_SCREEN, false) || p.getBoolean(PREF_BIO_LOCK, false);
+        }
+        @JavascriptInterface public void setPrivacyScreen(boolean enabled){
+            runOnUiThread(() -> {
+                getSharedPreferences(PREF_NAME, MODE_PRIVATE).edit().putBoolean(PREF_PRIVACY_SCREEN, enabled).apply();
+                applyPrivacyFlags();
+            });
+        }
+        @JavascriptInterface public void lockNow(){
+            runOnUiThread(() -> {
+                if (getSharedPreferences(PREF_NAME, MODE_PRIVATE).getBoolean(PREF_BIO_LOCK, false) && isDeviceAuthAvailable()) {
+                    lockApp(true);
+                }
+            });
+        }
         @JavascriptInterface public String getPendingTxns(){
             try{
                 SharedPreferences p=getSharedPreferences("txn",MODE_PRIVATE);
@@ -162,17 +239,22 @@ public class MainActivity extends Activity {
                 p.edit().putString("pending_json",keep.toString()).apply();
             }catch(Exception ignored){}
         }
-        @JavascriptInterface public void openNotificationAccess(){ try{ startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }catch(Exception ignored){} }
+        @JavascriptInterface public void openNotificationAccess(){ suppressNextLock=true; try{ startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }catch(Exception ignored){ suppressNextLock=false; } }
         @JavascriptInterface public void saveFile(String name, String content, String type) {
             runOnUiThread(() -> {
                 pendingSaveName = name;
                 pendingSaveContent = content;
                 pendingSaveType = (type == null || type.isEmpty()) ? "application/octet-stream" : type;
+                suppressNextLock = true;
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType(pendingSaveType);
                 intent.putExtra(Intent.EXTRA_TITLE, pendingSaveName);
-                startActivityForResult(intent, REQ_SAVE);
+                try {
+                    startActivityForResult(intent, REQ_SAVE);
+                } catch (Exception e) {
+                    suppressNextLock = false;
+                }
             });
         }
 
@@ -313,7 +395,7 @@ public class MainActivity extends Activity {
                 android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE);
                 if(!show){ pendingShopTitle=null; pendingShopBody=null; nm.cancel(8); return; }
                 pendingShopTitle=title; pendingShopBody=body;
-                if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){ requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIF); return; }
+                if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){ suppressNextLock=true; requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIF); return; }
                 postShoppingNotif(title, body);
             });
         }
@@ -325,6 +407,7 @@ public class MainActivity extends Activity {
                 if (enabled && Build.VERSION.SDK_INT >= 33
                         && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                            != PackageManager.PERMISSION_GRANTED) {
+                    suppressNextLock = true;
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
                 }
                 scheduleReminder(MainActivity.this);
@@ -362,6 +445,240 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
+    private static int sanitizeLockTimeout(int seconds) {
+        if (seconds == 30 || seconds == 60 || seconds == 300) return seconds;
+        return 0;
+    }
+
+    private boolean isDeviceAuthAvailable() {
+        try {
+            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            if (Build.VERSION.SDK_INT >= 30) {
+                BiometricManager bm = getSystemService(BiometricManager.class);
+                if (bm != null) {
+                    int can = bm.canAuthenticate(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                    | BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                    if (can == BiometricManager.BIOMETRIC_SUCCESS) return true;
+                }
+            }
+            return km != null && km.isDeviceSecure();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void applyPrivacyFlags() {
+        SharedPreferences p = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        boolean secure = p.getBoolean(PREF_PRIVACY_SCREEN, false)
+                || p.getBoolean(PREF_BIO_LOCK, false)
+                || isLocked;
+        if (secure) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private void applyLockTheme() {
+        if (lockOverlay == null) return;
+        int bg = Color.parseColor(darkTheme ? "#1C1917" : "#FDF6EC");
+        int fg = Color.parseColor(darkTheme ? "#FAFAF9" : "#292524");
+        int muted = Color.parseColor(darkTheme ? "#A8A29E" : "#78716C");
+        lockOverlay.setBackgroundColor(bg);
+        if (lockTitleView != null) lockTitleView.setTextColor(fg);
+        if (lockSubView != null) lockSubView.setTextColor(muted);
+    }
+
+    private FrameLayout buildLockOverlay() {
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setClickable(true);
+        overlay.setFocusable(true);
+        overlay.setVisibility(View.GONE);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = dp(28);
+        box.setPadding(pad, pad, pad, pad);
+
+        TextView badge = new TextView(this);
+        badge.setText("रु");
+        badge.setTextColor(Color.WHITE);
+        badge.setTextSize(28f);
+        badge.setTypeface(null, Typeface.BOLD);
+        badge.setGravity(Gravity.CENTER);
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setColor(Color.parseColor("#EA580C"));
+        badgeBg.setCornerRadius(dp(18));
+        badge.setBackground(badgeBg);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(dp(64), dp(64));
+        badgeLp.bottomMargin = dp(18);
+        box.addView(badge, badgeLp);
+
+        lockTitleView = new TextView(this);
+        lockTitleView.setText("Aaja Kati? is locked");
+        lockTitleView.setTextSize(22f);
+        lockTitleView.setTypeface(null, Typeface.BOLD);
+        lockTitleView.setGravity(Gravity.CENTER);
+        box.addView(lockTitleView);
+
+        lockSubView = new TextView(this);
+        lockSubView.setText("Unlock with fingerprint, face, or device PIN");
+        lockSubView.setTextSize(14f);
+        lockSubView.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = dp(8);
+        subLp.bottomMargin = dp(24);
+        box.addView(lockSubView, subLp);
+
+        Button unlockBtn = new Button(this);
+        unlockBtn.setText("Unlock");
+        unlockBtn.setAllCaps(false);
+        unlockBtn.setTextColor(Color.WHITE);
+        unlockBtn.setTextSize(16f);
+        unlockBtn.setTypeface(null, Typeface.BOLD);
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setColor(Color.parseColor("#EA580C"));
+        btnBg.setCornerRadius(dp(16));
+        unlockBtn.setBackground(btnBg);
+        unlockBtn.setPadding(dp(36), dp(14), dp(36), dp(14));
+        unlockBtn.setOnClickListener(v -> {
+            promptDismissed = false;
+            promptUnlockIfLocked();
+        });
+        box.addView(unlockBtn);
+
+        FrameLayout.LayoutParams boxLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER);
+        overlay.addView(box, boxLp);
+        return overlay;
+    }
+
+    private void lockApp(boolean triggerPrompt) {
+        isLocked = true;
+        promptDismissed = false;
+        if (webView != null) webView.setVisibility(View.INVISIBLE);
+        if (lockOverlay != null) {
+            applyLockTheme();
+            lockOverlay.setVisibility(View.VISIBLE);
+        }
+        applyPrivacyFlags();
+        if (triggerPrompt) promptUnlockIfLocked();
+    }
+
+    private void unlockApp() {
+        isLocked = false;
+        promptDismissed = false;
+        lastBackgroundAt = 0;
+        if (lockOverlay != null) lockOverlay.setVisibility(View.GONE);
+        if (webView != null) webView.setVisibility(View.VISIBLE);
+        applyPrivacyFlags();
+    }
+
+    private void notifyBiometricResult(boolean ok, boolean enabled) {
+        if (webView == null) return;
+        final String js = "window.__aajaBiometric&&window.__aajaBiometric(" + ok + "," + enabled + ")";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void onAuthSucceeded() {
+        authInProgress = false;
+        promptDismissed = false;
+        if (pendingBioToggle != null) {
+            boolean next = pendingBioToggle;
+            pendingBioToggle = null;
+            getSharedPreferences(PREF_NAME, MODE_PRIVATE).edit().putBoolean(PREF_BIO_LOCK, next).apply();
+            applyPrivacyFlags();
+            if (!next) unlockApp();
+            notifyBiometricResult(true, next);
+            return;
+        }
+        unlockApp();
+    }
+
+    private void onAuthCancelledOrError(boolean realError, CharSequence msg) {
+        authInProgress = false;
+        promptDismissed = true;
+        if (pendingBioToggle != null) {
+            pendingBioToggle = null;
+            boolean cur = getSharedPreferences(PREF_NAME, MODE_PRIVATE).getBoolean(PREF_BIO_LOCK, false);
+            notifyBiometricResult(false, cur);
+        }
+        if (realError && msg != null && msg.length() > 0) {
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void startAuthPrompt(String title, String subtitle) {
+        if (authInProgress) return;
+        if (!isDeviceAuthAvailable()) {
+            onAuthCancelledOrError(true, "Set fingerprint, face, or PIN in phone Settings first");
+            return;
+        }
+        authInProgress = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this)
+                        .setTitle(title)
+                        .setSubtitle(subtitle);
+                if (Build.VERSION.SDK_INT >= 30) {
+                    builder.setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                    | BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                } else {
+                    builder.setDeviceCredentialAllowed(true);
+                }
+                BiometricPrompt prompt = builder.build();
+                CancellationSignal signal = new CancellationSignal();
+                prompt.authenticate(signal, getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        onAuthSucceeded();
+                    }
+                    @Override public void onAuthenticationError(int errorCode, CharSequence errString) {
+                        boolean isCancel = errorCode == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
+                                || errorCode == BiometricPrompt.BIOMETRIC_ERROR_CANCELED;
+                        onAuthCancelledOrError(!isCancel, errString);
+                    }
+                    @Override public void onAuthenticationFailed() {
+                        // Dialog remains open so the user can retry.
+                    }
+                });
+                return;
+            }
+            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            Intent intent = km != null ? km.createConfirmDeviceCredentialIntent(title, subtitle) : null;
+            if (intent == null) {
+                onAuthCancelledOrError(true, "Device lock is unavailable");
+                return;
+            }
+            startActivityForResult(intent, REQ_UNLOCK);
+        } catch (Exception e) {
+            onAuthCancelledOrError(true, "Could not open authentication prompt");
+        }
+    }
+
+    private void promptUnlockIfLocked() {
+        if (!isLocked || authInProgress || promptDismissed) return;
+        if (!isDeviceAuthAvailable()) {
+            getSharedPreferences(PREF_NAME, MODE_PRIVATE).edit().putBoolean(PREF_BIO_LOCK, false).apply();
+            unlockApp();
+            Toast.makeText(this, "Device lock removed — Aaja Kati lock turned off", Toast.LENGTH_LONG).show();
+            return;
+        }
+        startAuthPrompt("Unlock Aaja Kati?", "Verify to view your hisab");
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestHighRefreshRate();
@@ -371,7 +688,7 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                         | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         getWindow().setNavigationBarColor(Color.parseColor("#FDF6EC"));
-        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#FDF6EC"));
         webView = new WebView(this);
         // Native feel, selective: JS marks copyable user data / typing boxes
@@ -383,9 +700,14 @@ public class MainActivity extends Activity {
         webView.setOnLongClickListener(v -> !copyableTouch);
         webView.setBackgroundColor(Color.parseColor("#FDF6EC"));
         if (Build.VERSION.SDK_INT >= 26) webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-        root.addView(webView, new android.widget.FrameLayout.LayoutParams(
-                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        lockOverlay = buildLockOverlay();
+        root.addView(lockOverlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        applyLockTheme();
         // targetSdk 36 edge-to-edge: adjustResize no longer shrinks WebView for
         // keyboard, so apply IME inset as bottom padding (Gemini audit fix).
         if (Build.VERSION.SDK_INT >= 30) {
@@ -396,6 +718,17 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(root);
+
+        SharedPreferences prefs = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        if (prefs.getBoolean(PREF_BIO_LOCK, false)) {
+            if (isDeviceAuthAvailable()) {
+                lockApp(false);
+            } else {
+                prefs.edit().putBoolean(PREF_BIO_LOCK, false).apply();
+                Toast.makeText(this, "Device lock removed — Aaja Kati lock turned off", Toast.LENGTH_LONG).show();
+            }
+        }
+        applyPrivacyFlags();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -428,11 +761,13 @@ public class MainActivity extends Activity {
                                                        FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
+                suppressNextLock = true;
                 Intent intent = params.createIntent();
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 try {
                     startActivityForResult(intent, REQ_FILE);
                 } catch (Exception e) {
+                    suppressNextLock = false;
                     fileCallback = null;
                     return false;
                 }
@@ -447,6 +782,44 @@ public class MainActivity extends Activity {
         scheduleReminder(this);
         // Basic updates arrive OTA; feature updates prompt APK download/install.
         UpdateManager.check(this, false, this::loadApp);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        if (suppressNextLock) {
+            suppressNextLock = false;
+            lastBackgroundAt = 0;
+            return;
+        }
+        SharedPreferences p = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        if (p.getBoolean(PREF_BIO_LOCK, false) && !isLocked && lastBackgroundAt > 0) {
+            long timeoutMs = sanitizeLockTimeout(p.getInt(PREF_LOCK_TIMEOUT, 0)) * 1000L;
+            if (!isDeviceAuthAvailable()) {
+                p.edit().putBoolean(PREF_BIO_LOCK, false).apply();
+                applyPrivacyFlags();
+                Toast.makeText(this, "Device lock removed — Aaja Kati lock turned off", Toast.LENGTH_LONG).show();
+            } else if (System.currentTimeMillis() - lastBackgroundAt >= timeoutMs) {
+                lockApp(false);
+            }
+        }
+        lastBackgroundAt = 0;
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (isLocked) promptUnlockIfLocked();
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (!authInProgress && !suppressNextLock) {
+            lastBackgroundAt = System.currentTimeMillis();
+            promptDismissed = false;
+            SharedPreferences p = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+            if (p.getBoolean(PREF_BIO_LOCK, false) && sanitizeLockTimeout(p.getInt(PREF_LOCK_TIMEOUT, 0)) == 0) {
+                lockApp(false);
+            }
+        }
     }
 
     private void loadApp() {
@@ -465,6 +838,7 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (isLocked) { moveTaskToBack(true); return; }
         if (webView == null) { super.onBackPressed(); return; }
         webView.evaluateJavascript(
                 "(function(){var m=document.getElementById('modalRoot');" +
@@ -476,7 +850,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_FILE) {
+        if (requestCode == REQ_UNLOCK) {
+            if (resultCode == RESULT_OK) {
+                onAuthSucceeded();
+            } else {
+                onAuthCancelledOrError(false, null);
+            }
+        } else if (requestCode == REQ_FILE) {
             Uri[] result = null;
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                 result = new Uri[]{data.getData()};

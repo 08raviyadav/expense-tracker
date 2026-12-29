@@ -610,4 +610,41 @@ test('safeChipQty normalizes tiny <=5 g/ml fallback quantities to kg/L without c
   assert.deepStrictEqual(safeChipQty(60,'pcs'),{qty:60,unit:'pcs',normalized:false});
 });
 
+const {sanitizeLockTimeoutSec, shouldRelockAfter, validateEncryptedPayload} = require('../app.js');
+
+test('sanitizeLockTimeoutSec allows only supported lock delays and defaults safely to 0', ()=>{
+  assert.strictEqual(sanitizeLockTimeoutSec(0),0);
+  assert.strictEqual(sanitizeLockTimeoutSec('30'),30);
+  assert.strictEqual(sanitizeLockTimeoutSec(60),60);
+  assert.strictEqual(sanitizeLockTimeoutSec(300),300);
+  assert.strictEqual(sanitizeLockTimeoutSec(15),0);
+  assert.strictEqual(sanitizeLockTimeoutSec(-5),0);
+  assert.strictEqual(sanitizeLockTimeoutSec('abc'),0);
+});
+
+test('shouldRelockAfter respects background timestamp and grace timeout', ()=>{
+  assert.strictEqual(shouldRelockAfter(0,100000,0),false);
+  assert.strictEqual(shouldRelockAfter(1000,1000,0),true);
+  assert.strictEqual(shouldRelockAfter(1000,25000,30),false);
+  assert.strictEqual(shouldRelockAfter(1000,31000,30),true);
+  assert.strictEqual(shouldRelockAfter(1000,60000,60),false);
+  assert.strictEqual(shouldRelockAfter(1000,61000,60),true);
+});
+
+test('validateEncryptedPayload accepts valid AES-GCM envelopes and rejects malformed inputs', ()=>{
+  const valid={
+    format:'aaja-kati-encrypted-v1',
+    salt:Buffer.alloc(16,1).toString('base64'),
+    iv:Buffer.alloc(12,2).toString('base64'),
+    data:Buffer.alloc(32,3).toString('base64')
+  };
+  assert.strictEqual(validateEncryptedPayload(valid),true);
+  assert.strictEqual(validateEncryptedPayload(null),false);
+  assert.strictEqual(validateEncryptedPayload({...valid,format:'wrong'}),false);
+  assert.strictEqual(validateEncryptedPayload({...valid,iv:Buffer.alloc(8).toString('base64')}),false);
+  assert.strictEqual(validateEncryptedPayload({...valid,salt:'!!!invalid!!!'}),false);
+  assert.strictEqual(validateEncryptedPayload({...valid,data:Buffer.alloc(4).toString('base64')}),false);
+});
+
+
 
