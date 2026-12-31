@@ -2515,13 +2515,14 @@ function bindShopping(){
       <p class="muted" id="bkCurConv"></p>
       <input autocomplete="off" id="bkVendor" type="text" placeholder="Shop / mart name (optional)" style="margin-bottom:8px">
       <div class="form-grid">
-        <select id="bkCat"><option value="">Daily expense</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${f.id===defCatId?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
+        <select id="bkCat"><option value="">Daily expense</option><option value="__new">+ New category…</option>${(cycle?cycle.fixed:[]).map(f=>`<option value="${f.id}" ${f.id===defCatId?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
         <select id="bkAcc">${state.accounts.filter(a=>!a.archived).map(a=>`<option value="${a.id}" ${a.id==='cash'?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
       </div>
+      <div id="bkNewCat" hidden style="margin-top:8px"><div class="form-grid"><input autocomplete="off" id="bkNewCatName" type="text" placeholder="New category name"><input autocomplete="off" id="bkNewCatBudget" type="number" inputmode="numeric" min="0" placeholder="Monthly budget (optional)"></div></div>
       ${open.length>1?`<button type="button" class="note-toggle" id="bkSplitToggle" style="margin-top:8px">▸ Enter individual item prices</button>
       <div id="bkSplitBox" hidden style="margin-top:6px">${open.map((it,idx)=>`<div class="kv" style="padding:6px 0"><span>${esc(it.name)} <small class="muted">${it.qty} ${esc(it.unit)}</small></span><input autocomplete="off" type="number" inputmode="numeric" min="0" data-bk-item="${idx}" value="${it.estPrice||''}" placeholder="Rs" style="width:92px;padding:7px 10px;font-size:15px"></div>`).join('')}</div>`:''}
       <div class="row" style="margin-top:14px"><button class="btn secondary" type="button" id="bkCancel">Cancel</button><button class="btn" type="button" id="bkBuy">Log bill ✓</button></div>`);
-    $('#bkCancel').onclick=closeModal; bindConversion('bkTotal','bkCur');
+    $('#bkCancel').onclick=closeModal; bindConversion('bkTotal','bkCur'); $('#bkCat').onchange=()=>{ const nc=$('#bkNewCat'); nc.hidden=$('#bkCat').value!=='__new'; if(!nc.hidden) $('#bkNewCatName').focus(); };
     const stg=$('#bkSplitToggle');
     if(stg) stg.onclick=()=>{
       const box=$('#bkSplitBox'); box.hidden=!box.hidden;
@@ -2533,7 +2534,7 @@ function bindShopping(){
     });
     $('#bkBuy').onclick=()=>{ const totalRaw=parseInt($('#bkTotal').value,10); if(!totalRaw||totalRaw<=0)return;
       const bcur=$('#bkCur').value, total=toNpr(totalRaw,bcur), shop=$('#bkVendor').value.trim();
-      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:(shop?shop+' bill':'Kirana bill')+' ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:$('#bkCat').value||null,accountId:$('#bkAcc').value||null,note:shop?`Shop: ${shop}`:null};
+      const entry={id:uid(),createdAt:Date.now(),kind:'daily',label:(shop?shop+' bill':'Kirana bill')+' ('+open.slice(0,3).map(i=>i.name).join(', ')+(open.length>3?' +'+(open.length-3)+' more':'')+')',amount:total,currency:bcur,originalAmount:totalRaw,date:todayIso(),categoryId:(()=>{ const v=$('#bkCat').value; if(v==='__new'){ const name=$('#bkNewCatName').value.trim(); if(!name||!cycle) return null; let cat=cycle.fixed.find(f=>f.name.toLowerCase()===name.toLowerCase()); if(!cat){ cat={id:uid(),name,amount:parseInt($('#bkNewCatBudget').value,10)||0,recurring:false}; cycle.fixed.push(cat); } return cat.id; } return v||null; })(),accountId:$('#bkAcc').value||null,note:shop?`Shop: ${shop}`:null};
       if(cycle) cycle.entries.push(entry);
       const splitInputs=[...document.querySelectorAll('[data-bk-item]')];
       const splitVisible=$('#bkSplitBox')&&!$('#bkSplitBox').hidden&&splitInputs.length===open.length;
@@ -3828,7 +3829,7 @@ if(typeof document!=='undefined'){
   },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
   window.__aajaDownloadBackup=async ()=>download('aaja-kati-backup.json', JSON.stringify(await stateForBackup()), 'application/json');
-  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=491; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
+  fetch('https://aaja-kati.pages.dev/update.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(u=>{ const cur=492; if(u.basic&&u.basic.code>cur) $('#gearBtn').classList.add('has-update'); }).catch(()=>{});
   const eyeBtn=$('#eyeBtn'); if(eyeBtn) eyeBtn.onclick=()=>{ state.settings.hideAmounts=!state.settings.hideAmounts; saveState(); applyPrivacyUi(); toast(state.settings.hideAmounts?'Amounts hidden':'Amounts visible'); };
   $('#gearBtn').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
   // Swipe left/right to move between bottom tabs (Home -> List -> History -> Money -> Cycle).

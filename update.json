@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "basic": {
-    "version": "4.0.91",
-    "code": 491,
+    "version": "4.0.92",
+    "code": 492,
     "minNativeCode": 12,
-    "notes": "Biometric hardening",
+    "notes": "New category in basket checkout",
     "files": [
       {
         "path": "index.html",
@@ -19,7 +19,7 @@
       {
         "path": "app.js",
         "url": "https://aaja-kati.pages.dev/app.js",
-        "sha256": "0154b93877a68170d5abc51bdaa15d365c32b7bf710b07c15bd7330d522ad5c2"
+        "sha256": "aa177601165ed693cbb4097610aedb563094e291382068d42de7e9d75b014210"
       }
     ]
   },
@@ -30,5 +30,5 @@
     "apkUrl": "https://github.com/08raviyadav/expense-tracker/releases/download/v1.2.16/AajaKati-1.2.16.apk",
     "sha256": "a275e81645c16637312dddd0634d9448389d287f0997edf651877d1eae8636b5"
   },
-  "signature": "VL1PKltt/D52NHBWzKuWof+WUjpm40NwHP5YQtN/7H+VXR4dwGsAVN3P9GST7PtbRMQgVv6na5PkAbJo12TDMZwedu3MKG5Bg8M37MIfaV6OnkHiMZqmjkq5JortEQTXvBZ/GPL1UH9sspYl1dVytWr68Kbp90FWRB9eTWKXd0swfZO0zxKJi+ZhQ5Z5tzOz8cyGl7luyUp65gAMsf1yLynPzoqn9JORx1wpcAMEjS7EBolN5Y8iiNjHM0hR+hZ4XAho+i0OFqgCy1NaVd1/bUKLWx/byjHTPrsiH6+Eg6Eh0hj/UAqJ7W8hnbCcW4MrT/h6HI1ynuL8wLpJROBU2/srU91KafcC3yxIezIEdYz98A2ou627d6I5tbKW1z2bpA6XChJMJZi3ASFBjRkqC9B17W3LH8NCE4CU3cUY0l4tX8Hvkpo2tvhodrXAsexgg4wWLpAmIbNEI2HQJo/ROyoRQJ6VytJh9ViyA+X3XQcJ0oun6JCoyVp2ntRoj/HM"
+  "signature": "RnkIfsXWmM4/joVB5kOc0LCfG+N4vwUc0aa4TjeBijb/zGiwVOGGPTvle1IQuuulta8CYjcEzQmPS5ScDKmKgC/x6LPkTKWm9hEFpsi4C1p1BaFNoN0svMlj6U3G0NHTQ3EXNqbOCf7Cg8TQYMfLJXkMRRT5gcwPwIF8Zzf3zT2e4udHChT/uX0Gsis4BqfyIBpiH6Ch/li2tzCJ/yiAnm4ZuMBehD0QeowS4muZ5UfhxLp1ORCw589c4Pk/D3t5J2sjKR2/FPBN+kJoIoyxlS8ldXPV/8jX4jl8SNe1be6GqejSsqRNYrKWQ58j+8LkyD4AKJWiGuhaRYYgqQd4UIT7McDWiQy9G/SmXp8IFUjMavxVhLARykWf/iiGPSRKvUiRAqjL+Jo2L9KZUnR6zBaFz8Ydgmnj1zAzdBiDr7D++ONtf1VFdvq68qKudHQAratORyZ/tsAI+hYo+hD/0mj2Xph66S9rEKxH+VM6e5l0r9Q9LUU+xa9xTn1eW6GJ"
 }
